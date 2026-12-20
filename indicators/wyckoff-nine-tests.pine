@@ -1,0 +1,311 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+
+//@version=6
+indicator("FibAlgo - Wyckoff Nine Tests", "FibAlgo - Wyckoff Nine Tests", overlay = true, behind_chart = false, max_labels_count = 500)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS — TEST PARAMETERS ────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+grpTest      = "Test Parameters"
+lookback     = input.int(100, "Structure Lookback (bars)", minval = 40, maxval = 500, group = grpTest, tooltip = "Window used to measure the prior trend (Test 1), climax location (Test 2), volume activity (Test 5) and reward/risk range (Test 9).")
+pivLen       = input.int(5, "Swing Pivot Length", minval = 2, maxval = 20, group = grpTest, tooltip = "Bars on each side required to confirm a swing high/low. Pivots are only evaluated after confirmation on closed bars.")
+atrLen       = input.int(14, "ATR Period", minval = 5, maxval = 50, group = grpTest)
+volLen       = input.int(20, "Volume MA Period", minval = 5, maxval = 100, group = grpTest)
+minMoveAtr   = input.float(8.0, "Test 1: Min Prior Move (× ATR)", minval = 3.0, maxval = 40.0, step = 0.5, group = grpTest, tooltip = "The preceding decline (for buying tests) or advance (for selling tests) must span at least this many ATRs, with the extreme occurring after the opposite extreme.")
+climaxVol    = input.float(2.0, "Test 2: Climax Volume (× avg)", minval = 1.2, maxval = 5.0, step = 0.1, group = grpTest, tooltip = "Selling/Buying Climax bar volume must exceed this multiple of average volume.")
+climaxSpread = input.float(1.5, "Test 2: Climax Spread (× ATR)", minval = 0.8, maxval = 4.0, step = 0.1, group = grpTest, tooltip = "Climax bar range must exceed this multiple of ATR, and it must print the lowest low (SC) or highest high (BC) of the lookback.")
+stBand       = input.float(1.0, "Test 2: Secondary Test Band (× ATR)", minval = 0.3, maxval = 3.0, step = 0.1, group = grpTest, tooltip = "A Secondary Test must revisit the climax extreme within this distance. A break beyond it invalidates the climax.")
+stVolRatio   = input.float(0.7, "Test 2: Secondary Test Volume (× climax)", minval = 0.2, maxval = 1.0, step = 0.05, group = grpTest, tooltip = "The Secondary Test must occur on volume below this fraction of the climax volume.")
+volMargin    = input.float(1.1, "Test 5: Activity Ratio", minval = 1.0, maxval = 2.0, step = 0.05, group = grpTest, tooltip = "Volume on advancing bars must exceed volume on declining bars by this ratio (buying) or the reverse (selling).")
+minCause     = input.int(20, "Test 7: Min Cause (bars since climax)", minval = 5, maxval = 200, group = grpTest, tooltip = "Wyckoff's Law of Cause and Effect: the trading range must have lasted at least this many bars since the climax to build a worthwhile cause.")
+rsLen        = input.int(50, "Test 6: Relative Strength Period", minval = 10, maxval = 250, group = grpTest)
+compSym      = input.symbol("SP:SPX", "Test 6: Comparison Symbol", group = grpTest, tooltip = "Market benchmark for relative strength (Test 6). The active benchmark is shown in the dashboard row. Default is S&P 500: for crypto, FX or metals pick a matching benchmark (e.g. CRYPTOCAP:TOTAL, TVC:DXY, TVC:GOLD) or the test compares against equities.")
+climaxCool   = input.int(10, "Test 2: Climax Cooldown (bars)", minval = 1, maxval = 100, group = grpTest, tooltip = "A new SC / BC marker (and a new 9T label) is only drawn after this many quiet bars. A continuous sell-off or rally prints one marker at its start instead of one per bar.")
+rrMin        = input.float(3.0, "Test 9: Min Reward/Risk", minval = 1.0, maxval = 10.0, step = 0.5, group = grpTest, tooltip = "Target = far end of the lookback range, stop = the opposite extreme. Wyckoff asks for at least 3:1.")
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS — SCORING ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+grpScore     = "Scoring"
+highThresh   = input.int(7, "Strong Alignment Score (≥)", minval = 4, maxval = 9, group = grpScore, tooltip = "Score at or above this level is graded A (Strong Alignment) and triggers the setup alert.")
+devThresh    = input.int(5, "Developing Score (≥)", minval = 2, maxval = 8, group = grpScore, tooltip = "Score at or above this level (and below High) is graded B (Developing).")
+showBuy      = input.bool(true, "Evaluate Buying Tests", group = grpScore)
+showSell     = input.bool(true, "Evaluate Selling Tests", group = grpScore)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS — DISPLAY ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+grpDisp      = "Display Settings"
+showTable    = input.bool(true, "Show Nine Tests Dashboard", group = grpDisp)
+tblPos       = input.string("Top Right", "Table Position", options = ["Top Left", "Top Right", "Bottom Left", "Bottom Right"], group = grpDisp)
+tblTextSz    = input.string("Normal", "Table Text Size", options = ["Tiny", "Small", "Normal"], group = grpDisp)
+showClimax   = input.bool(true, "Mark Climax Bars (SC / BC)", group = grpDisp)
+showGrade    = input.bool(true, "Mark Strong-Alignment Setups", group = grpDisp)
+bullCol      = input.color(#26a69a, "Buying Color", group = grpDisp)
+bearCol      = input.color(#ef5350, "Selling Color", group = grpDisp)
+neutCol      = input.color(#787b86, "Neutral Color", group = grpDisp)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS — ALERTS ─────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+// Alerts are defined with alertcondition() at the bottom; create them from the Alerts dialog.
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+color tblBg   = #131722   // solid: candles never show through the dashboard
+color tblHead = #2a2e39
+color tblSub  = #1e222d
+
+getSz(string s) =>
+    switch s
+        "Tiny"  => size.tiny
+        "Small" => size.small
+        => size.normal
+
+getPos(string s) =>
+    switch s
+        "Top Left"     => position.top_left
+        "Bottom Left"  => position.bottom_left
+        "Bottom Right" => position.bottom_right
+        => position.top_right
+
+gradeText(int sc) =>
+    sc >= highThresh ? "A · Strong Alignment" : sc >= devThresh ? "B · Developing" : sc >= 3 ? "C · Early" : "D · Not Ready"
+
+mark(bool b) => b ? "✓" : "✗"
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CORE SERIES ─────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+float atrV     = ta.atr(atrLen)
+float volMa    = ta.sma(volume, volLen)
+float hh       = ta.highest(high, lookback)
+float ll       = ta.lowest(low, lookback)
+int   hhBars   = ta.highestbars(high, lookback)   // 0 = current bar, negative = older
+int   llBars   = ta.lowestbars(low, lookback)
+bool  hasVol   = nz(volMa) > 0
+bool  hasData  = not na(atrV) and hasVol and bar_index >= lookback
+
+// Confirmed swing pivots (available only pivLen bars after they form -> no repaint)
+float phNew = ta.pivothigh(high, pivLen, pivLen)
+float plNew = ta.pivotlow(low, pivLen, pivLen)
+
+var float ph1 = na
+var int   ph1i = na
+var float ph2 = na
+var int   ph2i = na
+var float pl1 = na
+var int   pl1i = na
+var float pl2 = na
+var int   pl2i = na
+
+if not na(phNew)
+    ph2  := ph1
+    ph2i := ph1i
+    ph1  := phNew
+    ph1i := bar_index - pivLen
+if not na(plNew)
+    pl2  := pl1
+    pl2i := pl1i
+    pl1  := plNew
+    pl1i := bar_index - pivLen
+
+// Relative strength vs benchmark (same timeframe, no lookahead)
+float stockRoc = close / close[rsLen] - 1.0
+string compShort = array.get(str.split(compSym, ":"), array.size(str.split(compSym, ":")) - 1)
+float compRoc  = request.security(compSym, timeframe.period, close / close[rsLen] - 1.0, gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_off)
+
+// Up / down bar volume over the lookback (Test 5)
+float upVol = math.sum(close > open ? volume : 0.0, lookback)
+float dnVol = math.sum(close < open ? volume : 0.0, lookback)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CLIMAX + SECONDARY TEST STATE (Test 2 / Test 7) ─────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+float barRange = high - low
+bool  volHeavy = volume > nz(volMa) * climaxVol
+bool  wideBar  = barRange > nz(atrV) * climaxSpread
+
+bool isSC = hasData and volHeavy and wideBar and low <= ll
+bool isBC = hasData and volHeavy and wideBar and high >= hh
+
+// Edge trigger: a run of consecutive climax-qualifying bars is ONE climax event.
+// The structure state still follows the run's extreme; only the marker/alert is debounced.
+var int lastSCBar = na
+var int lastBCBar = na
+bool scEdge = isSC and (na(lastSCBar) or bar_index - lastSCBar > climaxCool)
+bool bcEdge = isBC and (na(lastBCBar) or bar_index - lastBCBar > climaxCool)
+if isSC
+    lastSCBar := bar_index
+if isBC
+    lastBCBar := bar_index
+var int lastBuyLbl  = na
+var int lastSellLbl = na
+
+var int   scIdx = na
+var float scLow = na
+var float scVol = na
+var bool  scST  = false
+var int   bcIdx = na
+var float bcHigh = na
+var float bcVol = na
+var bool  bcST  = false
+
+// Update existing structures first (so a fresh climax on this bar takes priority)
+if not na(scIdx) and hasData
+    if low < scLow - stBand * atrV or bar_index - scIdx > lookback * 2
+        scIdx := na
+        scST  := false
+    else if not scST and bar_index - scIdx >= 3 and low <= scLow + stBand * atrV and close > low and volume < scVol * stVolRatio
+        scST := true
+if not na(bcIdx) and hasData
+    if high > bcHigh + stBand * atrV or bar_index - bcIdx > lookback * 2
+        bcIdx := na
+        bcST  := false
+    else if not bcST and bar_index - bcIdx >= 3 and high >= bcHigh - stBand * atrV and close < high and volume < bcVol * stVolRatio
+        bcST := true
+
+if isSC
+    scIdx := bar_index
+    scLow := low
+    scVol := volume
+    scST  := false
+if isBC
+    bcIdx := bar_index
+    bcHigh := high
+    bcVol := volume
+    bcST  := false
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── THE NINE BUYING TESTS ───────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Trend line through the two latest swing highs (descending) — broken when close is above it
+float dtSlope = (not na(ph1i) and not na(ph2i) and ph1i != ph2i) ? (ph1 - ph2) / (ph1i - ph2i) : na
+float dtLine  = not na(dtSlope) ? ph1 + dtSlope * (bar_index - ph1i) : na
+
+bool b1 = hasData and (hh - ll) / atrV >= minMoveAtr and llBars > hhBars
+bool b2 = hasData and not na(scIdx) and scST
+bool b3 = hasData and not na(ph1) and not na(ph2) and (ph1 >= ph2 or (not na(dtLine) and close > dtLine))
+bool b4 = hasData and not na(pl1) and not na(pl2) and pl1 > pl2
+bool b5 = hasData and upVol > dnVol * volMargin
+bool b6 = hasData and not na(compRoc) and stockRoc > compRoc
+bool b7 = hasData and not na(scIdx) and bar_index - scIdx >= minCause
+bool b8 = hasData and not na(ph1) and close > ph1
+float buyRisk = close - ll
+float buyRR   = buyRisk > 0.1 * nz(atrV, 1.0) ? (hh - close) / buyRisk : na
+bool b9 = hasData and not na(buyRR) and buyRR >= rrMin
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── THE NINE SELLING TESTS (mirror) ─────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+float utSlope = (not na(pl1i) and not na(pl2i) and pl1i != pl2i) ? (pl1 - pl2) / (pl1i - pl2i) : na
+float utLine  = not na(utSlope) ? pl1 + utSlope * (bar_index - pl1i) : na
+
+bool s1 = hasData and (hh - ll) / atrV >= minMoveAtr and hhBars > llBars
+bool s2 = hasData and not na(bcIdx) and bcST
+bool s3 = hasData and not na(pl1) and not na(pl2) and (pl1 <= pl2 or (not na(utLine) and close < utLine))
+bool s4 = hasData and not na(ph1) and not na(ph2) and ph1 < ph2
+bool s5 = hasData and dnVol > upVol * volMargin
+bool s6 = hasData and not na(compRoc) and stockRoc < compRoc
+bool s7 = hasData and not na(bcIdx) and bar_index - bcIdx >= minCause
+bool s8 = hasData and not na(pl1) and close < pl1
+float sellRisk = hh - close
+float sellRR   = sellRisk > 0.1 * nz(atrV, 1.0) ? (close - ll) / sellRisk : na
+bool s9 = hasData and not na(sellRR) and sellRR >= rrMin
+
+int buyScore  = showBuy  ? (b1 ? 1 : 0) + (b2 ? 1 : 0) + (b3 ? 1 : 0) + (b4 ? 1 : 0) + (b5 ? 1 : 0) + (b6 ? 1 : 0) + (b7 ? 1 : 0) + (b8 ? 1 : 0) + (b9 ? 1 : 0) : 0
+int sellScore = showSell ? (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0) + (s4 ? 1 : 0) + (s5 ? 1 : 0) + (s6 ? 1 : 0) + (s7 ? 1 : 0) + (s8 ? 1 : 0) + (s9 ? 1 : 0) : 0
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── EVENTS (bar-close only → non-repainting) ────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+bool buyHighNow  = barstate.isconfirmed and buyScore >= highThresh and nz(buyScore[1]) < highThresh
+bool sellHighNow = barstate.isconfirmed and sellScore >= highThresh and nz(sellScore[1]) < highThresh
+bool buyLost     = barstate.isconfirmed and buyScore < highThresh and nz(buyScore[1]) >= highThresh
+bool sellLost    = barstate.isconfirmed and sellScore < highThresh and nz(sellScore[1]) >= highThresh
+bool scNow       = barstate.isconfirmed and scEdge and showClimax
+bool bcNow       = barstate.isconfirmed and bcEdge and showClimax
+
+if scNow
+    label.new(bar_index, low, "SC", style = label.style_label_up, color = color.new(bullCol, 15), textcolor = color.white, size = size.small, tooltip = "Selling Climax candidate: heavy volume, wide spread, lowest low of the lookback.")
+if bcNow
+    label.new(bar_index, high, "BC", style = label.style_label_down, color = color.new(bearCol, 15), textcolor = color.white, size = size.small, tooltip = "Buying Climax candidate: heavy volume, wide spread, highest high of the lookback.")
+if showGrade and buyHighNow and (na(lastBuyLbl) or bar_index - lastBuyLbl > climaxCool)
+    lastBuyLbl := bar_index
+    label.new(bar_index, low, "9T " + str.tostring(buyScore) + "/9", style = label.style_label_up, color = bullCol, textcolor = color.white, size = size.normal, tooltip = "Wyckoff buying tests: strong-alignment accumulation score reached.")
+if showGrade and sellHighNow and (na(lastSellLbl) or bar_index - lastSellLbl > climaxCool)
+    lastSellLbl := bar_index
+    label.new(bar_index, high, "9T " + str.tostring(sellScore) + "/9", style = label.style_label_down, color = bearCol, textcolor = color.white, size = size.normal, tooltip = "Wyckoff selling tests: strong-alignment distribution score reached.")
+
+plot(buyScore, "Buying Score (0-9)", display = display.data_window)
+plot(sellScore, "Selling Score (0-9)", display = display.data_window)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+var table tbl = table.new(position.top_right, 3, 12, bgcolor = #131722, border_width = 1, border_color = color.new(neutCol, 60), frame_width = 1, frame_color = color.new(neutCol, 40))
+
+if showTable and barstate.islast
+    table.set_position(tbl, getPos(tblPos))
+    sz = getSz(tblTextSz)
+    table.cell(tbl, 0, 0, "Wyckoff Nine Tests", text_color = color.white, text_size = sz, bgcolor = tblHead)
+    table.cell(tbl, 1, 0, "Buy", text_color = bullCol, text_size = sz, bgcolor = tblHead)
+    table.cell(tbl, 2, 0, "Sell", text_color = bearCol, text_size = sz, bgcolor = tblHead)
+
+    string[] names = array.from(
+         "1 Prior move / objective",
+         "2 Climax + Secondary Test",
+         "3 Trend line broken",
+         "4 Higher low / lower high",
+         "5 Activity on rallies/drops",
+         "6 Rel. strength vs " + compShort,
+         "7 Sufficient cause (time)",
+         "8 Swing break (SOS/SOW)",
+         "9 Reward/Risk ≥ " + str.tostring(rrMin, "#.#") + ":1")
+    bool[] bv = array.from(b1, b2, b3, b4, b5, b6, b7, b8, b9)
+    bool[] sv = array.from(s1, s2, s3, s4, s5, s6, s7, s8, s9)
+    for i = 0 to 8
+        table.cell(tbl, 0, i + 1, array.get(names, i), text_color = color.new(color.white, 10), text_size = sz, text_halign = text.align_left, bgcolor = tblBg)
+        bool bp = array.get(bv, i)
+        bool sp = array.get(sv, i)
+        string bTxt = showBuy ? ((i == 5 and na(compRoc)) ? "n/a" : mark(bp)) : "–"
+        string sTxt = showSell ? ((i == 5 and na(compRoc)) ? "n/a" : mark(sp)) : "–"
+        table.cell(tbl, 1, i + 1, bTxt, text_color = showBuy and bp ? bullCol : neutCol, text_size = sz, bgcolor = tblBg)
+        table.cell(tbl, 2, i + 1, sTxt, text_color = showSell and sp ? bearCol : neutCol, text_size = sz, bgcolor = tblBg)
+
+    table.cell(tbl, 0, 10, "Score", text_color = color.white, text_size = sz, text_halign = text.align_left, bgcolor = tblSub)
+    table.cell(tbl, 1, 10, str.tostring(buyScore) + " / 9", text_color = bullCol, text_size = sz, bgcolor = tblSub)
+    table.cell(tbl, 2, 10, str.tostring(sellScore) + " / 9", text_color = bearCol, text_size = sz, bgcolor = tblSub)
+    if not hasVol
+        table.cell(tbl, 0, 11, "No volume data on this symbol - tests need volume", text_color = color.orange, text_size = sz, text_halign = text.align_left, bgcolor = tblSub)
+        table.cell(tbl, 1, 11, "–", text_color = neutCol, text_size = sz, bgcolor = tblSub)
+        table.cell(tbl, 2, 11, "–", text_color = neutCol, text_size = sz, bgcolor = tblSub)
+    int top = math.max(buyScore, sellScore)
+    if hasVol
+        string lead = buyScore > sellScore ? "Accumulation bias" : sellScore > buyScore ? "Distribution bias" : "No clear bias"
+        color leadCol = buyScore > sellScore ? bullCol : sellScore > buyScore ? bearCol : neutCol
+        table.cell(tbl, 0, 11, "Grade", text_color = color.white, text_size = sz, text_halign = text.align_left, bgcolor = tblSub)
+        table.cell(tbl, 1, 11, gradeText(top), text_color = leadCol, text_size = sz, bgcolor = tblSub)
+        table.cell(tbl, 2, 11, lead, text_color = leadCol, text_size = sz, bgcolor = tblSub)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── ALERTS ──────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+alertcondition(buyHighNow,  "Strong Alignment Buying Setup",  "Wyckoff Nine Tests: buying score reached the strong-alignment threshold on {{ticker}} ({{interval}}).")
+alertcondition(sellHighNow, "Strong Alignment Selling Setup", "Wyckoff Nine Tests: selling score reached the strong-alignment threshold on {{ticker}} ({{interval}}).")
+alertcondition(buyLost or sellLost, "Strong Alignment Setup Lost", "Wyckoff Nine Tests: a strong-alignment score dropped below threshold on {{ticker}} ({{interval}}).")
+alertcondition(scNow, "Selling Climax Candidate", "Wyckoff Nine Tests: Selling Climax candidate on {{ticker}} ({{interval}}).")
+alertcondition(bcNow, "Buying Climax Candidate",  "Wyckoff Nine Tests: Buying Climax candidate on {{ticker}} ({{interval}}).")

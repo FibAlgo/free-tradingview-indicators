@@ -1,0 +1,125 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+//@version=6
+indicator("FibAlgo - Closed-Candle Fib Zone Lite", shorttitle="Fib Zone Lite", overlay=true, max_lines_count=60, max_labels_count=60)
+
+// ─────────────────────────────────────────────────────────────
+// Closed-Candle Fib Zone Lite
+// Draws Fibonacci levels on the latest confirmed swing (A -> B) and
+// classifies each CLOSED candle as "Inside" (ratio <= 1.0) or
+// "Beyond" (ratio > 1.0). Nothing is evaluated on the forming bar.
+//
+// ratio = (B - close) / (B - A)
+//   0.0 = swing end (B), 1.0 = swing start (A), above 1.0 = past A.
+// ─────────────────────────────────────────────────────────────
+
+// === INPUTS ===
+GRP_SWING = "Swing & Levels"
+pivotLen = input.int(10, "Pivot Length", minval=2, maxval=50, step=1, group=GRP_SWING,
+     tooltip="Bars on each side required to confirm a swing high or low. Larger values give fewer, larger swings but confirm later. A pivot is only used after this many bars have closed to its right.")
+levelSet = input.string("Core", "Fibonacci Levels", options=["Core", "Extended"], group=GRP_SWING,
+     tooltip="Core: 0, 0.382, 0.5, 0.618, 1.0.  Extended: 0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0, 1.272, 1.618.  Level 0 is the swing end (B), level 1.0 is the swing start (A).")
+
+GRP_VIS = "Display"
+showLevels = input.bool(true, "Show Fibonacci Levels", group=GRP_VIS, tooltip="Draw the level lines and labels for the latest swing.")
+showShade = input.bool(true, "Shade Closed Candles", group=GRP_VIS, tooltip="Tint the background of each closed candle by its zone: Inside or Beyond. Inside (ratio <= 1.0) also includes closes past the swing end (B), where the ratio is below 0.")
+showStatus = input.bool(true, "Show Status Badge", group=GRP_VIS, tooltip="Show whether the last closed candle is inside or beyond the zone, in a top-right badge.")
+insideCol = input.color(#26a69a, "Inside Color (ratio <= 1.0)", group=GRP_VIS,
+     tooltip="Used for every close with ratio <= 1.0, including closes beyond the swing end (B) where the ratio is below 0.")
+beyondCol = input.color(#ff9800, "Beyond Color (ratio > 1.0)", group=GRP_VIS)
+
+// === SWING STATE (zigzag of alternating confirmed pivots) ===
+float ph = ta.pivothigh(high, pivotLen, pivotLen)
+float pl = ta.pivotlow(low, pivotLen, pivotLen)
+
+var float aPx = na
+var float bPx = na
+var int aBar = na
+var int bBar = na
+var int lastType = 0   // 1 = last pivot was a high, -1 = a low
+bool swingChanged = false
+
+if barstate.isconfirmed
+    if not na(ph)
+        if lastType == 1
+            if ph > bPx
+                bPx := ph
+                bBar := bar_index - pivotLen
+                swingChanged := true
+        else
+            aPx := bPx
+            aBar := bBar
+            bPx := ph
+            bBar := bar_index - pivotLen
+            lastType := 1
+            swingChanged := true
+    if not na(pl)
+        if lastType == -1
+            if pl < bPx
+                bPx := pl
+                bBar := bar_index - pivotLen
+                swingChanged := true
+        else
+            aPx := bPx
+            aBar := bBar
+            bPx := pl
+            bBar := bar_index - pivotLen
+            lastType := -1
+            swingChanged := true
+
+// === ZONE (closed candles only, mutually exclusive) ===
+bool hasSwing = not na(aPx) and not na(bPx) and bPx != aPx
+float ratio = hasSwing ? (bPx - close) / (bPx - aPx) : na
+bool inside = barstate.isconfirmed and hasSwing and ratio <= 1.0
+bool beyond = barstate.isconfirmed and hasSwing and ratio > 1.0
+
+bgcolor(showShade ? (inside ? color.new(insideCol, 88) : beyond ? color.new(beyondCol, 85) : na) : na)
+
+// === DRAWING (redrawn only when the swing changes) ===
+var line[] fibLines = array.new<line>()
+var label[] fibLabels = array.new<label>()
+var line swingLine = na
+
+if swingChanged and hasSwing
+    for ln in fibLines
+        line.delete(ln)
+    array.clear(fibLines)
+    for lb in fibLabels
+        label.delete(lb)
+    array.clear(fibLabels)
+    line.delete(swingLine)
+    if showLevels
+        swingLine := line.new(aBar, aPx, bBar, bPx, color=color.new(color.gray, 30), style=line.style_dotted, width=1)
+        float swingRange = bPx - aPx
+        float[] levels = levelSet == "Extended" ? array.from(0.0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0, 1.272, 1.618) : array.from(0.0, 0.382, 0.5, 0.618, 1.0)
+        for lvl in levels
+            float lvlPx = bPx - swingRange * lvl
+            bool isKey = lvl == 0.0 or lvl == 1.0
+            color lvlCol = isKey ? color.new(chart.fg_color, 15) : color.new(chart.fg_color, 45)
+            array.push(fibLines, line.new(bBar, lvlPx, bar_index, lvlPx, color=lvlCol, width=isKey ? 2 : 1))
+            array.push(fibLabels, label.new(bar_index, lvlPx, str.tostring(lvl, "0.###") + "  " + str.tostring(lvlPx, format.mintick), style=label.style_label_left, color=color.new(color.gray, 100), textcolor=lvlCol, size=size.small))
+
+// Move level labels to the right edge so older swings do not leave them mid-chart
+if barstate.islast
+    for ln in fibLines
+        line.set_x2(ln, bar_index + 1)
+    for lb in fibLabels
+        label.set_x(lb, bar_index + 2)
+
+// === STATUS LABEL (last closed candle) ===
+var int lastZone = 0
+var float lastRatio = na
+if inside
+    lastZone := 1
+    lastRatio := ratio
+else if beyond
+    lastZone := 2
+    lastRatio := ratio
+
+var table statusTbl = na
+if barstate.islast and showStatus
+    string statusTxt = lastZone == 1 ? "Inside  " + str.tostring(lastRatio, "0.00") : lastZone == 2 ? "Beyond  " + str.tostring(lastRatio, "0.00") : "Waiting for a confirmed swing"
+    color statusCol = lastZone == 1 ? insideCol : lastZone == 2 ? beyondCol : color.gray
+    if na(statusTbl)
+        statusTbl := table.new(position.top_right, 1, 1)
+    table.cell(statusTbl, 0, 0, statusTxt, text_color=color.white, bgcolor=statusCol, text_size=size.small)
