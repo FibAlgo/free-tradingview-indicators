@@ -35,7 +35,10 @@ Calculators on fibalgo.com that pair with these indicators:
 | Prop Firm Drawdown Calculator | https://fibalgo.com/tools/prop-firm-drawdown-calculator |
 | Trading Sessions & Killzones | https://fibalgo.com/tools/trading-sessions-killzones |
 
-Free FibAlgo account (Basic plan): https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=kayit100_2026w52&utm_content=free-tradingview-indicators-readme
+All 5 calculators are available in **11 languages** (`66` localized calculator & hub pages, free, no login, cross-origin `<iframe>` embeddable): [EN](https://fibalgo.com/tools) · [DE](https://fibalgo.com/de/tools) · [ES](https://fibalgo.com/es/tools) · [FR](https://fibalgo.com/fr/tools) · [IT](https://fibalgo.com/it/tools) · [PL](https://fibalgo.com/pl/tools) · [RO](https://fibalgo.com/ro/tools) · [TR](https://fibalgo.com/tr/tools) · [AR](https://fibalgo.com/ar/tools) · [VI](https://fibalgo.com/vi/tools) · [ID](https://fibalgo.com/id/tools).
+
+- Free FibAlgo account (Basic plan): https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=kayit100_2026w52&utm_content=free-tradingview-indicators-readme
+- Independent verification & refund policy: https://fibalgo.com/trust
 
 ## License
 
