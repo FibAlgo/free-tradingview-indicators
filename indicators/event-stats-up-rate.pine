@@ -1,0 +1,110 @@
+//@version=6
+indicator("Event Stats Table [FibAlgo]", shorttitle="Event Stats", overlay=true)
+
+// Descriptive history table. The event definition is the USER's choice; it is not a signal.
+// Counts how often the chosen event occurred on THIS chart's loaded history and what price did h bars later (in ATR units),
+// next to an all-bars baseline. Not a forecast. No request.*, no lookahead, no drawing objects except one table.
+
+string G1 = "Event"
+string evIn  = input.string("Close above N-bar high", "Event", options=["Close above N-bar high", "RSI crosses up through 30", "Bullish body > 1.5 ATR"], group=G1)
+int    hIn   = input.int(10, "Look-ahead bars (h)", minval=1, maxval=100, group=G1, tooltip="Result is measured h bars after the event bar's close, once that bar has closed. Events closer than h bars to the previous counted one are not counted again (cooldown).")
+int    nIn   = input.int(20, "N (breakout lookback)", minval=2, maxval=200, group=G1)
+string G2 = "Display"
+string tblPos = input.string("Bottom right", "Position", options=["Top right", "Bottom right", "Top left", "Bottom left"], group=G2)
+string tblSz = input.string("Tiny", "Table size", options=["Tiny", "Small", "Normal"], group=G2)
+tsz = tblSz == "Normal" ? size.normal : tblSz == "Small" ? size.small : size.tiny
+
+const int ATR_LEN = 14
+const float Z = 1.96
+
+type Stat
+    int   n
+    float sum
+    float sumSq
+    int   up
+
+method add(Stat s, float r) =>
+    s.n += 1
+    s.sum += r
+    s.sumSq += r * r
+    if r > 0
+        s.up += 1
+
+method mean(Stat s) => s.n > 0 ? s.sum / s.n : na
+method upRate(Stat s) => s.n > 0 ? s.up / s.n : na
+method variance(Stat s) => s.n > 1 ? math.max((s.sumSq - s.sum * s.sum / s.n) / (s.n - 1), 0.0) : na
+method wilsonLo(Stat s) =>
+    float n = s.n
+    float p = s.up / n
+    (p + Z * Z / (2 * n) - Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n))) / (1 + Z * Z / n)
+method wilsonHi(Stat s) =>
+    float n = s.n
+    float p = s.up / n
+    (p + Z * Z / (2 * n) + Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n))) / (1 + Z * Z / n)
+
+float atr = ta.atr(ATR_LEN)
+float rsi = ta.rsi(close, 14)
+
+bool ev = switch evIn
+    "Close above N-bar high" => close > ta.highest(high, nIn)[1]
+    "RSI crosses up through 30" => ta.crossover(rsi, 30)
+    => (close - open) > 1.5 * atr
+
+ev := ev and not na(atr) and atr > 0
+
+var Stat evS = Stat.new(0, 0.0, 0.0, 0)
+var Stat baseS = Stat.new(0, 0.0, 0.0, 0)
+var int nAll = 0
+var int lastCnt = na
+
+// Cooldown decided at the event bar from past data only.
+bool cnt = ev and (na(lastCnt) or bar_index - lastCnt >= hIn)
+if cnt
+    lastCnt := bar_index
+
+// Resolution h bars later, all inputs are closed-bar values.
+float atrH = atr[hIn]
+bool canRes = bar_index >= hIn and not na(atrH) and atrH > 0
+float ret = canRes ? (close - close[hIn]) / atrH : na
+if canRes
+    baseS.add(ret)
+    if ev[hIn]
+        nAll += 1
+    if cnt[hIn]
+        evS.add(ret)
+
+int pending = int(math.sum(ev ? 1.0 : 0.0, hIn))
+
+pos = switch tblPos
+    "Top right" => position.top_right
+    "Bottom right" => position.bottom_right
+    "Top left" => position.top_left
+    => position.bottom_left
+
+var table t = table.new(pos, 1, 8, bgcolor=#131722, border_width=1, border_color=#2a2e39)
+
+fmt(float x, string f) => na(x) ? "-" : str.tostring(x, f)
+sgn(float x, string f) => na(x) ? "-" : (x > 0 ? "+" : "") + str.tostring(x, f)
+
+// v1f: single narrow column + tiny text so the table fits a 390 px wide chart pane. Same numbers as v1e.
+if barstate.islast
+    color cTxt = #d1d4dc
+    color cDim = #9598a1
+    bool thin = evS.n < 30
+    float diff = evS.mean() - baseS.mean()
+    // Baseline h-bar returns overlap, so its effective n is n / h. Welch-style 95% band on the difference of means.
+    float se = math.sqrt(evS.variance() / evS.n + baseS.variance() / math.max(baseS.n / hIn, 1))
+    bool sig = not na(se) and math.abs(diff) > 1.96 * se
+    t.cell(0, 0, "History only. Not a signal.", text_color=cTxt, text_size=tsz, text_halign=text.align_left)
+    t.cell(0, 1, evIn + ", h=" + str.tostring(hIn), text_color=cTxt, text_size=tsz, text_halign=text.align_left)
+    t.cell(0, 2, "N/N_eff/pending: " + str.tostring(nAll) + "/" + str.tostring(evS.n) + "/" + str.tostring(pending), text_color=cTxt, text_size=tsz, text_halign=text.align_left)
+    if thin
+        t.cell(0, 3, "INSUFFICIENT SAMPLE (N_eff < 30)", text_color=cDim, text_size=tsz, text_halign=text.align_left)
+        t.cell(0, 4, "", text_size=tsz)
+        t.cell(0, 5, "", text_size=tsz)
+    else
+        t.cell(0, 3, "Avg move, ATR ev|base|diff:\n" + sgn(evS.mean(), "#.00") + " | " + sgn(baseS.mean(), "#.00") + " | " + sgn(diff, "#.00"), text_color=cTxt, text_size=tsz, text_halign=text.align_left)
+        t.cell(0, 4, "Up, Wilson 95% (N_eff) | base:\n" + fmt(evS.upRate() * 100, "#") + "% [" + fmt(evS.wilsonLo() * 100, "#") + "-" + fmt(evS.wilsonHi() * 100, "#") + "] eff. | " + fmt(baseS.upRate() * 100, "#") + "%", text_color=cTxt, text_size=tsz, text_halign=text.align_left)
+        t.cell(0, 5, sig ? "OUTSIDE 95% RANGE" : "DIFFERENCE NOT SIGNIFICANT", text_color=sig ? cTxt : cDim, text_size=tsz, text_halign=text.align_left)
+    t.cell(0, 6, "Try 20 events: ~1 looks\nsignificant by chance.", text_color=cDim, text_size=tsz, text_halign=text.align_left)
+    t.cell(0, 7, "Bars loaded (closed): " + str.tostring(bar_index + 1 - (timenow < time_close ? 1 : 0)) + "\n(varies by plan)", text_color=cDim, text_size=tsz, text_halign=text.align_left)
