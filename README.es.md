@@ -18,7 +18,7 @@ La tabla lo cuenta en el historial del gráfico. También compara Nueva York con
 
 [Abrir en TradingView](https://es.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**¿Es la killzone o solo la hora?** Movimos las mismas ventanas a otras horas del día y volvimos a contar, el 24 de diciembre de 2026: del 25 % al 47 %. El 38 % de la killzone queda en medio.
+**¿Es la killzone o solo la hora?** Movimos las mismas ventanas a otras horas del día y volvimos a leer Asia > London, el 24 de diciembre de 2026: 42 %, 47 % y 42 %. Así que en este gráfico el precio volvió dentro algo menos a menudo en la killzone, y una diferencia tan pequeña puede ser suerte. El otro par, London > NY, es igual de dispar: 36 % frente a 31 %, 25 % y 42 %.
 
 | “Time zone for all windows” | Asia > London | London > NY |
 |---|---:|---:|
@@ -27,13 +27,23 @@ La tabla lo cuenta en el historial del gráfico. También compara Nueva York con
 | Asia/Dubai | 47 % (137) | 25 % (192) |
 | Asia/Tokyo | 42 % (135) | 42 % (138) |
 
-Los números dicen con qué frecuencia el precio cerró de nuevo dentro tras un barrido de un solo lado; entre paréntesis, cuántos barridos hubo. Pruébalo en tu gráfico: cambia ese único ajuste y vuelve a leer la tabla. A algunas de esas horas el precio se mueve menos, así que es una comprobación rápida, no una prueba.
+Los números dicen con qué frecuencia el precio cerró de nuevo dentro tras un barrido de un solo lado; entre paréntesis, cuántos barridos hubo. Pruébalo en tu gráfico: cambia ese único ajuste y vuelve a leer la tabla. Cuenta las velas que carga tu plan de TradingView. Aquí fueron 232 sesiones; el plan gratuito carga unas 55, así que tus números variarán más. Además, a algunas de esas horas el precio se mueve menos. Es una comprobación rápida, no una prueba.
 
 ### Previous Day and Week High-Low Outcome Record (máximos y mínimos anteriores)
 
-El precio pasa el máximo de ayer. Cuando cierra el día, ¿ha vuelto dentro o sigue fuera? El panel cuenta las dos cosas en tu gráfico, con el máximo y el mínimo del día y de la semana anteriores.
+El precio pasa el máximo o el mínimo de ayer. Cuando termina el día, ¿ha vuelto dentro o sigue fuera? El panel cuenta las dos cosas en tu gráfico, y hace lo mismo con el máximo y el mínimo de la semana pasada al cierre de la semana. Dentro quiere decir de nuevo por debajo de un máximo o por encima de un mínimo.
 
-Oro (OANDA), gráfico de 15 minutos, del 15 de marzo al 24 de diciembre de 2026: el precio pasó una de estas líneas 237 veces. **En 127 el día o la semana cerró dentro o justo en la línea y en 110, fuera.** Si lanzas una moneda 237 veces, lo normal es que salgan entre 104 y 133 caras, así que en este gráfico 127 no se distingue de la suerte.
+Oro (OANDA), gráfico de 15 minutos, del 15 de marzo al 24 de diciembre de 2026:
+
+| Línea | Cerró dentro o en la línea | Caras en otros tantos lanzamientos, lo habitual |
+|---|---:|---:|
+| Máximo de ayer | 54 de 87 | de 35 a 52 |
+| Mínimo de ayer | 52 de 111 | de 45 a 66 |
+| Máximo de la semana pasada | 13 de 18 | de 5 a 13 |
+| Mínimo de la semana pasada | 8 de 21 | de 6 a 15 |
+| **Las cuatro** | **127 de 237** | **de 104 a 133** |
+
+Las cuatro juntas se parecen a lanzar una moneda. El precio volvió por debajo de los máximos más a menudo que por encima de los mínimos. Pero el oro bajó en esos meses, y un mercado que baja hace eso por sí solo. Por eso no decimos que ninguna de estas líneas dé ventaja.
 
 <a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Oro: 237 veces más allá del máximo o el mínimo del día o de la semana anteriores, 127 cierres dentro o en la línea y 110 fuera. 127 está entre las 104 y 133 caras típicas de 237 lanzamientos.' width='720'></a>
 
