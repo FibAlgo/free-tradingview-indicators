@@ -28,7 +28,7 @@
 
 如果伦敦盘只扫掉亚盘区间的其中一边，到伦敦 Killzone 结束时，价格收在亚盘区间内的比例：黄金 805 次里有 **38%**，EURUSD 745 次里有 **36%**，GBPUSD 712 次里有 **28%**。换到另外三个时间（图中灰柱，从左到右）：黄金 39%、38%、48%，EURUSD 28%、37%、42%，GBPUSD 32%、35%、46%。**三个品种里，比例最高的都不是 Killzone 时段。** “London > NY”（纽约盘只扫伦敦盘区间的其中一边）也是这样：Killzone 时段，黄金、EURUSD、GBPUSD 依次是 32%、35%、35%，其他时间在 24% 到 45% 之间。这些比例不是胜率。
 
-**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 依次改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，对应上图每个品种从左到右的三根灰柱。换城市只改时间，不换市场。每次都看你图表上那张表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。想知道是不是只靠运气？[用你自己的图测一测（英文）](https://github.com/FibAlgo/smart-money-concepts-backtest#london-sweeps-asia-does-price-come-back)。
+**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 依次改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，对应上图每个品种从左到右的三根灰柱。换城市只改时间，不换市场。每次都看你图表上那张表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。想知道是不是只靠运气？[在浏览器里用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，不用安装。网页会把你从 MT5 或 TradingView 导出的 K 线和随机行情放在一起比，文件只留在你的设备上。
 
 ### Previous Day and Week High-Low Outcome Record（昨日、上周高低点记录）
 
