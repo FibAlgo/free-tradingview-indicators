@@ -2,15 +2,15 @@
 
 [English](README.md) · [Español](README.es.md) · **Português** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-Oito indicadores de código aberto e uma biblioteca, todos em Pine Script v6. A [FibAlgo](https://br.tradingview.com/u/FibAlgo/) publica esses scripts no TradingView com a licença MPL-2.0. Se o código daqui for diferente do que está no TradingView, vale o do TradingView.
+Oito indicadores de código aberto e uma biblioteca, todos em Pine Script v6. A [FibAlgo](https://br.tradingview.com/u/FibAlgo/) publica esses scripts no TradingView com a licença MPL-2.0. **Quatro deles trazem o próprio grupo de controle:** ao lado do resultado você vê o de uma moeda, uma zona aleatória, um alvo no sentido contrário ou a média de todos os candles. Também vendemos indicadores pagos; tudo o que está aqui é grátis.
 
-Material educativo, não é recomendação de investimento. Nem todos os scripts usam só candles fechados: leia os comentários no início do código e a descrição no TradingView.
+Material educativo, não é recomendação de investimento. Se o código daqui for diferente do que está no TradingView, vale o do TradingView.
 
 ## Indicadores de código aberto
 
 ### ICT Session Killzones & Sweep Outcome Record (killzones do ICT)
 
-Quando Londres varre só a máxima ou só a mínima da Ásia, quantas vezes fecha dentro da faixa da sessão asiática? **Em 38% das 173 varreduras de um só lado** no histórico carregado neste gráfico de ouro de 15 minutos.
+Londres varre só um lado da faixa da Ásia. Onde está o preço às 05:00 de Nova York, quando termina a killzone de Londres? Neste gráfico de ouro de 15 minutos, com 232 dias de mercado carregados, ele tinha voltado para dentro da faixa em **38% de 173 casos**.
 
 [![Faixas da Ásia, de Londres e de Nova York no gráfico de ouro de 15 minutos e tabela de varreduras](assets/ict-killzones-xauusd-15m.png)](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
 
@@ -18,37 +18,42 @@ A tabela conta esses casos no histórico do gráfico. Também compara Nova York 
 
 [Abrir no TradingView](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
+### Previous Day and Week High-Low Outcome Record (máximas e mínimas anteriores)
+
+O preço passa da máxima de ontem. Quando o dia fecha, ele voltou para dentro ou continua fora? O painel conta as duas coisas no seu gráfico, com a máxima e a mínima do dia e da semana anteriores.
+
+Ouro (OANDA), gráfico de 15 minutos, desde 15 de março de 2026: o preço passou de uma dessas linhas 237 vezes. **Em 127 o dia ou a semana fechou dentro e em 110, fora.** Se você jogar uma moeda 237 vezes, o normal é dar cara entre 104 e 133 vezes, então neste gráfico 127 não se distingue da sorte.
+
+<a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record em um gráfico: uma máxima diária varrida e uma mínima diária rompida' width='560'></a>
+
+<p><a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
+
 <table>
 <tr>
 <td width='50%' valign='top'>
-<a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record em um gráfico: uma máxima diária varrida e uma mínima diária rompida' width='100%'></a>
-<p><b>Previous Day and Week High-Low Outcome Record (máximas e mínimas anteriores)</b><br>Registra se o preço varreu (Swept) ou rompeu (Broke) a máxima e a mínima do dia e da semana anteriores. Quem decide é o fechamento do dia ou da semana em andamento.</p>
-<p><a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
+<a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones em um gráfico: pontos A, B e C e uma zona AB=CD acima do preço' width='100%'></a>
+<p><b>Measured Move &amp; Fibonacci Extension Zones (AB=CD e extensões de Fibonacci)</b><br>Desenha uma zona onde o movimento AB=CD e uma extensão de Fibonacci dão o mesmo preço e o mercado já virou antes; se não coincidem, desenha só uma linha AB=CD. Para cada zona acompanha outra aleatória, da mesma largura e do mesmo lado do preço. O texto no gráfico mostra com que frequência o preço virou em cada uma. Se os dois números são parecidos, nesse gráfico as zonas não acertaram mais que o acaso. São medições, não previsões.</p>
+<p><a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 </td>
+<td width='50%' valign='top'>
+<a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count em um gráfico: um range marcado como Cause e uma faixa de alvos marcada como Effect' width='100%'></a>
+<p><b>Wyckoff Cause and Effect Count (causa e efeito, ponto e figura)</b><br>Mede um range já encerrado com a contagem de ponto e figura de Wyckoff e desenha a faixa de alvos que ela dá. Também acompanha um segundo alvo, à mesma distância no sentido contrário. O painel mostra com que frequência o preço chegou a cada um.</p>
+<p><a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
+</td>
+</tr>
+<tr>
 <td width='50%' valign='top'>
 <a href='https://br.tradingview.com/script/fsuwwORA-FibAlgo-Wyckoff-Nine-Tests/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-nine-tests-card-960.webp' alt='Wyckoff Nine Tests em um gráfico: tabela com nove testes de compra e nove de venda, e um clímax de venda marcado nos candles' width='100%'></a>
 <p><b>Wyckoff Nine Tests (os nove testes de Wyckoff)</b><br>Pontua no gráfico os nove testes de compra e os nove de venda de Wyckoff, com painel e alertas.</p>
 <p><a href='https://br.tradingview.com/script/fsuwwORA-FibAlgo-Wyckoff-Nine-Tests/'>Abrir no TradingView</a> · <a href='indicators/wyckoff-nine-tests.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/wyckoff-nine-tests?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 </td>
-</tr>
-<tr>
 <td width='50%' valign='top'>
 <a href='https://br.tradingview.com/script/NgUIOUIH-FibAlgo-Closed-Candle-Fib-Zone-Lite/'><img src='https://fibalgo.com/images/showcase/v2/closed-candle-fib-zone-lite-card-960.webp' alt='Closed-Candle Fib Zone Lite em um gráfico: níveis de Fibonacci do último swing e candles marcados como Inside e Beyond' width='100%'></a>
 <p><b>Closed-Candle Fib Zone Lite (retrações de Fibonacci)</b><br>Traça as retrações de Fibonacci no último swing confirmado. Marca cada candle fechado como Inside, ou como Beyond se ele fechou além do início do swing.</p>
 <p><a href='https://br.tradingview.com/script/NgUIOUIH-FibAlgo-Closed-Candle-Fib-Zone-Lite/'>Abrir no TradingView</a> · <a href='indicators/closed-candle-fib-zone-lite.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/closed-candle-fib-zone-lite?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 </td>
-<td width='50%' valign='top'>
-<a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones em um gráfico: pontos A, B e C e uma zona AB=CD acima do preço' width='100%'></a>
-<p><b>Measured Move &amp; Fibonacci Extension Zones (AB=CD e extensões de Fibonacci)</b><br>Usa três pontos de virada confirmados: A, B e C. Só sombreia uma zona onde o movimento AB=CD e uma extensão de Fibonacci coincidem em um ponto de virada anterior a A; se não, desenha uma única linha AB=CD. São medições, não previsões.</p>
-<p><a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
-</td>
 </tr>
 <tr>
-<td width='50%' valign='top'>
-<a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count em um gráfico: um range marcado como Cause e uma faixa de alvos marcada como Effect' width='100%'></a>
-<p><b>Wyckoff Cause and Effect Count (causa e efeito, ponto e figura)</b><br>Encontra trading ranges já encerrados e transforma a contagem de ponto e figura em uma faixa de alvos, do mais próximo ao mais distante.</p>
-<p><a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
-</td>
 <td width='50%' valign='top'>
 <a href='https://br.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail em um gráfico: preço de referência, stop loss em -1R e take profit em 1R, 2R e 3R' width='100%'></a>
 <p><b>Risk &amp; Reward Guardrail (tamanho da posição e risco)</b><br><strong>No USDJPY, a taxa de câmbio padrão dá uma lotagem incorreta. No campo de conversão da moeda de cotação para USD, informe o valor de um iene em dólares.</strong> Calcula o tamanho da posição com o saldo da conta, o risco por operação e a distância até o stop. Mostra um limite de perda diária conforme a porcentagem que você escolher. Também marca o stop loss em -1R e os níveis de take profit em 1R, 2R e 3R, calculados com o ATR de candles fechados. Não lê suas operações reais nem dá sinais de compra ou venda. Se a conta ou o ativo não estiver em dólar, informe a taxa de câmbio nas configurações.</p>
@@ -61,7 +66,7 @@ Charts by TradingView
 
 ### Mais scripts de código aberto
 
-- **Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)** ([Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): conta quantas vezes o evento que você escolher apareceu no gráfico e o que o preço fez `h` candles depois (você define `h`), e compara com todos os candles. Mede os movimentos em ATR e dá a porcentagem de altas com um intervalo de Wilson de 95%. Inclui o candle aberto, então os números mais recentes podem mudar até ele fechar. É estatística, não um sinal nem uma previsão.
+- **Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)** ([Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): escolha um de três eventos, por exemplo o RSI voltar a ficar acima de 30. A tabela mostra o que o preço fez `h` candles depois (você define `h`), ao lado da média de todos os candles, e avisa quando a diferença pode ser sorte. Inclui o candle aberto, então os números mais recentes podem mudar até ele fechar. É estatística, não um sinal nem uma previsão.
 - **ClosedBarFib (biblioteca Pine)** ([Abrir no TradingView](https://br.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Código](libraries/closedbarfib.pine)): funções para trabalhar com Fibonacci em candles fechados: preço de cada nível, razão de retração, zona Inside ou Beyond e atualização do swing com pivôs alternados.
 
 ## Como usar

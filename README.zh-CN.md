@@ -2,15 +2,15 @@
 
 [English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · **简体中文** · [繁體中文](README.zh-TW.md)
 
-本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。如果本仓库的代码与 TradingView 上的版本不同，以 TradingView 上的为准。
+本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。**其中 4 个自带对照组：** 自己的结果旁边，直接显示抛硬币、随机区域、反向目标或全部 K 线的结果。我们也有付费指标，但这里的全部免费。
 
-仅供学习和分析，不构成投资建议。是否使用未收盘的 K 线，各指标不同，请看代码开头的注释和 TradingView 上的说明。
+仅供学习和分析，不构成投资建议。如果本仓库的代码与 TradingView 上的版本不同，以 TradingView 上的为准。
 
 ## 开源指标
 
 ### ICT Session Killzones & Sweep Outcome Record（ICT Killzone 与扫荡统计）
 
-伦敦盘只扫过亚盘的高点或低点其中一边后，有多少次收盘回到亚盘区间内？ **下图黄金 15 分钟图所加载的历史中，173 次单边扫荡有 38% 收在区间内。**
+伦敦盘只扫掉亚盘高点或低点的其中一边。到纽约时间 05:00、伦敦 Killzone 结束时，价格在哪里？在这张黄金 15 分钟图上（载入了 232 个交易日），**173 次里有 38% 收回亚盘区间内。**
 
 [![黄金 15 分钟图：亚盘、伦敦盘和纽约盘的区间及流动性扫荡统计表](assets/ict-killzones-xauusd-15m.png)](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
 
@@ -18,37 +18,42 @@
 
 [在 TradingView 上打开](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [代码](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
+### Previous Day and Week High-Low Outcome Record（前日、前周高低点记录）
+
+价格越过了前一天的高点。到当天收盘时，价格是回到了里面，还是留在外面？面板会在你的图上统计这两种情况，包括前一日和前一周的高点和低点。
+
+黄金（OANDA）15 分钟图，自 2026 年 3 月 15 日起：价格越过这些线 237 次，**其中 127 次在当日或当周收盘时回到里面，110 次留在外面。** 抛 237 次硬币，正面通常是 104 到 133 次，所以在这张图上，127 次和运气分不出来。
+
+<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record：前一日高点被扫荡，前一日低点被突破' width='560'></a>
+
+<p><a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
+
 <table>
 <tr>
 <td width='50%' valign='top'>
-<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record：前一日高点被扫荡，前一日低点被突破' width='100%'></a>
-<p><b>Previous Day and Week High-Low Outcome Record（前日、前周高低点记录）</b><br>记录价格对前一日和前一周的高低点是扫荡（Swept）还是突破（Broke），以当日或当周收盘价为准。</p>
-<p><a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
+<a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones：摆动点 A、B、C 与上方的 AB=CD 区域' width='100%'></a>
+<p><b>Measured Move &amp; Fibonacci Extension Zones（AB=CD 与斐波那契扩展）</b><br>当 AB=CD 等幅目标与斐波那契扩展位落在同一价位，而且市场以前在那里转过向时，画出一个区域；不重合时只画一条 AB=CD 线。每个区域都配一个随机区域：同样宽，在价格的同一侧。图上的数字显示价格在两者各有多大比例转向。两个数字接近，说明在这张图上，这些区域并不比随机的更准。仅作测算，不预测走势。</p>
+<p><a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 </td>
+<td width='50%' valign='top'>
+<a href='https://cn.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count：标为 Cause 的交易区间和标为 Effect 的目标区域' width='100%'></a>
+<p><b>Wyckoff Cause and Effect Count（威科夫因果法则：点数图计数）</b><br>用威科夫的点数图计数衡量一个已经走完的交易区间，画出由此得到的目标区域。同时跟踪反方向、同样距离的第二个目标。面板显示价格到达这两个目标的比例。</p>
+<p><a href='https://cn.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
+</td>
+</tr>
+<tr>
 <td width='50%' valign='top'>
 <a href='https://cn.tradingview.com/script/fsuwwORA-FibAlgo-Wyckoff-Nine-Tests/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-nine-tests-card-960.webp' alt='Wyckoff Nine Tests：九项买入与卖出测试的表格，K 线上标出抛售高潮' width='100%'></a>
 <p><b>Wyckoff Nine Tests（威科夫九项测试）</b><br>按威科夫九项买入测试和九项卖出测试逐项评分，带仪表盘和警报。</p>
 <p><a href='https://cn.tradingview.com/script/fsuwwORA-FibAlgo-Wyckoff-Nine-Tests/'>在 TradingView 上打开</a> · <a href='indicators/wyckoff-nine-tests.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/wyckoff-nine-tests?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 </td>
-</tr>
-<tr>
 <td width='50%' valign='top'>
 <a href='https://cn.tradingview.com/script/NgUIOUIH-FibAlgo-Closed-Candle-Fib-Zone-Lite/'><img src='https://fibalgo.com/images/showcase/v2/closed-candle-fib-zone-lite-card-960.webp' alt='Closed-Candle Fib Zone Lite：最近波段的斐波那契回撤位，以及 Inside 和 Beyond 的 K 线' width='100%'></a>
 <p><b>Closed-Candle Fib Zone Lite（斐波那契回撤位）</b><br>在最近一段已确认的波段上画出斐波那契回撤位。每根 K 线收盘后，收盘价未越过波段起点的标为 Inside，越过的标为 Beyond。</p>
 <p><a href='https://cn.tradingview.com/script/NgUIOUIH-FibAlgo-Closed-Candle-Fib-Zone-Lite/'>在 TradingView 上打开</a> · <a href='indicators/closed-candle-fib-zone-lite.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/closed-candle-fib-zone-lite?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 </td>
-<td width='50%' valign='top'>
-<a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones：摆动点 A、B、C 与上方的 AB=CD 区域' width='100%'></a>
-<p><b>Measured Move &amp; Fibonacci Extension Zones（AB=CD 与斐波那契扩展）</b><br>取三个已确认的摆动点 A、B、C。只有当 AB=CD 等幅目标与斐波那契扩展位重合，且该价位有更早的摆动点时，才画出区域；否则只画一条 AB=CD 线。仅作测算，不预测走势。</p>
-<p><a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
-</td>
 </tr>
 <tr>
-<td width='50%' valign='top'>
-<a href='https://cn.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count：标为 Cause 的交易区间和标为 Effect 的目标区域' width='100%'></a>
-<p><b>Wyckoff Cause and Effect Count（威科夫因果法则：点数图计数）</b><br>找出已经走完的交易区间，把区间的点数图计数换算成目标区域，从最近目标到最远目标。</p>
-<p><a href='https://cn.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
-</td>
 <td width='50%' valign='top'>
 <a href='https://cn.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail：参考价、-1R 止损和 1R、2R、3R 止盈价位' width='100%'></a>
 <p><b>Risk &amp; Reward Guardrail（仓位与风险计算）</b><br><strong>在 USDJPY 上，默认汇率会算错手数。请在设置里手动将报价货币兑美元的汇率改为 1 日元值多少美元。</strong> 按账户规模、单笔风险和止损距离计算仓位，按你填写的比例显示当日亏损限额和剩余额度，并用已收盘 K 线的 ATR 画出 -1R 止损价位和 1R、2R、3R 止盈价位。不读取真实交易，不提供买卖信号。账户或品种不以美元计价时，请在设置里手动填写汇率。</p>
@@ -61,7 +66,7 @@ Charts by TradingView
 
 ### 更多开源脚本
 
-- **Event Stats: Up-Rate After Events vs Base Rate（事件统计）**（[在 TradingView 上打开](https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [代码](indicators/event-stats-up-rate.pine)）：统计你选定的事件在图上出现过多少次，以及之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的基准对比。涨跌幅以 ATR 为单位，上涨占比附 Wilson 95% 置信区间。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。仅供统计，不是买卖信号。
+- **Event Stats: Up-Rate After Events vs Base Rate（事件统计）**（[在 TradingView 上打开](https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [代码](indicators/event-stats-up-rate.pine)）：从三个事件里选一个，比如 RSI 重新升破 30。表格显示之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的平均值放在一起；如果差别可能只是运气，它会直接写出来。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。仅供统计，不是买卖信号。
 - **ClosedBarFib（Pine 库）**（[在 TradingView 上打开](https://cn.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [代码](libraries/closedbarfib.pine)）：一组基于已收盘 K 线的斐波那契纯函数，用于计算回撤位价格和回撤比率、判断 Inside / Beyond、更新高低交替的摆动点。
 
 ## 怎么用
