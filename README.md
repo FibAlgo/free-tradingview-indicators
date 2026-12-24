@@ -43,7 +43,7 @@ Gold (OANDA), 15-minute chart, the last 200 closed days: March 15 to December 24
 | Last week’s low | 8 of 21 | 6 to 15 |
 | **All four** | **127 of 237** | **104 to 133** |
 
-Back inside means back below a high, back above a low, or exactly on the line. All four together look like a coin flip. Yesterday’s high stands out a little, but we don’t call it an edge. Gold fell over these months. In random markets with the same fall, yesterday’s high closed back below about 54% of the time instead of 50%, and in about one market out of three at least one of the four lines stood out by luck alone.
+Back inside means back below a high, back above a low, or exactly on the line. All four together look like a coin flip. Yesterday’s high stands out a little, but we don’t call it an edge. Gold fell over these months. In made-up markets with the same fall, yesterday’s high closed back below about 54% of the time instead of 50%, and in about one market out of three at least one of the four lines stood out by luck alone.
 
 <a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Gold, 15-minute chart, 15 March to 24 December 2026. How often the daily or weekly candle closed back after gold passed a line, next to the heads a fair coin usually gives in as many flips. All four lines: 127 of 237, coin 104 to 133. Yesterday’s high: 54 of 87, coin 35 to 52, just outside. Last week’s high: 13 of 18, coin 5 to 13. Yesterday’s low: 52 of 111, coin 45 to 66. Last week’s low: 8 of 21, coin 6 to 15. Gold fell over these months. That can explain part of it, and with four lines, one standing out by luck isn’t rare.' width='720'></a>
 

@@ -31,11 +31,11 @@ As porcentagens mostram com que frequência o preço acabou fechando dentro da f
 
 ### Previous Day and Week High-Low Outcome Record (máximas e mínimas anteriores)
 
-O preço ultrapassa a máxima ou a mínima de ontem. No fechamento do dia, já voltou para dentro ou continua fora? O painel conta os dois casos no seu gráfico e faz o mesmo com a máxima e a mínima da semana passada no fechamento da semana. “Dentro” quer dizer de novo abaixo de uma máxima ou acima de uma mínima.
+O preço ultrapassa a máxima ou a mínima de ontem. No fechamento do dia, já voltou para dentro ou continua fora? O painel conta os dois casos no seu gráfico e faz o mesmo com a máxima e a mínima da semana passada no fechamento da semana.
 
-Ouro (OANDA), gráfico de 15 minutos, de 15 de março a 24 de dezembro de 2026:
+Ouro (OANDA), gráfico de 15 minutos, os últimos 200 dias fechados: de 15 de março a 24 de dezembro de 2026. A coluna da direita é um cara ou coroa: jogue uma moeda 87 vezes e o normal é dar cara entre 35 e 52 vezes.
 
-| Linha | Fechou dentro ou na linha | Caras que costumam sair no mesmo número de lançamentos |
+| Linha | Fechou dentro ou na linha | Cara ou coroa |
 |---|---:|---:|
 | Máxima de ontem | 54 de 87 | de 35 a 52 |
 | Mínima de ontem | 52 de 111 | de 45 a 66 |
@@ -43,9 +43,9 @@ Ouro (OANDA), gráfico de 15 minutos, de 15 de março a 24 de dezembro de 2026:
 | Mínima da semana passada | 8 de 21 | de 6 a 15 |
 | **As quatro** | **127 de 237** | **de 104 a 133** |
 
-As quatro juntas dão um resultado parecido com o de um cara ou coroa. A máxima de ontem se destaca um pouco. Parte disso é a tendência: o ouro caiu nesses meses, e em um mercado em queda o preço volta com mais frequência para baixo das máximas anteriores. O resto pode ser acaso: com quatro linhas, não é raro que uma se destaque. Por isso não dizemos que alguma delas dê vantagem.
+“Dentro” quer dizer que o dia ou a semana fechou de novo abaixo da máxima ou acima da mínima. As quatro linhas juntas dão um resultado parecido com o de um cara ou coroa. A máxima de ontem se destaca um pouco, mas não dizemos que ela dê vantagem. O ouro caiu nesses meses. Em mercados simulados ao acaso com a mesma queda, o dia fechou de novo abaixo da máxima de ontem em cerca de 54% das vezes, em vez de 50%, e em mais ou menos um de cada três mercados pelo menos uma das quatro linhas se destacou por puro acaso.
 
-<a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Ouro, gráfico de 15 minutos, de 15 de março a 24 de dezembro de 2026. Quantas vezes o candle diário ou semanal voltou a fechar dentro depois que o ouro passou de uma linha, ao lado das caras que costumam sair no mesmo número de lançamentos de uma moeda. As quatro linhas: 127 de 237, moeda de 104 a 133. Máxima de ontem: 54 de 87, moeda de 35 a 52, um pouco fora. Máxima da semana passada: 13 de 18, moeda de 5 a 13. Mínima de ontem: 52 de 111, moeda de 45 a 66. Mínima da semana passada: 8 de 21, moeda de 6 a 15. O ouro caiu nesses meses. Isso pode explicar uma parte, e com quatro linhas não é raro que uma se destaque por acaso.' width='720'></a>
+<a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Ouro, gráfico de 15 minutos, de 15 de março a 24 de dezembro de 2026. Quantas vezes o dia ou a semana fechou de novo dentro depois que o ouro ultrapassou uma linha, ao lado de quantas vezes costuma dar cara no mesmo número de lançamentos de cara ou coroa. As quatro linhas: 127 de 237, caras: de 104 a 133. Máxima de ontem: 54 de 87, caras: de 35 a 52, um pouco fora. Máxima da semana passada: 13 de 18, caras: de 5 a 13. Mínima de ontem: 52 de 111, caras: de 45 a 66. Mínima da semana passada: 8 de 21, caras: de 6 a 15. O ouro caiu nesses meses. Isso pode explicar uma parte, e com quatro linhas não é raro que uma se destaque por acaso.' width='720'></a>
 
 <p><a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 
@@ -136,7 +136,7 @@ Charts by TradingView. Os outros 23 incluem fair value gaps, opening gaps, Wycko
 - **Para praticar, sem cadastro:** [Simulador de trading](https://fibalgo.com/pt/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Qual é o gráfico verdadeiro?](https://fibalgo.com/pt/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_pt)
 - **Em inglês, sem cadastro:** [Calculadora de lote e tamanho da posição](https://fibalgo.com/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) (contas em dólar) · [Lote de ouro, XAUUSD](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Valor do pip](https://fibalgo.com/tools/pip-value-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Relatório COT](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_pt), com [dados e código em Python](https://github.com/FibAlgo/cot-index)
 - **Python, em inglês:** [Análise técnica contra cara ou coroa](https://github.com/FibAlgo/technical-analysis-vs-coin-flip): quantas vezes o RSI, o MACD, os padrões de candles e as figuras gráficas acertaram em taxas de câmbio desde 1974. Você também pode testar a sua própria regra.
-- **Código aberto, em inglês:** [Calculadora de lote](https://github.com/FibAlgo/position-size-calculator): um único arquivo HTML que funciona offline, com versão em Python · [Simulador de desafios de prop firms](https://github.com/FibAlgo/prop-firm-simulator): a sua chance de passar em 44 desafios, em um único arquivo Python · [Alertas do TradingView no Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts): cole o JSON ou use um Cloudflare Worker, sem servidor próprio
+- **Código aberto, em inglês:** [Calculadora de lote](https://github.com/FibAlgo/position-size-calculator): um único arquivo HTML que funciona offline, com versão em Python · [Simulador de desafios de prop firms](https://github.com/FibAlgo/prop-firm-simulator): a sua chance de passar em 44 desafios, em um único arquivo Python · [Alertas do TradingView no Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts): cole o JSON ou use um Cloudflare Worker, sem servidor próprio · [Verificador de atualizações do Pine Script](https://github.com/FibAlgo/pine-script-update-check): quais configurações dos seus usuários voltam ao padrão quando você atualiza o seu script, medido no TradingView
 
 Antes de pagar qualquer coisa: [como conferir quem somos e as condições de reembolso](https://fibalgo.com/pt/trust?utm_source=github&utm_medium=referral&utm_campaign=readme_pt).
 
