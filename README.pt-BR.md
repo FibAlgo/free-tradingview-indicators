@@ -2,7 +2,7 @@
 
 [English](README.md) · [Español](README.es.md) · **Português** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-Oito indicadores de código aberto e uma biblioteca, todos em Pine Script v6. A [FibAlgo](https://br.tradingview.com/u/FibAlgo/) publica esses scripts no TradingView com a licença MPL-2.0. **Quatro deles trazem o próprio grupo de controle:** ao lado do resultado você vê o de uma moeda, uma zona aleatória, um alvo no sentido contrário ou a média de todos os candles. Também vendemos indicadores pagos; tudo o que está aqui é grátis.
+Oito indicadores de código aberto e uma biblioteca, todos em Pine Script v6. A [FibAlgo](https://br.tradingview.com/u/FibAlgo/) publica esses scripts no TradingView com a licença MPL-2.0. **Quatro deles trazem o próprio grupo de controle:** ao lado do resultado, você vê o que dá um cara ou coroa, uma zona aleatória, um alvo no sentido contrário ou a média de todos os candles. Também vendemos indicadores pagos; tudo o que está aqui é grátis.
 
 Material educativo, não é recomendação de investimento. Se o código daqui for diferente do que está no TradingView, vale o do TradingView.
 
@@ -10,15 +10,15 @@ Material educativo, não é recomendação de investimento. Se o código daqui f
 
 ### ICT Session Killzones & Sweep Outcome Record (killzones do ICT)
 
-Londres varre só um lado da faixa da Ásia. Onde está o preço às 05:00 de Nova York, quando termina a killzone de Londres? Neste gráfico de ouro de 15 minutos, com 232 dias de mercado carregados, ele tinha voltado para dentro da faixa em **38% de 173 casos**.
+Londres varre só um lado da faixa da Ásia. Onde está o preço às 05:00 de Nova York, quando termina a killzone de Londres? Neste gráfico do ouro de 15 minutos, com 232 dias de mercado carregados, o preço tinha voltado para dentro da faixa em **38% de 173 casos**.
 
-[![Faixas da Ásia, de Londres e de Nova York no gráfico de ouro de 15 minutos e tabela de varreduras](assets/ict-killzones-xauusd-15m.png)](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
+[![Faixas da Ásia, de Londres e de Nova York no gráfico do ouro de 15 minutos e tabela de varreduras](assets/ict-killzones-xauusd-15m.png)](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
 
-A tabela conta esses casos no histórico do gráfico. Também compara Nova York com Londres. Use um gráfico de 1 hora ou menos. Só considera candles fechados e não dá sinais de compra ou venda.
+A tabela conta esses casos no histórico do seu gráfico. Também compara Nova York com Londres. Use um gráfico de 1 hora ou menos. Só considera candles fechados e não dá sinais de compra ou venda.
 
 [Abrir no TradingView](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**É a killzone ou só o horário?** Movemos as mesmas janelas para outras horas do dia e lemos de novo Asia > London, em 24 de dezembro de 2026: 42%, 47% e 42%. Então, neste gráfico, o preço voltou para dentro um pouco menos vezes na killzone, e uma diferença tão pequena pode ser sorte. O outro par, London > NY, é igualmente irregular: 36% contra 31%, 25% e 42%.
+**É a killzone ou só o horário?** Em 24 de dezembro de 2026, movemos as mesmas janelas para outras horas do dia e lemos de novo o dado de Asia > London: 42%, 47% e 42%. Ou seja, neste gráfico o preço voltou para a faixa com um pouco menos de frequência na killzone, e uma diferença tão pequena pode ser obra do acaso. O outro par, London > NY, também não mostra um padrão claro: 36% contra 31%, 25% e 42%.
 
 | “Time zone for all windows” | Asia > London | London > NY |
 |---|---:|---:|
@@ -27,15 +27,15 @@ A tabela conta esses casos no histórico do gráfico. Também compara Nova York 
 | Asia/Dubai | 47% (137) | 25% (192) |
 | Asia/Tokyo | 42% (135) | 42% (138) |
 
-Os números dizem com que frequência o preço fechou de volta dentro depois de uma varredura de um só lado; entre parênteses, quantas varreduras houve. Teste no seu gráfico: mude só essa configuração e leia a tabela de novo. Ela conta os candles que o seu plano do TradingView carrega. Aqui foram 232 sessões; o plano gratuito carrega cerca de 55, então os seus números vão variar mais. Além disso, em alguns desses horários o preço se move menos. É uma verificação rápida, não uma prova.
+As porcentagens mostram com que frequência o preço acabou fechando dentro da faixa depois de varrer só um lado; entre parênteses, quantas varreduras houve. Teste no seu gráfico: mude só essa configuração e leia a tabela de novo. Ela só conta os candles que o seu plano do TradingView carrega: aqui foram 232 sessões; no plano gratuito são cerca de 55 em um gráfico de 15 minutos, então os seus números vão variar mais. Além disso, em alguns desses horários o preço se move menos. É uma verificação rápida, não uma prova.
 
 ### Previous Day and Week High-Low Outcome Record (máximas e mínimas anteriores)
 
-O preço passa da máxima ou da mínima de ontem. Quando o dia termina, ele voltou para dentro ou continua fora? O painel conta as duas coisas no seu gráfico, e faz o mesmo com a máxima e a mínima da semana passada no fechamento da semana. Dentro quer dizer de novo abaixo de uma máxima ou acima de uma mínima.
+O preço ultrapassa a máxima ou a mínima de ontem. No fechamento do dia, já voltou para dentro ou continua fora? O painel conta os dois casos no seu gráfico e faz o mesmo com a máxima e a mínima da semana passada no fechamento da semana. “Dentro” quer dizer de novo abaixo de uma máxima ou acima de uma mínima.
 
 Ouro (OANDA), gráfico de 15 minutos, de 15 de março a 24 de dezembro de 2026:
 
-| Linha | Fechou dentro ou na linha | Caras no mesmo número de lançamentos, o normal |
+| Linha | Fechou dentro ou na linha | Caras que costumam sair no mesmo número de lançamentos |
 |---|---:|---:|
 | Máxima de ontem | 54 de 87 | de 35 a 52 |
 | Mínima de ontem | 52 de 111 | de 45 a 66 |
@@ -43,7 +43,7 @@ Ouro (OANDA), gráfico de 15 minutos, de 15 de março a 24 de dezembro de 2026:
 | Mínima da semana passada | 8 de 21 | de 6 a 15 |
 | **As quatro** | **127 de 237** | **de 104 a 133** |
 
-As quatro juntas parecem um cara ou coroa. O preço voltou para baixo das máximas mais vezes do que para cima das mínimas. Mas o ouro caiu nesses meses, e um mercado em queda faz isso sozinho. Por isso não dizemos que alguma dessas linhas dá vantagem.
+As quatro juntas dão um resultado parecido com o de um cara ou coroa. A máxima de ontem se destaca um pouco. Parte disso é a tendência: o ouro caiu nesses meses, e em um mercado em queda o preço volta com mais frequência para baixo das máximas anteriores. O resto pode ser acaso: com quatro linhas, não é raro que uma se destaque. Por isso não dizemos que alguma delas dê vantagem.
 
 <a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Ouro: 237 vezes além da máxima ou da mínima do dia ou da semana anteriores, 127 fechamentos dentro ou na linha e 110 fora. 127 está entre as 104 e 133 caras típicas de 237 lançamentos.' width='720'></a>
 
@@ -53,12 +53,12 @@ As quatro juntas parecem um cara ou coroa. O preço voltou para baixo das máxim
 <tr>
 <td width='50%' valign='top'>
 <a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones em um gráfico: pontos A, B e C e uma zona AB=CD acima do preço' width='100%'></a>
-<p><b>Measured Move &amp; Fibonacci Extension Zones (AB=CD e extensões de Fibonacci)</b><br>Desenha uma zona onde o movimento AB=CD e uma extensão de Fibonacci dão o mesmo preço e o mercado já virou antes; se não coincidem, desenha só uma linha AB=CD. Para cada zona acompanha outra aleatória, da mesma largura e do mesmo lado do preço. O texto no gráfico mostra com que frequência o preço virou em cada uma. Se os dois números são parecidos, nesse gráfico as zonas não acertaram mais que o acaso. São medições, não previsões.</p>
+<p><b>Measured Move &amp; Fibonacci Extension Zones (AB=CD e extensões de Fibonacci)</b><br>Desenha uma zona onde o movimento AB=CD e uma extensão de Fibonacci coincidem no mesmo preço e o mercado já virou antes; se não coincidirem, desenha só uma linha AB=CD. Para cada zona, acompanha outra aleatória, da mesma largura e do mesmo lado do preço. O texto no gráfico mostra com que frequência o preço virou em cada uma. Se os dois números forem parecidos, nesse gráfico as zonas não acertaram mais que o acaso. São medições, não previsões.</p>
 <p><a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count em um gráfico: um range marcado como Cause e uma faixa de alvos marcada como Effect' width='100%'></a>
-<p><b>Wyckoff Cause and Effect Count (causa e efeito, ponto e figura)</b><br>Mede um range já encerrado com a contagem de ponto e figura de Wyckoff e desenha a faixa de alvos que ela dá. Também acompanha um segundo alvo, à mesma distância no sentido contrário. O painel mostra com que frequência o preço chegou a cada um.</p>
+<p><b>Wyckoff Cause and Effect Count (causa e efeito, ponto e figura)</b><br>Com a contagem de ponto e figura de Wyckoff, mede um range já encerrado e desenha a faixa de alvos resultante. Também acompanha um segundo alvo, à mesma distância no sentido contrário. O painel mostra com que frequência o preço chegou a cada um.</p>
 <p><a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 </td>
 </tr>
@@ -87,7 +87,7 @@ Charts by TradingView
 
 ### Mais scripts de código aberto
 
-- **Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)** ([Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): escolha um de três eventos, por exemplo o RSI voltar a ficar acima de 30. A tabela mostra o que o preço fez `h` candles depois (você define `h`), ao lado da média de todos os candles, e avisa quando a diferença pode ser sorte. Inclui o candle aberto, então os números mais recentes podem mudar até ele fechar. É estatística, não um sinal nem uma previsão.
+- **Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)** ([Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): escolha um de três eventos, por exemplo o RSI voltar a ficar acima de 30. A tabela mostra o que o preço fez `h` candles depois (você define `h`), ao lado da média de todos os candles, e avisa quando a diferença pode ser obra do acaso. Inclui o candle aberto, então os números mais recentes podem mudar até ele fechar. É estatística, não um sinal nem uma previsão.
 - **ClosedBarFib (biblioteca Pine)** ([Abrir no TradingView](https://br.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Código](libraries/closedbarfib.pine)): funções para trabalhar com Fibonacci em candles fechados: preço de cada nível, razão de retração, zona Inside ou Beyond e atualização do swing com pivôs alternados.
 
 ## Como usar
