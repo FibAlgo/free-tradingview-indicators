@@ -37,7 +37,7 @@
 
 **自己试试：** 把指标加到 1 小时图上，打开设置，在 “Time zone for all windows” 里依次输入上表的时区，写法要完全一样。换时区只改时间，不换市场。每次都看指标自己的表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。东京和迪拜没有夏令时，所以纽约夏令时期间，这两个时段会晚一小时：13:00–16:00 和 18:00–21:00。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。这只是快速对照，不是证明。
 
-**你图上的这个比例，会不会只是碰巧？** [用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，浏览器里就能跑，不用安装。网页开头讲的是订单块，导入文件后往下翻就有 Killzone：伦敦盘只扫了亚盘区间的其中一边之后，收回区间内的比例，在你的 K 线上是多少，在只靠运气的随机行情里又是多少。需要 1 小时图或更小周期的 CSV：MT5 可以免费导出，TradingView 要 Plus 及以上套餐，网页里有步骤。用 MT5 文件的话，还要在网页里选这个文件用的是哪个时区，Killzone 的结果才会出来。手上没有文件？先点随机生成的图表，看看结果长什么样。文件只留在你的设备上。
+**你图上的这个比例，会不会只是碰巧？** [用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，浏览器里就能跑，不用安装。网页会统计：伦敦盘只扫了亚盘区间的其中一边之后，收回区间内的比例，在你的 K 线上是多少，在只靠运气的随机行情里又是多少。需要 1 小时图或更小周期的 CSV：MT5 可以免费导出，TradingView 要 Plus 及以上套餐，网页里有步骤。用 MT5 文件的话，还要在网页里选这个文件用的是哪个时区，Killzone 的结果才会出来。手上没有文件？先点随机生成的图表，看看结果长什么样。文件只留在你的设备上。
 
 ### Previous Day and Week High-Low Outcome Record（昨日、上周高低点记录）
 
@@ -66,6 +66,8 @@ RSI 重新升破 30，接下来价格会怎么走？在指标里选这个事件�
 **只看一张图，结论可能完全不同。** 十组里有九组，表格写的都是 DIFFERENCE NOT SIGNIFICANT，也就是说，平均涨跌幅的差别可能只是运气。剩下一组是 EURUSD 2023 年以来，表格标为超出 95% 范围（光凭运气，大约每 20 次会出现一次）：+0.34 ATR，全部 K 线是 −0.03 ATR。再往前四年，同一个品种却是 −0.17 ATR，全部 K 线是 −0.05 ATR。所以最好看的那一组，也取决于你看的是哪几年。换到黄金 15 分钟图（截至 2026 年 12 月 24 日，10 根 K 线只有两个半小时），同一个事件的数字却不好看：237 次里，价格更高的只占 42%，全部 K 线是 48%；平均跌 0.40 ATR，全部 K 线平均跌 0.08 ATR。这个差别，表格也标为超出 95% 范围。在这张图上，三个事件我们都试了，只有这一个被标出来。试的图和事件越多，就越容易碰巧遇到这样一个。
 
 **自己试试：** 打开 1 小时图，把 “Event” 设为 `RSI crosses up through 30`。免费套餐在 1 小时图上大约能加载 210 个交易日，所以你的数字会和我们的不同，波动也更大。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。这是历史统计，不是买卖信号。
+
+**在你的图上，RSI 比纯靠运气更准吗？** [用你自己的 K 线测一测](https://fibalgo.github.io/technical-analysis-vs-coin-flip/?lang=zh)，浏览器里就能跑，不用安装。RSI 重新升破 30，20 根 K 线后价格更高的有多少次？RSI 重新跌破 70，20 根 K 线后价格更低的有多少次？网页会统计出来，并和 1,000 组只靠运气的随机行情放在一起比。这不是胜率。MACD、均线、布林带和 19 种 K 线形态也会一起统计。想换掉 30 和 70，到网页下方“有自己的规则？”里选 RSI 规则，改 `LOW, HIGH = 30, 70`，再点“统计我的规则”。需要一份 CSV，至少 300 根 K 线，越多越好：3,000 根里 RSI 大约只有 80 次信号，37% 到 64% 之间都可能只是运气。MT5 可以免费导出，TradingView 要 Plus 及以上套餐。文件只留在你的设备上。
 
 [在 TradingView 上打开](https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [代码](indicators/event-stats-up-rate.pine)
 
@@ -160,7 +162,7 @@ Charts by TradingView。其余 23 个包括 FVG、开盘缺口、威科夫 Sprin
 - **中文教程：** [ICT 交易是什么（附 Killzone 北京时间）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [FVG 与订单块的区别](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [威科夫吸筹：A 至 E 阶段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [斐波那契回撤：画法与实测结果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
 - **网页工具，无需注册：** [每日 K 线小游戏](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [交易模拟器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [手数计算器](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [全部工具](https://fibalgo.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)。英文界面：[黄金手数计算器](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [COT 持仓报告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)（[数据与 Python 代码](https://github.com/FibAlgo/cot-index/blob/main/README.zh-CN.md)）。繁体界面：[股票均价计算器](https://fibalgo.com/zh/tools/stock-average-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [台股当冲计算器](https://fibalgo.com/zh/tools/taiwan-day-trade-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
 - **Python：** [ICT / SMC 回测](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md)：用 TradingView 或 MetaTrader 5 导出的 CSV，把订单块、FVG、流动性扫荡、突破块和 OTE 与抛硬币对比。测 SMT 背离需要两个品种的文件。
-- **Python：** [技术分析 vs 抛硬币](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以来的汇率统计 RSI、MACD、K 线形态和图表形态的准确率，并与抛硬币对比，也可以检验你自己的规则。
+- **Python：** [技术分析 vs 抛硬币](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以来的汇率统计 RSI、MACD、K 线形态和图表形态的准确率，并与抛硬币对比。也可以[打开网页，用你自己的图表](https://fibalgo.github.io/technical-analysis-vs-coin-flip/?lang=zh)测 RSI、MACD、K 线形态或你自己的规则。
 - **更多开源代码：** [TradingView 警报推送到 Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts/blob/main/README.zh-CN.md)：无需服务器，粘贴现成的 JSON，或部署一个 Cloudflare Worker · [仓位计算器（手数计算器）](https://github.com/FibAlgo/position-size-calculator/blob/main/README.zh-CN.md)：按单笔风险计算黄金、外汇、比特币和指数的手数，只有一个 HTML 文件，可离线使用，另有 Python 版 · [Prop Firm 考核模拟器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md)：用一个 Python 文件算出你通过 44 个考核的概率 · [Pine Script 更新检查](https://github.com/FibAlgo/pine-script-update-check/blob/main/README.zh-CN.md)：脚本更新后，用户的哪些设置会被重置，附 Python 检查工具
 
 ## 反馈

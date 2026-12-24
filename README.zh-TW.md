@@ -37,7 +37,7 @@
 
 **自己試試：** 把指標加到 1 小時圖上，打開設定，在「Time zone for all windows」裡依序輸入上表的時區，寫法要完全一樣。換時區只改時間，不換市場。每次都看指標自己的表格裡「Asia > London」（倫敦盤掃過亞洲盤區間）這一列的「One side, closed back in」欄。東京和杜拜沒有夏令時間，所以紐約夏令時間期間，這兩個時段會晚一小時：13:00–16:00 和 18:00–21:00。免費方案在 1 小時圖上大約能載入 210 個交易日，15 分鐘圖上大約只有 55 個，所以你的數字會和我們的不同。這只是快速對照，不是證明。
 
-**你圖上的這個比例，會不會只是碰巧？** [用你自己的 K 棒測測看（簡體中文）](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，在瀏覽器裡就能跑，不用安裝。網頁一開始講的是訂單塊，匯入檔案後往下捲就有 Killzone：倫敦盤只掃過亞洲盤區間一邊之後收回區間內的比例，在你的 K 棒上是多少，在只靠運氣的隨機行情裡又是多少。需要 1 小時圖或更短週期的 CSV：MT5 可以免費匯出，TradingView 要 Plus 以上的方案，網頁裡有步驟。用 MT5 檔案的話，還要在網頁裡選這個檔案用的是哪個時區，Killzone 的結果才會出來。手邊沒有檔案？先點隨機產生的圖表，看看結果長什麼樣子。檔案只留在你的裝置上。
+**你圖上的這個比例，會不會只是碰巧？** [用你自己的 K 棒測測看（簡體中文）](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，在瀏覽器裡就能跑，不用安裝。網頁會統計：倫敦盤只掃過亞洲盤區間一邊之後收回區間內的比例，在你的 K 棒上是多少，在只靠運氣的隨機行情裡又是多少。需要 1 小時圖或更短週期的 CSV：MT5 可以免費匯出，TradingView 要 Plus 以上的方案，網頁裡有步驟。用 MT5 檔案的話，還要在網頁裡選這個檔案用的是哪個時區，Killzone 的結果才會出來。手邊沒有檔案？先點隨機產生的圖表，看看結果長什麼樣子。檔案只留在你的裝置上。
 
 ### Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）
 
@@ -66,6 +66,8 @@ RSI 重新升破 30，接下來價格會怎麼走？在指標裡選這個事件�
 **只看一張圖，結論可能完全不同。** 十組裡有九組，表格寫的都是 DIFFERENCE NOT SIGNIFICANT，也就是說，平均漲跌幅的差別可能只是運氣。剩下一組是 EURUSD 2023 年以來，表格標為超出 95% 範圍（光憑運氣，大約每 20 次會出現一次）：+0.34 ATR，全部 K 棒是 −0.03 ATR。再往前四年，同一個商品卻是 −0.17 ATR，全部 K 棒是 −0.05 ATR。所以最好看的那一組，也取決於你看的是哪幾年。換到黃金 15 分鐘圖（到 2026 年 12 月 24 日，10 根 K 棒只有兩個半小時），同一個事件的數字卻不好看：237 次裡，價格更高的只占 42%，全部 K 棒是 48%；平均跌 0.40 ATR，全部 K 棒平均跌 0.08 ATR。這個差別，表格也標為超出 95% 範圍。在這張圖上，三個事件我們都試了，只有這一個被標出來。試的圖和事件越多，就越容易剛好遇到這樣一個。
 
 **自己試試看：** 打開 1 小時圖，把「Event」設為 `RSI crosses up through 30`。免費方案在 1 小時圖上大約能載入 210 個交易日，所以你的數字會和我們的不同，波動也更大。還沒收盤的 K 棒也會算進去，所以最新的數字在收盤前可能會變。這是歷史統計，不是買賣訊號。
+
+**在你的圖上，RSI 比純靠運氣更準嗎？** [用你自己的 K 棒測測看（簡體中文）](https://fibalgo.github.io/technical-analysis-vs-coin-flip/?lang=zh)，在瀏覽器裡就能跑，不用安裝。RSI 重新升破 30，20 根 K 棒後價格更高的有多少次？RSI 重新跌破 70，20 根 K 棒後價格更低的有多少次？網頁會統計出來，並和 1,000 組只靠運氣的隨機行情放在一起比。這不是勝率。MACD、均線、布林通道和 19 種 K 棒型態也會一起統計。想換掉 30 和 70，到網頁下方「有自己的规则？」裡選 RSI 規則，改 `LOW, HIGH = 30, 70`，再按「统计我的规则」。需要一份 CSV，至少 300 根 K 棒，越多越好：3,000 根裡 RSI 大約只有 80 次訊號，37% 到 64% 之間都可能只是運氣。MT5 可以免費匯出，TradingView 要 Plus 以上的方案。檔案只留在你的裝置上。
 
 [在 TradingView 開啟](https://tw.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [程式碼](indicators/event-stats-up-rate.pine)
 
@@ -190,7 +192,7 @@ Charts by TradingView。其餘 23 個包括 FVG、開盤缺口、威科夫 Sprin
 - **教學：** [ICT 交易是什麼（附 Killzone 時間，與台灣時間相同）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [FVG 和訂單塊的差別](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [威科夫吸籌：A 到 E 階段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [斐波那契回撤：畫法和實測結果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)
 - **網頁工具，免註冊：** [每日 K 線小遊戲](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [交易模擬器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [部位大小計算機（以美元計算）](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)。英文介面：[COT 報告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)（[資料與 Python 程式碼](https://github.com/FibAlgo/cot-index)）
 - **Python：** [ICT / SMC 回測（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md)：用 TradingView 或 MetaTrader 5 匯出的 CSV，把訂單塊、FVG、流動性掃蕩、突破區塊和 OTE 與擲硬幣對照。測試 SMT 背離需要兩個商品的檔案。
-- **Python：** [技術分析 vs 擲硬幣](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以來的匯率統計 RSI、MACD、K 線型態和圖表型態的準確率，和擲硬幣比較，也可以測試你自己的規則。
+- **Python：** [技術分析 vs 擲硬幣](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以來的匯率統計 RSI、MACD、K 棒型態和圖表型態的準確率，和擲硬幣比較。也可以[打開網頁（簡體中文），用你自己的圖表](https://fibalgo.github.io/technical-analysis-vs-coin-flip/?lang=zh)測試 RSI、MACD、K 棒型態或你自己的規則。
 - **更多開源程式：** [部位大小計算機（手數）](https://github.com/FibAlgo/position-size-calculator/blob/main/README.zh-CN.md)：依單筆風險計算黃金、外匯、比特幣和指數的手數，只有一個 HTML 檔，可離線使用，另有 Python 版 · [Prop Firm 考核模擬器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md)：用一個 Python 檔算出你通過 44 個考核的機率 · [把 TradingView 快訊傳到 Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts/blob/main/README.zh-CN.md)：不用架伺服器，貼上 JSON 或部署一個 Cloudflare Worker · [Pine Script 更新檢查](https://github.com/FibAlgo/pine-script-update-check/blob/main/README.zh-CN.md)：腳本更新後，使用者的哪些設定會被重設，附 Python 檢查工具
 
 ## 意見回饋
