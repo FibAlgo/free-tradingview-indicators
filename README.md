@@ -31,11 +31,11 @@ The numbers say how often price closed back inside after a one-sided sweep; in b
 
 ### Previous Day and Week High-Low Outcome Record
 
-Price goes past yesterday’s high or low. When the day ends, is it back inside or still beyond? The panel counts both on your chart, and does the same for last week’s high and low at the end of the week. Back inside means back below a high, or back above a low.
+Price goes past yesterday’s high or low. When the day ends, is it back inside or still beyond? The panel counts both on your chart. It does the same for last week’s high and low at the end of the week.
 
-Gold (OANDA), 15-minute chart, March 15 to December 24, 2026:
+Gold (OANDA), 15-minute chart, the last 200 closed days: March 15 to December 24, 2026. The right column is a coin: flip it 87 times and you usually get 35 to 52 heads.
 
-| Line | Closed back inside or on the line | Heads in as many coin flips, usually |
+| Line | Closed back inside | A coin |
 |---|---:|---:|
 | Yesterday’s high | 54 of 87 | 35 to 52 |
 | Yesterday’s low | 52 of 111 | 45 to 66 |
@@ -43,7 +43,7 @@ Gold (OANDA), 15-minute chart, March 15 to December 24, 2026:
 | Last week’s low | 8 of 21 | 6 to 15 |
 | **All four** | **127 of 237** | **104 to 133** |
 
-All four together look like a coin flip. Yesterday’s high stands out a little. Part of that is the trend: gold fell over these months, and a falling market drops back below old highs more often. The rest can be luck, because with four lines it isn’t rare for one to stand out. So we don’t call any of them an edge.
+Back inside means back below a high, back above a low, or exactly on the line. All four together look like a coin flip. Yesterday’s high stands out a little, but we don’t call it an edge. Gold fell over these months. In random markets with the same fall, yesterday’s high closed back below about 54% of the time instead of 50%, and in about one market out of three at least one of the four lines stood out by luck alone.
 
 <a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Gold: 237 times past the previous day’s or week’s high or low, 127 closes back inside or on the line, 110 beyond. 127 lies inside the 104 to 133 heads that are typical of 237 coin flips.' width='720'></a>
 
