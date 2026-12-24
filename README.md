@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Eight open-source indicators and one library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license. If a script here and its TradingView version ever differ, the TradingView version is the current one.
+Eight free, open-source TradingView indicators and one library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license. If a script here and its TradingView version ever differ, the TradingView version is the current one.
 
 Educational tools. Not financial advice. Several of them compute on closed bars only; read each script's header and TradingView description for exact behaviour.
 
@@ -77,7 +77,9 @@ Charts by TradingView
 | [Trading Sessions & Killzones](https://fibalgo.com/tools/trading-sessions-killzones) | Trading sessions and ICT killzones in your local time, and which ones are open now. |
 | [COT Report](https://fibalgo.com/tools/cot-report) | Net positions and the 52-week COT index for 40 futures markets, from the CFTC's twice-weekly report. Data and Python code: [cot-index](https://github.com/FibAlgo/cot-index). |
 
-The position size, risk/reward, Fibonacci, drawdown and session tools are also in German, Spanish, French, Italian, Polish, Romanian, Turkish, Arabic, Vietnamese and Indonesian. To put the position size or risk/reward calculator on your own website, open it and use its **Embed** button.
+The position size, risk/reward, Fibonacci, drawdown and session tools are also in German, Spanish, French, Italian, Polish, Romanian, Turkish, Arabic, Vietnamese and Indonesian. The position size calculator is also in Chinese. To put the position size or risk/reward calculator on your own website, open it and use its **Embed** button.
+
+**Python:** [technical-analysis-vs-coin-flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip) counts how often RSI, MACD, candlestick and chart patterns were right on exchange rates since 1974, next to a coin flip. You can test your own rule with it.
 
 How to check FibAlgo before you pay for anything, and the refund terms: https://fibalgo.com/trust
 
