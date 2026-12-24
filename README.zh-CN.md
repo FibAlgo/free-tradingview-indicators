@@ -4,7 +4,7 @@
 
 本仓库收录免费的开源指标和一个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。
 
-**四个 SMC 指标，代码公开：** ICT Order Blocks（订单块）、Fair Value Gaps（FVG）、Liquidity Levels（流动性位）和 Market Structure（市场结构）。每个指标背后的想法，我们都在真实汇率上统计过，并和每次涨跌都由抛硬币决定的随机行情放在一起比。订单块、FVG 和流动性扫荡没有比抛硬币更好。在 1974 年以来的美元汇率周线上，结构突破比抛硬币好，但优势大多来自 1999 年以前。
+**四个 SMC 指标，代码公开：** ICT Order Blocks（订单块）、Fair Value Gaps（FVG）、Liquidity Levels（流动性位）和 Market Structure（市场结构）。原本要手动标出的区域、价位和结构突破，指标会自动画出来；有新的出现时，每个指标都可以发警报。这些指标背后的想法，我们也在真实汇率上测过，并和抛硬币放在一起比：[看看结果](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md)。
 
 **另外 4 个指标自带对照组，看结果是不是比碰运气强。** 昨日和上周高低点：和抛硬币比。Measured Move：和随机画的区域比。威科夫因果法则：和反方向、同样距离的目标比。Event Stats：和全部 K 线的平均涨跌幅比。
 
@@ -83,11 +83,7 @@
 
 **方框什么时候确定？** 第三根 K 线收盘时出现。因为它从第一根画起，看历史图时会显得比实际早两根。出现之后，上下边不再变，代码里也没有任何地方用到后面的 K 线。**但不要拿历史图判断缺口准不准。** 每种只保留最新的 20 个方框；IFVG 再被收盘反向穿过，也会消失。变成 IFVG 后，整个方框都换成新颜色，看起来就像从一开始就是 IFVG。
 
-<a href='https://cn.tradingview.com/script/SoBOPZzT-FibAlgo-ICT-Fair-Value-Gaps/'><img src='assets/fair-value-gap-when-you-see-the-box.zh-CN.png' alt='公允价值缺口的方框什么时候才看得到？黄金 1 小时图，2026 年 11 月 13 日。方框从三根 K 线里的第一根画起，但要等第三根收盘才出现，晚了两根，中间那一段是事后往左补画的。又过三根，价格碰到方框中间的虚线，方框就变淡了。' width='720'></a>
-
-真实例子：黄金 1 小时图（OANDA），蓝色那根 K 线从 2026 年 11 月 13 日 02:00（UTC，北京时间 10:00）开始。白色是上涨，灰色是下跌。这个缺口没守住：方框出现后第八根 K 线收在它下方，方框变成了 IFVG。这一段图里没有画。
-
-**缺口回补的次数，比纯靠运气多吗？** 我们的统计里没有。七个美元汇率的周线，最早从 1974 年开始，7,998 个缺口里有 79.2% 在一年内完全回补。只靠运气的随机行情是 80.5% 到 84.5%。偏低的只是 1999 年以前：换成 1999 年开始的另一组汇率，回补的占 83.0%，运气是 79.8% 到 84.8%。这里的回补，是指价格碰到缺口的另一侧；指标则要等 K 线收盘穿过去。79.2% 不是交易成功的概率，只说明价格有多少次回来过。黄金、股票和日内图表不在统计范围内。[怎么统计的](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#公允价值缺口fvg) · [还有谁测过](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#公允价值缺口)
+[这个想法怎么测的，结果如何](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#公允价值缺口fvg) · [还有谁测过](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#公允价值缺口)
 
 TradingView 上显示源代码受保护；这里的代码和那边的第 3 版相同。
 
@@ -101,11 +97,7 @@ TradingView 上显示源代码受保护；这里的代码和那边的第 3 版�
 
 **线什么时候确定？** 波段高点左右各要有五个更低的高点，所以线在高点之后五根 K 线才出现，虽然它从高点画起。1 小时图的价位，用的是 1 小时 K 线：在 5 分钟图上，这样的线要在高点之后五个多小时才出现。扫荡在那根 K 线收盘后才标出。**不要拿历史图判断这些价位准不准：** 被收盘越过的线已经不在了，每一侧只保留 20 条，1 小时图的另外保留 10 条。代码里有 `lookahead_on`，它可能让脚本看到未来。这里它和 `[1]` 一起用，所以只读取大周期已收盘的 K 线。
 
-<a href='https://cn.tradingview.com/script/Ian8gdjt-FibAlgo-ICT-Liquidity-Levels/'><img src='assets/liquidity-level-when-you-see-the-line.zh-CN.png' alt='流动性线什么时候才看得到？黄金 1 小时图，2026 年 11 月 12 日。线从低点那根 K 线画起，但五根之后才出现：默认设置下，左右各 5 根 K 线都没有更低，低点才算数。虚线部分是事后往左补画的。往回翻图，好像这条线当时就抓到了底，其实没有。' width='720'></a>
-
-真实例子：黄金 1 小时图（OANDA），蓝色那根 K 线从 2026 年 11 月 12 日 20:00（UTC，北京时间 13 日 04:00）开始。白色是上涨，灰色是下跌。这个低点没守住：线出现后第 31 根 K 线收在它下方，线就消失了。这一段图里没有画。
-
-**扫荡之后，价格会掉头吗？** 就我们能测到的，不比纯靠运气多。我们用同样的规则，在九个美元汇率的周线上统计扫荡，最早从 1974 年开始。四周之后，502 次里有 47.1% 价格已经掉头。只靠运气的随机行情是 45.1% 到 54.8%。这不是胜率，只是比较两个收盘价。黄金、股票和日内图表不在统计范围内。[怎么统计的](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#流动性扫荡liquidity-sweep) · [还有谁测过](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#流动性扫荡)
+[这个想法怎么测的，结果如何](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#流动性扫荡liquidity-sweep) · [还有谁测过](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#流动性扫荡)
 
 TradingView 上显示源代码受保护；这里的代码和那边的第 2 版相同。
 
@@ -119,17 +111,9 @@ TradingView 上显示源代码受保护；这里的代码和那边的第 2 版�
 
 **什么时候确定？** 波段要等 5 根或 15 根 K 线之后才知道，所以 HH、HL、LH、LL 在它们所在的高点或低点之后 15 根才出现。突破在那根 K 线收盘时确定，也就是这条线最右端的那根。BOS、CHoCH、MSS 的文字写在这条线的中间，下面是更早的 K 线，所以不要从文字的位置开始数。图上保留最新的 290 次突破和 200 个波段名称。
 
-<a href='https://cn.tradingview.com/script/alJwRVBI-FibAlgo-ICT-Market-Structure/'><img src='assets/market-structure-when-you-see-the-line.zh-CN.png' alt='CHoCH 什么时候才看得到？黄金 1 小时图，2026 年 11 月 6 日至 9 日。线从前高画起，但要等有 K 线收盘突破前高才出现，这次晚了 14 根。整条线和文字都是事后往左补画的，所以文字下面的那根 K 线当时并没有这个标记。默认设置下，左右各 5 根 K 线都没有更高，前高才算数。' width='720'></a>
-
-真实例子：黄金 1 小时图（OANDA），蓝色那根 K 线从 2026 年 11 月 9 日 00:00（UTC，北京时间 08:00）开始。白色是上涨，灰色是下跌。当天价格又涨了一段，但突破后第 33 根 K 线又收回到前高下方。这一段图里没有画，而 CHoCH 会一直留在图上。
-
-**突破之后，价格会继续走吗？** 在早年的汇率上会，比纯靠运气略多。一边是这波行情的起点，另一边是同样远的目标，用七个美元汇率的周线，最早从 1974 年开始。BOS、CHoCH 和 MSS 合在一起，854 次里有 57.5% 先到目标，而不是先回到起点。只靠运气的随机行情是 45.2% 到 54.7%。单独看，CHoCH 和 MSS 都没有超出运气的范围。**优势大多来自 1999 年以前。** 之后是 55.0%（运气：43.9% 到 56.6%），另一组汇率上是 53.5%（运气：44.0% 到 56.5%），只靠运气也能解释。1999 年以前，没有突破的那些周，顺着最近十周的方向继续走的次数也比运气多，所以有一部分优势只是因为那些年汇率本身有趋势。[Neely、Weller 和 Ulrich](https://fraser.stlouisfed.org/docs/publications/frbsl_wp/2006-046.pdf) 用别的突破规则测过四种汇率，结果类似：扣掉成本后，1982–1990 年每年 5.7%，1991 年到 2005 年年中，每年 1.9%。他们是和零比，不是和抛硬币比。我们统计的不是胜率：没有计入成本，另外还有 173 次突破，一年内两边都没碰到。黄金、股票和日内图表不在统计范围内。[怎么统计的](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#结构突破boschochmss) · [还有谁测过](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#结构突破)
+[这个想法怎么测的，结果如何](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#结构突破boschochmss) · [还有谁测过](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#结构突破)
 
 TradingView 上显示源代码受保护；这里的代码和那边的第 2 版相同。
-
-<img src='assets/four-indicators-next-to-luck.zh-CN.png' alt='四种 ICT 画法：什么时候才看得到，实际统计和纯靠运气差多少。订单块晚 1 到 10 根 K 线出现；价格回到订单块 2,461 次，跌破之前先创新高的占 30.4%，纯靠运气是 27.9–31.3%。公允价值缺口晚 2 根；7,998 个里，一年内完全回补的占 79.2%，运气 80.5–84.5%；1999 年以来 83.0%，运气 79.8–84.8%。流动性位晚 5 根；502 次扫荡里，四周后价格已掉头的占 47.1%，运气 45.1–54.8%。市场结构要等突破收盘才出现；854 次突破里，还没回到起点，就又走了同样一段的占 57.5%，运气 45.2–54.7%。这个优势大多来自 1999 年以前，之后是 55.0%，运气 43.9–56.6%。美元汇率周线，最早从 1974 年开始。这是计数，不是交易。' width='800'>
-
-四个放在一起看。这是计数，不是胜率。数据是美元汇率周线，不是上面的黄金图。
 
 **相关指标，代码不公开，注册 [FibAlgo 免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=market-structure)就能用：** [Silver Bullet](https://fibalgo.com/zh/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=market-structure) · [Key Levels](https://fibalgo.com/zh/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=market-structure) · [Killzones & Sessions](https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=market-structure)
 
