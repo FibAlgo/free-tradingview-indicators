@@ -8,12 +8,22 @@ Material educativo, no es asesoramiento financiero. No todos los scripts usan so
 
 ## Indicadores de código abierto
 
+### ICT Session Killzones & Sweep Outcome Record (killzones de ICT)
+
+Cuando Londres barre solo el máximo o solo el mínimo de Asia, ¿cuántas veces cierra dentro del rango asiático? **El 38 % de 173 barridos de un solo lado** en el historial cargado en este gráfico del oro de 15 minutos.
+
+[![Rangos de Asia, Londres y Nueva York en el gráfico de oro de 15 minutos y tabla de barridos](assets/ict-killzones-xauusd-15m.png)](https://es.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
+
+La tabla lo cuenta en el historial del gráfico. También compara Nueva York con Londres. Usa un gráfico de 1 hora o menos. Solo cuenta velas cerradas y no da señales de compra o venta.
+
+[Abrir en TradingView](https://es.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
-<a href='https://es.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail en un gráfico: precio de referencia, stop loss en -1R y take profit en 1R, 2R y 3R' width='100%'></a>
-<p><b>Risk &amp; Reward Guardrail (tamaño de posición y riesgo)</b><br>Calcula el tamaño de la posición con el saldo de tu cuenta, el riesgo por operación y la distancia al stop. Muestra un límite de pérdida diaria según el porcentaje que elijas. También marca el stop loss en -1R y los niveles de take profit en 1R, 2R y 3R, calculados con el ATR de velas cerradas. No lee tus operaciones reales ni da señales de compra o venta. Si tu cuenta o el símbolo no están en dólares, escribe el tipo de cambio en la configuración.</p>
-<p><a href='https://es.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>Abrir en TradingView</a> · <a href='indicators/risk-reward-guardrail.pine'>Código</a> · <a href='https://fibalgo.com/es/library/risk-reward-guardrail?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
+<a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record en un gráfico: un máximo diario barrido y un mínimo diario roto' width='100%'></a>
+<p><b>Previous Day and Week High-Low Outcome Record (máximos y mínimos anteriores)</b><br>Registra si el precio barrió (Swept) o rompió (Broke) el máximo y el mínimo del día y de la semana anteriores. Lo decide el cierre del día o de la semana en curso.</p>
+<p><a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir en TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/es/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://es.tradingview.com/script/fsuwwORA-FibAlgo-Wyckoff-Nine-Tests/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-nine-tests-card-960.webp' alt='Wyckoff Nine Tests en un gráfico: tabla con nueve pruebas de compra y nueve de venta, y un clímax de venta marcado en las velas' width='100%'></a>
@@ -28,21 +38,21 @@ Material educativo, no es asesoramiento financiero. No todos los scripts usan so
 <p><a href='https://es.tradingview.com/script/NgUIOUIH-FibAlgo-Closed-Candle-Fib-Zone-Lite/'>Abrir en TradingView</a> · <a href='indicators/closed-candle-fib-zone-lite.pine'>Código</a> · <a href='https://fibalgo.com/es/library/closed-candle-fib-zone-lite?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
 </td>
 <td width='50%' valign='top'>
-<a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record en un gráfico: un máximo diario barrido y un mínimo diario roto' width='100%'></a>
-<p><b>Previous Day and Week High-Low Outcome Record (máximos y mínimos anteriores)</b><br>Registra si el precio barrió (Swept) o rompió (Broke) el máximo y el mínimo del día y de la semana anteriores. Lo decide el cierre del día o de la semana en curso.</p>
-<p><a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir en TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/es/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
-</td>
-</tr>
-<tr>
-<td width='50%' valign='top'>
 <a href='https://es.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones en un gráfico: puntos A, B y C y una zona AB=CD por encima del precio' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones (AB=CD y extensiones de Fibonacci)</b><br>Toma tres puntos de giro confirmados: A, B y C. Sombrea una zona solo donde el movimiento AB=CD y una extensión de Fibonacci coinciden en un punto de giro anterior a A; si no, dibuja una sola línea AB=CD. Son mediciones, no pronósticos.</p>
 <p><a href='https://es.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>Abrir en TradingView</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>Código</a> · <a href='https://fibalgo.com/es/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
 </td>
+</tr>
+<tr>
 <td width='50%' valign='top'>
 <a href='https://es.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count en un gráfico: un rango marcado como Cause y una banda de objetivos marcada como Effect' width='100%'></a>
 <p><b>Wyckoff Cause and Effect Count (causa y efecto, punto y figura)</b><br>Encuentra rangos de trading ya terminados y convierte su conteo de punto y figura en una banda de objetivos, del más cercano al más lejano.</p>
 <p><a href='https://es.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>Abrir en TradingView</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>Código</a> · <a href='https://fibalgo.com/es/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
+</td>
+<td width='50%' valign='top'>
+<a href='https://es.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail en un gráfico: precio de referencia, stop loss en -1R y take profit en 1R, 2R y 3R' width='100%'></a>
+<p><b>Risk &amp; Reward Guardrail (tamaño de posición y riesgo)</b><br><strong>En USDJPY, el tipo de cambio predeterminado da un lotaje incorrecto. Introduce el valor de un yen en dólares en el campo de conversión de la divisa cotizada a USD.</strong> Calcula el tamaño de la posición con el saldo de tu cuenta, el riesgo por operación y la distancia al stop. Muestra un límite de pérdida diaria según el porcentaje que elijas. También marca el stop loss en -1R y los niveles de take profit en 1R, 2R y 3R, calculados con el ATR de velas cerradas. No lee tus operaciones reales ni da señales de compra o venta. Si tu cuenta o el símbolo no están en dólares, escribe el tipo de cambio en la configuración.</p>
+<p><a href='https://es.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>Abrir en TradingView</a> · <a href='indicators/risk-reward-guardrail.pine'>Código</a> · <a href='https://fibalgo.com/es/library/risk-reward-guardrail?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
 </td>
 </tr>
 </table>
@@ -51,7 +61,6 @@ Charts by TradingView
 
 ### Más scripts de código abierto
 
-- **ICT Session Killzones & Sweep Outcome Record (killzones de ICT)** ([Abrir en TradingView](https://es.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)): dibuja las killzones de Asia, Londres y Nueva York con su máximo y su mínimo. Cuenta cuántas veces Londres barrió el máximo o el mínimo de Asia y cuántas veces Nueva York barrió los de Londres. Cuando solo se barrió un lado, cuenta también cuántas veces la sesión terminó cerrando dentro del rango de la sesión anterior. Necesita un gráfico de 1 hora o menos. Solo usa velas cerradas y no da señales de compra o venta.
 - **Event Stats: Up-Rate After Events vs Base Rate (estadística de eventos)** ([Abrir en TradingView](https://es.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): cuenta cuántas veces apareció en el gráfico el evento que elijas y qué hizo el precio `h` velas después (tú eliges `h`), y lo compara con todas las velas. Mide los movimientos en ATR y da el porcentaje de subidas con un intervalo de Wilson del 95%. Incluye la vela abierta, así que las cifras más recientes pueden cambiar hasta que cierre. Es estadística, no una señal ni un pronóstico.
 - **ClosedBarFib (librería de Pine)** ([Abrir en TradingView](https://es.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Código](libraries/closedbarfib.pine)): funciones para trabajar con Fibonacci en velas cerradas: precio de cada nivel, ratio de retroceso, zona Inside o Beyond y actualización del swing con pivotes alternos.
 
@@ -101,7 +110,7 @@ Charts by TradingView. Los otros 23 cubren fair value gaps, opening gaps, acumul
 - **Calculadoras en el navegador, sin cuenta:** [Lotaje y tamaño de posición](https://fibalgo.com/es/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) (cuentas en dólares) · [Lotaje de oro, XAUUSD](https://fibalgo.com/es/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Valor del pip](https://fibalgo.com/es/tools/pip-value-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Riesgo/beneficio](https://fibalgo.com/es/tools/risk-reward-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Fibonacci](https://fibalgo.com/es/tools/fibonacci-retracement-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Drawdown para cuentas de fondeo](https://fibalgo.com/es/tools/prop-firm-drawdown-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Puntos pivote](https://fibalgo.com/es/tools/pivot-point-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Horarios del mercado y killzones](https://fibalgo.com/es/tools/trading-sessions-killzones?utm_source=github&utm_medium=referral&utm_campaign=readme_es)
 - **Para practicar, sin cuenta:** [Simulador de trading](https://fibalgo.com/es/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [¿Cuál es el gráfico real?](https://fibalgo.com/es/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_es)
 - **En inglés:** [Informe COT](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_es), con [datos y código en Python](https://github.com/FibAlgo/cot-index) · [Análisis técnico contra una moneda al aire](https://github.com/FibAlgo/technical-analysis-vs-coin-flip): cuántas veces acertaron el RSI, el MACD, los patrones de velas y las figuras chartistas en tipos de cambio desde 1974. También puedes probar tu propia regla.
-- **Código abierto, en inglés:** [Calculadora de lotaje](https://github.com/FibAlgo/position-size-calculator): un solo archivo HTML que funciona sin conexión, con versión en Python · [Simulador de pruebas de fondeo](https://github.com/FibAlgo/prop-firm-simulator): tu probabilidad de superar 44 pruebas de prop firms, en un solo archivo de Python
+- **Código abierto, en inglés:** [Calculadora de lotaje](https://github.com/FibAlgo/position-size-calculator): un solo archivo HTML que funciona sin conexión, con versión en Python · [Simulador de pruebas de fondeo](https://github.com/FibAlgo/prop-firm-simulator): tu probabilidad de superar 44 pruebas de prop firms, en un solo archivo de Python · [Alertas de TradingView en Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts): pega el JSON o usa un Cloudflare Worker, sin servidor propio
 
 Antes de pagar nada: [cómo comprobar quiénes somos y las condiciones de reembolso](https://fibalgo.com/es/trust?utm_source=github&utm_medium=referral&utm_campaign=readme_es).
 

@@ -8,12 +8,22 @@
 
 ## 開源指標
 
+### ICT Session Killzones & Sweep Outcome Record（ICT 殺戮區與流動性掃蕩統計）
+
+倫敦盤只掃過亞洲盤高點或低點其中一邊後，有幾次收盤回到亞洲盤的區間內？ **下圖黃金 15 分鐘線載入的歷史資料中，173 次單邊掃蕩有 38% 收在區間內。**
+
+[![黃金 15 分鐘圖：亞洲盤、倫敦盤和紐約盤的區間及流動性掃蕩統計表](assets/ict-killzones-xauusd-15m.png)](https://tw.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
+
+表格依圖表載入的歷史資料統計，也會比較紐約盤和倫敦盤。適用 1 小時和更短週期的圖表，只用已收盤的 K 棒，不提供買賣訊號。
+
+[在 TradingView 開啟](https://tw.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [程式碼](indicators/ict-session-killzones-sweep-outcome-record.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
-<a href='https://tw.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail：參考價、-1R 停損，以及 1R、2R、3R 停利價位' width='100%'></a>
-<p><b>Risk &amp; Reward Guardrail（部位大小與風險計算）</b><br>依帳戶金額、單筆風險和停損距離算出部位大小，並照你設定的比例顯示當日虧損上限和剩餘額度，再用已收盤 K 棒的 ATR 畫出 -1R 停損價位和 1R、2R、3R 停利價位。不會讀取你的實際交易，也不提供買賣訊號。台股和新台幣帳戶的設定方式請看<a href='#台灣使用者的設定'>下面的說明</a>。</p>
-<p><a href='https://tw.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>在 TradingView 開啟</a> · <a href='indicators/risk-reward-guardrail.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/risk-reward-guardrail?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
+<a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record：昨高被掃過後收回，昨低被跌破' width='100%'></a>
+<p><b>Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）</b><br>價格越過前一日或前一週的高低點之後，記錄收盤是回到原本的範圍內（Swept，掃過後收回），還是收在外面（Broke，突破或跌破）。以當日或當週的收盤價為準。</p>
+<p><a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://tw.tradingview.com/script/fsuwwORA-FibAlgo-Wyckoff-Nine-Tests/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-nine-tests-card-960.webp' alt='Wyckoff Nine Tests：九項買進與賣出測試的表格，K 棒上標出賣壓高潮' width='100%'></a>
@@ -28,21 +38,21 @@
 <p><a href='https://tw.tradingview.com/script/NgUIOUIH-FibAlgo-Closed-Candle-Fib-Zone-Lite/'>在 TradingView 開啟</a> · <a href='indicators/closed-candle-fib-zone-lite.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/closed-candle-fib-zone-lite?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
 <td width='50%' valign='top'>
-<a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record：昨高被掃過後收回，昨低被跌破' width='100%'></a>
-<p><b>Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）</b><br>價格越過前一日或前一週的高低點之後，記錄收盤是回到原本的範圍內（Swept，掃過後收回），還是收在外面（Broke，突破或跌破）。以當日或當週的收盤價為準。</p>
-<p><a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
-</td>
-</tr>
-<tr>
-<td width='50%' valign='top'>
 <a href='https://tw.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones：波段高低點 A、B、C，以及上方的 AB=CD 區域' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones（AB=CD 與斐波那契擴展）</b><br>取三個已確認的波段高低點 A、B、C。只有當 AB=CD 等幅目標和斐波那契擴展落在同一處，而且那裡有更早的波段高低點時，才會畫出區域；否則只畫一條 AB=CD 線。這是測量，不是預測。</p>
 <p><a href='https://tw.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
+</tr>
+<tr>
 <td width='50%' valign='top'>
 <a href='https://tw.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count：標為 Cause 的盤整區間和標為 Effect 的目標區' width='100%'></a>
 <p><b>Wyckoff Cause and Effect Count（威科夫因果法則：OX 圖計數）</b><br>找出已經走完的盤整區間，把區間的 OX 圖（點數圖）計數換算成一個目標區，從最近的目標到最遠的目標。</p>
 <p><a href='https://tw.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
+</td>
+<td width='50%' valign='top'>
+<a href='https://tw.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail：參考價、-1R 停損，以及 1R、2R、3R 停利價位' width='100%'></a>
+<p><b>Risk &amp; Reward Guardrail（部位大小與風險計算）</b><br><strong>在 USDJPY 上，預設匯率會算錯手數。請手動把報價幣別兌美元的匯率設為 1 日圓值多少美元。</strong> 依帳戶金額、單筆風險和停損距離算出部位大小，並照你設定的比例顯示當日虧損上限和剩餘額度，再用已收盤 K 棒的 ATR 畫出 -1R 停損價位和 1R、2R、3R 停利價位。不會讀取你的實際交易，也不提供買賣訊號。台股和新台幣帳戶的設定方式請看<a href='#台灣使用者的設定'>下面的說明</a>。</p>
+<p><a href='https://tw.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>在 TradingView 開啟</a> · <a href='indicators/risk-reward-guardrail.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/risk-reward-guardrail?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
 </tr>
 </table>
@@ -51,7 +61,6 @@ Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的�
 
 ### 更多開源腳本
 
-- **ICT Session Killzones & Sweep Outcome Record（ICT Killzone（殺戮區）與流動性掃蕩統計）**（[在 TradingView 開啟](https://tw.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [程式碼](indicators/ict-session-killzones-sweep-outcome-record.pine)）：畫出亞洲盤、倫敦盤和紐約盤的 Killzone 和高低點，統計倫敦盤掃過亞洲盤高低點、紐約盤掃過倫敦盤高低點的次數；如果只掃過其中一邊，再統計有多少次收盤回到前一時段的範圍內。適用 1 小時和更短週期的圖表，只用已收盤的 K 棒，不提供買賣訊號。
 - **Event Stats: Up-Rate After Events vs Base Rate（事件統計）**（[在 TradingView 開啟](https://tw.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [程式碼](indicators/event-stats-up-rate.pine)）：統計你選的事件在圖上出現過幾次，以及之後第 `h` 根 K 棒（`h` 可以自己設定）時價格怎麼走，再和全部 K 棒的基準比較。漲跌幅以 ATR 為單位，上漲比例附 Wilson 95% 信賴區間。還沒收盤的 K 棒也會算進去，所以最新的數字在收盤前可能會變。這是歷史統計，不是買賣訊號。
 - **ClosedBarFib（Pine 函式庫）**（[在 TradingView 開啟](https://tw.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [程式碼](libraries/closedbarfib.pine)）：一組以已收盤 K 棒計算斐波那契的函式，可算出回撤價位和回撤比率、判斷 Inside / Beyond，以及更新高低交替的波段點。
 
@@ -132,7 +141,7 @@ Charts by TradingView。其餘 23 個包括 FVG、開盤缺口、威科夫 Sprin
 - **教學：** [ICT 交易是什麼（附 Killzone 時間，與台灣時間相同）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [FVG 和訂單塊的差別](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [威科夫吸籌：A 到 E 階段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [斐波那契回撤：畫法和實測結果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)
 - **網頁工具，免註冊：** [每日 K 線小遊戲](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [交易模擬器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [部位大小計算機（以美元計算）](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)。英文介面：[COT 報告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)（[資料與 Python 程式碼](https://github.com/FibAlgo/cot-index)）
 - **Python：** [技術分析 vs 擲硬幣](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以來的匯率統計 RSI、MACD、K 線型態和圖表型態的準確率，和擲硬幣比較，也可以測試你自己的規則。
-- **更多開源程式：** [部位大小計算機（手數）](https://github.com/FibAlgo/position-size-calculator/blob/main/README.zh-CN.md)：依單筆風險計算黃金、外匯、比特幣和指數的手數，只有一個 HTML 檔，可離線使用，另有 Python 版 · [Prop Firm 考核模擬器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md)：用一個 Python 檔算出你通過 44 個考核的機率
+- **更多開源程式：** [部位大小計算機（手數）](https://github.com/FibAlgo/position-size-calculator/blob/main/README.zh-CN.md)：依單筆風險計算黃金、外匯、比特幣和指數的手數，只有一個 HTML 檔，可離線使用，另有 Python 版 · [Prop Firm 考核模擬器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md)：用一個 Python 檔算出你通過 44 個考核的機率 · [把 TradingView 快訊傳到 Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts/blob/main/README.zh-CN.md)：不用架伺服器，貼上 JSON 或部署一個 Cloudflare Worker
 
 ## 意見回饋
 

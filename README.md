@@ -8,12 +8,22 @@ Educational tools. Not financial advice. Several of them compute on closed bars 
 
 ## Scripts
 
+### ICT Session Killzones & Sweep Outcome Record
+
+When London sweeps just one side of Asia’s range, how often does it close back inside? In this sample of 15-minute gold bars, London closed back inside on **38% of 173 one-sided sweeps**.
+
+[![Asia, London and New York killzones on a 15-minute gold chart, with a table of sweep outcomes](assets/ict-killzones-xauusd-15m.png)](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
+
+The table counts those closes on your chart. It also compares New York with London. Use a 1-hour chart or lower. Closed bars only; not a trading signal.
+
+[Open on TradingView](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Code](indicators/ict-session-killzones-sweep-outcome-record.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
-<a href='https://www.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail on a chart: a reference price, a stop loss at -1R and take-profit levels at 1R, 2R and 3R' width='100%'></a>
-<p><b>Risk &amp; Reward Guardrail</b><br>Position size and risk/reward calculator. Shows your size in lots, contracts or units, and draws a stop loss at -1R and take-profit levels at 1R, 2R and 3R from the previous candle's close. The stop distance comes from the ATR, or you enter your own. A table adds your daily loss budget. It does not read your real trades or give buy or sell signals. If your account or symbol is not in US dollars, enter the exchange rates in the settings.</p>
-<p><a href='https://www.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>Open on TradingView</a> · <a href='indicators/risk-reward-guardrail.pine'>Code</a></p>
+<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record on a chart: one day high marked as swept, one day low marked as broke' width='100%'></a>
+<p><b>Previous Day and Week High-Low Outcome Record</b><br>Records whether price swept or broke the previous day's and week's high and low, judged by the close of that day or week.</p>
+<p><a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Open on TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Code</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://www.tradingview.com/script/fsuwwORA-FibAlgo-Wyckoff-Nine-Tests/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-nine-tests-card-960.webp' alt='Wyckoff Nine Tests on a chart: a table with nine buying and nine selling tests, and a selling climax marked on the candles' width='100%'></a>
@@ -28,21 +38,21 @@ Educational tools. Not financial advice. Several of them compute on closed bars 
 <p><a href='https://www.tradingview.com/script/NgUIOUIH-FibAlgo-Closed-Candle-Fib-Zone-Lite/'>Open on TradingView</a> · <a href='indicators/closed-candle-fib-zone-lite.pine'>Code</a></p>
 </td>
 <td width='50%' valign='top'>
-<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record on a chart: one day high marked as swept, one day low marked as broke' width='100%'></a>
-<p><b>Previous Day and Week High-Low Outcome Record</b><br>Records whether price swept or broke the previous day's and week's high and low, judged by the close of that day or week.</p>
-<p><a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Open on TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Code</a></p>
-</td>
-</tr>
-<tr>
-<td width='50%' valign='top'>
 <a href='https://www.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones on a chart: swing points A, B and C and an AB=CD zone above price' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones</b><br>From three confirmed swing points, shades a zone only where the AB=CD move and a Fibonacci extension meet at an older swing. Otherwise it draws one AB=CD line. These are measurements, not forecasts.</p>
 <p><a href='https://www.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>Open on TradingView</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>Code</a></p>
 </td>
+</tr>
+<tr>
 <td width='50%' valign='top'>
 <a href='https://www.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count on a chart: a trading range labelled Cause and a target band labelled Effect' width='100%'></a>
 <p><b>Wyckoff Cause and Effect Count</b><br>Finds finished trading ranges and turns a range's point-and-figure count into one target band, from a near target to a far target.</p>
 <p><a href='https://www.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>Open on TradingView</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>Code</a></p>
+</td>
+<td width='50%' valign='top'>
+<a href='https://www.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail on a chart: a reference price, a stop loss at -1R and take-profit levels at 1R, 2R and 3R' width='100%'></a>
+<p><b>Risk &amp; Reward Guardrail</b><br><strong>On USDJPY the default rate gives the wrong lot size. Set the manual quote-to-USD rate to the USD value of one yen.</strong> Position size and risk/reward calculator. Shows your size in lots, contracts or units, and draws a stop loss at -1R and take-profit levels at 1R, 2R and 3R from the previous candle's close. The stop distance comes from the ATR, or you enter your own. A table adds your daily loss budget. It does not read your real trades or give buy or sell signals. If your account or symbol is not in US dollars, enter the exchange rates in the settings.</p>
+<p><a href='https://www.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>Open on TradingView</a> · <a href='indicators/risk-reward-guardrail.pine'>Code</a></p>
 </td>
 </tr>
 </table>
@@ -51,7 +61,6 @@ Charts by TradingView
 
 ### More scripts
 
-- **ICT Session Killzones & Sweep Outcome Record** ([Open on TradingView](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Code](indicators/ict-session-killzones-sweep-outcome-record.pine)): Draws Asia, London and New York killzones with their high and low. Counts how often London swept Asia's high or low and New York swept London's and, when only one side was swept, how often the session closed back inside the range. Needs a 1-hour or lower chart. Closed bars only; no buy/sell signals.
 - **Event Stats: Up-Rate After Events vs Base Rate** ([Open on TradingView](https://www.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Code](indicators/event-stats-up-rate.pine)): Descriptive history table counting how often a chosen chart event occurred and what price did `h` bars later (in ATR units, with Wilson 95% interval and Welch-style band) vs an all-bars baseline. The open bar is included, so the newest figures can change until it closes. Not a signal or forecast.
 - **ClosedBarFib**, library ([Open on TradingView](https://www.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Code](libraries/closedbarfib.pine)): Pure helper functions for closed-bar Fibonacci work: level price, retracement ratio, Inside/Beyond zone, alternating-pivot swing update.
 
