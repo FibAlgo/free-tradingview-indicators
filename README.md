@@ -112,7 +112,12 @@ Charts by TradingView. The other 23 cover fair value gaps, opening gaps, Wyckoff
 
 The position size, risk/reward, Fibonacci, drawdown and session tools are also in German, Spanish, French, Italian, Polish, Romanian, Turkish, Arabic, Vietnamese and Indonesian. The position size calculator is also in Chinese. To put the position size or risk/reward calculator on your own website, open it and use its **Embed** button.
 
-**Python:** [technical-analysis-vs-coin-flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip) counts how often RSI, MACD, candlestick and chart patterns were right on exchange rates since 1974, next to a coin flip. You can test your own rule with it.
+**More open-source code from us:**
+
+- [position-size-calculator](https://github.com/FibAlgo/position-size-calculator): how many lots fit your risk in gold, forex, bitcoin and indices. One HTML file that works offline, with a Python version.
+- [prop-firm-simulator](https://github.com/FibAlgo/prop-firm-simulator): your odds of passing 44 prop firm challenges, side by side, in one Python file.
+- [technical-analysis-vs-coin-flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip): how often RSI, MACD, candlestick and chart patterns were right on exchange rates since 1974, next to a coin flip. You can test your own rule with it.
+- [pine-script-update-check](https://github.com/FibAlgo/pine-script-update-check): what an update of your Pine Script resets in your users' settings, measured on TradingView, with a Python checker.
 
 How to check FibAlgo before you pay for anything, and the refund terms: https://fibalgo.com/trust
 
