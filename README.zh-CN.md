@@ -29,9 +29,9 @@
 | 迪拜：提前 8 或 9 小时 | 48% (507) | 42% (459) | 46% (467) |
 | 东京：提前 13 或 14 小时 | 38% (616) | 37% (649) | 35% (675) |
 
-**三个品种里，没有一个是 Killzone 时段的比例最高。** London > NY 也是这样：Killzone 时段是 32%、35%、35%，其他时间在 24% 到 45% 之间。括号里是统计到的单边扫荡次数。这些比例不是胜率。换城市只改时间，不换市场；时差随纽约夏令时变化。
+**三个品种里，收回区间比例最高的都不是 Killzone 时段。** London > NY 也是这样：Killzone 时段是 32%、35%、35%，其他时间在 24% 到 45% 之间。“Asia > London” 指伦敦盘扫亚盘区间，括号里是统计到的单边扫荡次数。这些比例不是胜率。换城市只改时间，不换市场；时差随纽约夏令时变化。
 
-**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 改成 `America/Los_Angeles`、`Asia/Dubai` 或 `Asia/Tokyo`，再看图上表格里 “Asia > London” 这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。
+**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 改成 `America/Los_Angeles`、`Asia/Dubai` 或 `Asia/Tokyo`，再看图上表格里 “Asia > London” 这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。想知道是不是只靠运气？[用你自己的图测一测（英文）](https://github.com/FibAlgo/smart-money-concepts-backtest#london-sweeps-asia-does-price-come-back)。
 
 ### Previous Day and Week High-Low Outcome Record（前日、前周高低点记录）
 
@@ -52,7 +52,7 @@
 <td width='50%' valign='top'>
 <a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones：摆动点 A、B、C 与上方的 AB=CD 区域' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones（AB=CD 与斐波那契扩展）</b><br>当 AB=CD 等幅目标与斐波那契扩展位落在同一价位，而且市场以前在那里转过向时，画出一个区域；不重合时只画一条 AB=CD 线。每个区域都配一个随机区域：同样宽，在价格的同一侧。图上的数字显示价格在两者各有多大比例转向。两个数字接近，说明在这张图上，这些区域并不比随机的更准。仅作测算，不预测走势。</p>
-<p>黄金 15 分钟图，历史数据截至 2026 年 12 月 24 日：最近 50 个区域里，价格触及 25 个，其中 11 个出现转向（44%）；随机区域触及 22 个，其中 7 个转向（32%）。次数太少，还说明不了什么：把 “Figures” 设为 “Full table”，再把 “Zones counted” 调到 500，表格会统计这张图上全部 187 个区域，结果是 <b>46% 对 45%</b>。从触及区域的 K 线收盘价算，价格先回头走 1 个 ATR，而不是先继续走 1 个 ATR，才算转向。触及当根就收在区域另一侧之外不算转向。</p>
+<p>黄金 15 分钟图，历史数据截至 2026 年 12 月 24 日：最近 50 个区域里，价格触及 25 个，其中 11 个出现转向（44%）；随机区域触及 22 个，其中 7 个转向（32%）。次数太少，还说明不了什么：把 “Figures” 设为 “Full table”，再把 “Zones counted” 调到 500，表格会统计这张图上全部 187 个区域，结果是 <b>46% 对 45%</b>。免费套餐加载的 K 线较少，图上大约只有 45 个区域，两个比例的波动会更大。从触及区域的 K 线收盘价算，价格先回头走 1 个 ATR，而不是先继续走 1 个 ATR，才算转向。触及当根就收在区域另一侧之外不算转向。</p>
 <p><a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 </td>
 <td width='50%' valign='top'>

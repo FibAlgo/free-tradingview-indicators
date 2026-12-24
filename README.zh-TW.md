@@ -29,9 +29,9 @@
 | 杜拜：提前 8 或 9 小時 | 48% (507) | 42% (459) | 46% (467) |
 | 東京：提前 13 或 14 小時 | 38% (616) | 37% (649) | 35% (675) |
 
-**三個商品裡，沒有一個是 Killzone 時段的比例最高。** London > NY 也是這樣：Killzone 時段是 32%、35%、35%，其他時間在 24% 到 45% 之間。括號裡是統計到的單邊掃蕩次數。這些比例不是勝率。換城市只改時間，不換市場；時差隨紐約日光節約時間變化。
+**三個商品裡，收回區間比例最高的都不是 Killzone 時段。** London > NY 也是這樣：Killzone 時段是 32%、35%、35%，其他時間在 24% 到 45% 之間。「Asia > London」指倫敦盤掃過亞洲盤區間，括號裡是統計到的單邊掃蕩次數。這些比例不是勝率。換城市只改時間，不換市場；時差隨紐約日光節約時間變化。
 
-**自己試試：** 打開 1 小時圖，在指標設定裡把「Time zone for all windows」從 `America/New_York` 改成 `America/Los_Angeles`、`Asia/Dubai` 或 `Asia/Tokyo`，再看圖上表格裡「Asia > London」這一列的「One side, closed back in」欄。免費方案在 1 小時圖上大約能載入 210 個交易日，15 分鐘圖上大約只有 55 個，所以你的數字會和我們的不同。有些時段的行情波動也較小。這只是快速對照，不是證明。
+**自己試試：** 打開 1 小時圖，在指標設定裡把「Time zone for all windows」從 `America/New_York` 改成 `America/Los_Angeles`、`Asia/Dubai` 或 `Asia/Tokyo`，再看圖上表格裡「Asia > London」這一列的「One side, closed back in」欄。免費方案在 1 小時圖上大約能載入 210 個交易日，15 分鐘圖上大約只有 55 個，所以你的數字會和我們的不同。有些時段的行情波動也較小。這只是快速對照，不是證明。想知道是不是只靠運氣？[用你自己的圖測測看（英文）](https://github.com/FibAlgo/smart-money-concepts-backtest#london-sweeps-asia-does-price-come-back)。
 
 ### Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）
 
@@ -52,7 +52,7 @@
 <td width='50%' valign='top'>
 <a href='https://tw.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones：波段高低點 A、B、C，以及上方的 AB=CD 區域' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones（AB=CD 與斐波那契擴展）</b><br>當 AB=CD 等幅目標和斐波那契擴展落在同一個價位，而且市場以前在那裡轉過向時，畫出一個區域；沒有重合時只畫一條 AB=CD 線。每個區域都配一個隨機區域：一樣寬，在價格的同一側。圖上的數字顯示價格在兩者各有多大比例轉向。兩個數字接近，代表在這張圖上，這些區域不比隨機的準。這是測量，不是預測。</p>
-<p>黃金 15 分鐘圖，歷史資料到 2026 年 12 月 24 日：最近 50 個區域裡，價格碰到 25 個，其中 11 個出現轉向（44%）；隨機區域碰到 22 個，其中 7 個轉向（32%）。次數太少，還看不出什麼：把「Figures」設為「Full table」，再把「Zones counted」調到 500，表格會統計這張圖上全部 187 個區域，結果是 <b>46% 比 45%</b>。從碰到區域的 K 棒收盤價算，價格先回頭走 1 個 ATR，而不是先繼續走 1 個 ATR，才算轉向。碰到的那根 K 棒就收在區域另一側之外不算轉向。</p>
+<p>黃金 15 分鐘圖，歷史資料到 2026 年 12 月 24 日：最近 50 個區域裡，價格碰到 25 個，其中 11 個出現轉向（44%）；隨機區域碰到 22 個，其中 7 個轉向（32%）。次數太少，還看不出什麼：把「Figures」設為「Full table」，再把「Zones counted」調到 500，表格會統計這張圖上全部 187 個區域，結果是 <b>46% 比 45%</b>。免費方案載入的 K 棒較少，圖上大約只有 45 個區域，兩個比例的波動會更大。從碰到區域的 K 棒收盤價算，價格先回頭走 1 個 ATR，而不是先繼續走 1 個 ATR，才算轉向。碰到的那根 K 棒就收在區域另一側之外不算轉向。</p>
 <p><a href='https://tw.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
 <td width='50%' valign='top'>
