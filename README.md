@@ -6,9 +6,9 @@ Eight free, open-source TradingView indicators and one library in Pine Script v6
 
 **Four indicators show their own control group.** Previous Day and Week uses a coin flip, Measured Move a random zone, Wyckoff Cause and Effect a target the same distance in the opposite direction, and Event Stats the average of all candles.
 
-**29 more free indicators**, order blocks, fair value gaps and market structure among them, open with a [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top). [See them all](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top). Their code is closed. We also sell paid indicators; everything in this repository is free.
+**Everything in this repository is free, no FibAlgo account needed.** We also have **29 more free indicators**, order blocks, fair value gaps and market structure among them. Their code is closed, and they open from [the indicator library on our website](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top) with a [free account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top): an email address and a 6-digit code, no password. We sell paid indicators too.
 
-Educational tools, not financial advice. If a script here and its TradingView version ever differ, the TradingView version is the current one.
+Educational tools, not financial advice.
 
 ## Scripts
 
@@ -28,7 +28,9 @@ The table counts those closes on your chart. It also compares New York with Lond
 
 When London swept only one side of Asia’s range, how often was price back inside at the end of the killzone? In **38%** of 805 cases on gold, **36%** of 745 on EURUSD and **28%** of 712 on GBPUSD. At the three other times (gray columns, left to right), it was 39%, 38% and 48% on gold, 28%, 37% and 42% on EURUSD, and 32%, 35% and 46% on GBPUSD. **In none of the three markets did price come back inside most often in the killzone.** The “London > NY” row, where New York swept only one side of London’s range, gave the same answer: 32% on gold, 35% on EURUSD and 35% on GBPUSD in the killzone, 24% to 45% at the other times. These are not win rates.
 
-**Try it:** open a 1-hour chart and change “Time zone for all windows” from `America/New_York` to `America/Los_Angeles`, then `Asia/Tokyo`, then `Asia/Dubai`. These are the gray columns above, from left to right. The cities change the clock, not the market. Each time, look at the table on your own chart: row “Asia > London” (London swept Asia’s range), column “One side, closed back in”. The free plan loads about 210 trading days on a 1-hour chart and about 55 on a 15-minute chart, so your numbers will differ from ours. Markets also move less at some hours. This is a quick check, not proof. Is it more than luck? [Test it on your own candles in your browser](https://fibalgo.github.io/smart-money-concepts-backtest/), nothing to install. The page compares your MetaTrader 5 or TradingView file with made-up markets where only luck decides. The file stays on your device.
+**Try it:** open a 1-hour chart and change “Time zone for all windows” from `America/New_York` to `America/Los_Angeles`, then `Asia/Tokyo`, then `Asia/Dubai`. These are the gray columns above, from left to right. The cities change the clock, not the market. Each time, look at the table on your own chart: row “Asia > London” (London swept Asia’s range), column “One side, closed back in”. The free plan loads about 210 trading days on a 1-hour chart and about 55 on a 15-minute chart, so your numbers will differ from ours. Markets also move less at some hours. This is a quick check, not proof.
+
+**Is your percentage more than luck?** [Test it on your own candles in your browser](https://fibalgo.github.io/smart-money-concepts-backtest/), nothing to install. The page opens with order blocks; the killzones come further down, once your file is in. The page counts how often price closes back inside Asia’s range when London sweeps only one side of it: first on your candles, then on made-up markets where only luck decides. You need a CSV with candles of 1 hour or less: MetaTrader 5 exports one for free, TradingView on the Plus plan or higher, and the page shows how. With a MetaTrader file, the page asks which time zone the file uses; the killzone results appear only after you choose one. No file yet? The made-up chart there shows what a result looks like. Your file stays on your device.
 
 ### Previous Day and Week High-Low Outcome Record
 
@@ -48,13 +50,13 @@ The panel holds about 200 days at most, so the counts above join two stretches: 
 
 ### Event Stats: Up-Rate After Events vs Base Rate
 
-RSI crosses back above 30. What does price do next? Choose that event, or one of two others, and the table on your chart shows what price did `h` bars later (you set `h`), next to the average of all candles. It also says when the difference could be luck.
+RSI crosses back above 30. What does price do next? Choose that event, or one of two others (a close above the 20-candle high, a big green candle), and the table on your chart shows what price did `h` bars later (you set `h`), next to the average of all candles. It also says when the difference could be luck.
 
-**On 1-hour charts, price was up a little more often after it, but on average it didn’t gain more.** We read the table ten times: gold, EURUSD, GBPUSD, NAS100 and Bitcoin, two periods each, about eight years per market (six for Bitcoin). Ten candles after RSI crossed back above 30, price was higher in about 54% of 2,632 cases, compared with 51% for all candles. The average move was +0.01 ATR, compared with +0.04 ATR for all candles.
+**On 1-hour charts, price was up a little more often after it, but on average it didn’t gain more.** We read the table ten times: gold, EURUSD, GBPUSD, NAS100 and Bitcoin, two periods each, about eight years per market (six for Bitcoin). Ten candles after RSI crossed back above 30, price was higher in about 54% of 2,632 cases, compared with 51% for all candles. The average move was +0.01 ATR, compared with +0.04 ATR for all candles (1 ATR is the size of an average candle).
 
 <a href='https://www.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.png' alt='RSI (14) crossing back above 30 on 1-hour charts of gold, EURUSD, GBPUSD, NAS100 and Bitcoin, 2,632 times in total. Ten hours later price was higher in about 54% of cases, against about 51% for any hour. The average move was +0.01 ATR, against +0.04 ATR for any hour. Price rose a little more often, but the average fall was bigger than the average rise, so ups and downs nearly cancelled out. About eight years of data, six for Bitcoin, up to 24 December 2026. A count of the past, not a signal to buy.' width='720'></a>
 
-**A single chart can tell a different story.** In nine of the ten readings, the table said DIFFERENCE NOT SIGNIFICANT: luck could explain the gap in average moves. The tenth, EURUSD since 2023, was marked as outside the 95% range: +0.34 ATR against −0.03 ATR for all candles. In the four years before, the same market gave −0.17 ATR against −0.05 ATR. On 15-minute gold up to December 24, 2026, where ten candles are only two and a half hours, the same event looked bad: price was higher in 42% of 237 cases, compared with 48% for all candles, and the average move was −0.40 ATR against −0.08 ATR. The table marked that gap as outside the 95% range too. We tried all three events there, and only this one was marked. The more charts and events you try, the easier it is for luck to hand you one like that.
+**A single chart can tell a different story.** In nine of the ten readings, the table said DIFFERENCE NOT SIGNIFICANT: luck could explain the gap in average moves. The tenth, EURUSD since 2023, was marked as outside the 95% range (luck alone gets there about once in 20 tries): +0.34 ATR against −0.03 ATR for all candles. In the four years before, the same market gave −0.17 ATR against −0.05 ATR. So even the best-looking reading depends on which years you pick. On 15-minute gold up to December 24, 2026, where ten candles are only two and a half hours, the same event looked bad: price was higher in 42% of 237 cases, compared with 48% for all candles, and the average move was −0.40 ATR against −0.08 ATR. The table marked that gap as outside the 95% range too. We tried all three events there, and only this one was marked. The more charts and events you try, the easier it is for luck to hand you one like that.
 
 **Try it:** open a 1-hour chart and set “Event” to `RSI crosses up through 30`. The free plan loads about 210 trading days there, so your numbers will differ from ours and jump around more. The open bar is included, so the newest figures can change until it closes. This counts the past; it is not a signal to buy or sell.
 
@@ -106,6 +108,8 @@ Charts by TradingView
 
 1. Open the TradingView link above and add it to your chart, or
 2. Open the `.pine` file here, copy it into the TradingView Pine Editor, and click **Add to chart**.
+
+If a script here and its TradingView version ever differ, the TradingView version is the current one.
 
 ## More free indicators and tools
 

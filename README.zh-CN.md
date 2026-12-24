@@ -4,11 +4,11 @@
 
 本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。
 
-**其中 4 个指标自带对照组。** 昨日和上周高低点对比抛硬币，Measured Move 对比随机区域，威科夫因果法则对比反方向的等距目标，Event Stats 对比全部 K 线的平均值。
+**其中 4 个指标自带对照组，看结果是不是比碰运气强。** 昨日和上周高低点：和抛硬币比。Measured Move：和随机画的区域比。威科夫因果法则：和反方向、同样距离的目标比。Event Stats：和全部 K 线的平均涨跌幅比。
 
-**另有 29 个免费指标**，包括订单块、FVG 和市场结构，代码不公开。[注册免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)就能用，也可以先[看看全部](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)。我们也有付费指标，但本仓库里的全部免费。
+**本仓库里的指标全部免费，不用注册 FibAlgo 账号。** 另外还有 **29 个免费指标**，包括订单块、FVG 和市场结构，代码不公开，注册[免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)后从[指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)打开：填邮箱、收 6 位验证码，不用设密码。我们也卖付费指标。
 
-仅供学习和分析，不构成投资建议。如果本仓库的代码与 TradingView 上的版本不同，以 TradingView 上的为准。
+仅供学习和分析，不构成投资建议。
 
 ## 开源指标
 
@@ -28,7 +28,9 @@
 
 如果伦敦盘只扫掉亚盘区间的其中一边，到伦敦 Killzone 结束时，价格收在亚盘区间内的比例：黄金 805 次里有 **38%**，EURUSD 745 次里有 **36%**，GBPUSD 712 次里有 **28%**。换到另外三个时间（图中灰柱，从左到右）：黄金 39%、38%、48%，EURUSD 28%、37%、42%，GBPUSD 32%、35%、46%。**三个品种里，比例最高的都不是 Killzone 时段。** “London > NY”（纽约盘只扫伦敦盘区间的其中一边）也是这样：Killzone 时段，黄金、EURUSD、GBPUSD 依次是 32%、35%、35%，其他时间在 24% 到 45% 之间。这些比例不是胜率。
 
-**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 依次改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，对应上图每个品种从左到右的三根灰柱。换城市只改时间，不换市场。每次都看你图表上那张表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。想知道是不是只靠运气？[在浏览器里用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，不用安装。网页会把你从 MT5 或 TradingView 导出的 K 线和随机行情放在一起比，文件只留在你的设备上。
+**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 依次改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，对应上图每个品种从左到右的三根灰柱。换城市只改时间，不换市场。每次都看你图表上那张表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。
+
+**你图上的这个比例，会不会只是碰巧？** [用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，浏览器里就能跑，不用安装。网页开头讲的是订单块，导入文件后往下翻就有 Killzone：伦敦盘只扫亚盘一边之后收回区间的比例，在你的 K 线上是多少，在只靠运气的随机行情里又是多少。需要 1 小时图或更小周期的 CSV：MT5 可以免费导出，TradingView 要 Plus 及以上套餐，网页里有步骤。用 MT5 文件的话，还要在网页里选时区，Killzone 的结果才会出来。手上没有文件？先点随机生成的图表，看看结果长什么样。文件只留在你的设备上。
 
 ### Previous Day and Week High-Low Outcome Record（昨日、上周高低点记录）
 
@@ -48,13 +50,13 @@
 
 ### Event Stats: Up-Rate After Events vs Base Rate（事件统计）
 
-RSI 重新升破 30，接下来价格会怎么走？在指标里选这个事件（另外还有两个可选），你图上的表格就会统计之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的平均值放在一起。如果差别可能只是运气，表格也会直接写出来。
+RSI 重新升破 30，接下来价格会怎么走？在指标里选这个事件（另外还有两个可选：收盘突破前 20 根 K 线的高点、大阳线），你图上的表格就会统计之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的平均值放在一起。如果差别可能只是运气，表格也会直接写出来。
 
-**1 小时图上，RSI 重新升破 30 之后，上涨的比例略高，平均却没多涨。** 我们在黄金、EURUSD、GBPUSD、NAS100 和比特币上各统计了两段历史数据，一共十组，每个品种合计约八年（比特币约六年）。RSI 重新升破 30 之后的第 10 根 K 线，2,632 次里，价格比升破时更高的约占 54%，全部 K 线是 51%；平均涨跌幅是 +0.01 ATR，全部 K 线是 +0.04 ATR。
+**1 小时图上，RSI 重新升破 30 之后，上涨的比例略高，平均却没多涨。** 我们在黄金、EURUSD、GBPUSD、NAS100 和比特币上各统计了两段历史数据，一共十组，每个品种合计约八年（比特币约六年）。RSI 重新升破 30 之后的第 10 根 K 线，2,632 次里，价格比升破时更高的约占 54%，全部 K 线是 51%；平均涨跌幅是 +0.01 ATR，全部 K 线是 +0.04 ATR（1 ATR 约等于一根普通 K 线的波幅）。
 
 <a href='https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.zh-CN.png' alt='RSI (14) 重新升破 30 之后 10 小时的统计：黄金、EURUSD、GBPUSD、NAS100 和比特币的 1 小时图，合计 2,632 次。10 小时后，价格比升破时更高的约占 54%，全部 K 线则约为 51%。平均涨跌幅为 +0.01 ATR，全部 K 线为 +0.04 ATR。上涨次数略多，但跌的时候平均跌得更多，涨跌基本抵消。数据约八年，比特币约六年，截至 2026 年 12 月 24 日。这是历史统计，不是买入信号。' width='720'></a>
 
-**只看一张图，结论可能完全不同。** 十组里有九组，表格写的都是 DIFFERENCE NOT SIGNIFICANT，也就是说，平均涨跌幅的差别可能只是运气。剩下一组是 EURUSD 2023 年以来，表格标为超出 95% 范围：+0.34 ATR，全部 K 线是 −0.03 ATR。再往前四年，同一个品种却是 −0.17 ATR，全部 K 线是 −0.05 ATR。换到黄金 15 分钟图（截至 2026 年 12 月 24 日，10 根 K 线只有两个半小时），同一个事件的数字却不好看：237 次里，价格更高的只占 42%，全部 K 线是 48%；平均跌 0.40 ATR，全部 K 线平均跌 0.08 ATR。这个差别，表格也标为超出 95% 范围。在这张图上，三个事件我们都试了，只有这一个被标出来。试的图和事件越多，就越容易碰巧遇到这样一个。
+**只看一张图，结论可能完全不同。** 十组里有九组，表格写的都是 DIFFERENCE NOT SIGNIFICANT，也就是说，平均涨跌幅的差别可能只是运气。剩下一组是 EURUSD 2023 年以来，表格标为超出 95% 范围（光凭运气，大约每 20 次会出现一次）：+0.34 ATR，全部 K 线是 −0.03 ATR。再往前四年，同一个品种却是 −0.17 ATR，全部 K 线是 −0.05 ATR。所以最好看的那一组，也取决于你看的是哪几年。换到黄金 15 分钟图（截至 2026 年 12 月 24 日，10 根 K 线只有两个半小时），同一个事件的数字却不好看：237 次里，价格更高的只占 42%，全部 K 线是 48%；平均跌 0.40 ATR，全部 K 线平均跌 0.08 ATR。这个差别，表格也标为超出 95% 范围。在这张图上，三个事件我们都试了，只有这一个被标出来。试的图和事件越多，就越容易碰巧遇到这样一个。
 
 **自己试试：** 打开 1 小时图，把 “Event” 设为 `RSI crosses up through 30`。免费套餐在 1 小时图上大约能加载 210 个交易日，所以你的数字会和我们的不同，波动也更大。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。这是历史统计，不是买卖信号。
 
@@ -108,6 +110,8 @@ Charts by TradingView
 
 1. 点开 TradingView 链接，把指标加到图表上。
 2. 打开本仓库的 `.pine` 文件，复制到 TradingView 的 Pine 编辑器，点击“添加到图表”。
+
+如果本仓库的代码与 TradingView 上的版本不同，以 TradingView 上的为准。
 
 ## 更多免费内容
 

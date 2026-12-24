@@ -4,11 +4,11 @@
 
 這裡有 8 個開源指標和 1 個 Pine 函式庫，全部用 Pine Script v6 撰寫，由 [FibAlgo](https://tw.tradingview.com/u/FibAlgo/) 發布在 TradingView 上，採用 MPL-2.0 授權。
 
-**其中 4 個指標自帶對照組。** 昨日和上週高低點對照擲硬幣，Measured Move 對照隨機區域，威科夫因果法則對照反方向的等距目標，Event Stats 對照全部 K 棒的平均值。
+**其中 4 個指標自帶對照組，看結果是不是比碰運氣好。** 昨日和上週高低點：和擲硬幣比。Measured Move：和隨機畫出的區域比。威科夫因果法則：和反方向、同樣距離的目標比。Event Stats：和全部 K 棒的平均漲跌幅比。
 
-**另外還有 29 個免費指標**，包括訂單塊、FVG 和市場結構，原始碼不公開。[註冊免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)就能用，也可以先[看看全部](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)。我們也有付費指標，但這裡的全部免費。
+**這裡的指標全部免費，不用註冊 FibAlgo 帳號。** 另外還有 **29 個免費指標**，包括訂單塊、FVG 和市場結構，原始碼不公開，註冊[免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)後從[指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)開啟：填電子郵件、收 6 位數驗證碼，不用設密碼。我們也賣付費指標。
 
-僅供學習與分析，不構成投資建議。這裡的程式碼如果和 TradingView 上的版本不同，以 TradingView 上的為準。
+僅供學習與分析，不構成投資建議。
 
 ## 開源指標
 
@@ -28,7 +28,9 @@
 
 如果倫敦盤只掃過亞洲盤區間的其中一邊，到倫敦 Killzone 結束時，價格收在亞洲盤區間內的比例：黃金 805 次裡有 **38%**，EURUSD 745 次裡有 **36%**，GBPUSD 712 次裡有 **28%**。換到另外三個時間（圖中灰柱，由左到右）：黃金 39%、38%、48%，EURUSD 28%、37%、42%，GBPUSD 32%、35%、46%。**三個商品裡，比例最高的都不是 Killzone 時段。** 「London > NY」（紐約盤只掃過倫敦盤區間的其中一邊）也是這樣：Killzone 時段，黃金、EURUSD、GBPUSD 依序是 32%、35%、35%，其他時間在 24% 到 45% 之間。這些比例不是勝率。
 
-**自己試試：** 打開 1 小時圖，在指標設定裡把「Time zone for all windows」從 `America/New_York` 依序改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，對應上圖每個商品由左到右的三根灰柱。換城市只改時間，不換市場。每次都看你圖表上那張表格裡「Asia > London」（倫敦盤掃過亞洲盤區間）這一列的「One side, closed back in」欄。免費方案在 1 小時圖上大約能載入 210 個交易日，15 分鐘圖上大約只有 55 個，所以你的數字會和我們的不同。有些時段的行情波動也較小。這只是快速對照，不是證明。想知道是不是只靠運氣？[在瀏覽器裡用你自己的 K 棒測測看（簡體中文）](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，不用安裝。網頁會把你從 MT5 或 TradingView 匯出的 K 棒和隨機行情放在一起比，檔案只留在你的裝置上。
+**自己試試：** 打開 1 小時圖，在指標設定裡把「Time zone for all windows」從 `America/New_York` 依序改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，對應上圖每個商品由左到右的三根灰柱。換城市只改時間，不換市場。每次都看你圖表上那張表格裡「Asia > London」（倫敦盤掃過亞洲盤區間）這一列的「One side, closed back in」欄。免費方案在 1 小時圖上大約能載入 210 個交易日，15 分鐘圖上大約只有 55 個，所以你的數字會和我們的不同。有些時段的行情波動也較小。這只是快速對照，不是證明。
+
+**你圖上的這個比例，會不會只是碰巧？** [用你自己的 K 棒測測看（簡體中文）](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，在瀏覽器裡就能跑，不用安裝。網頁一開始講的是訂單塊，匯入檔案後往下捲就有 Killzone：倫敦盤只掃過亞洲盤區間一邊之後收回區間的比例，在你的 K 棒上是多少，在只靠運氣的隨機行情裡又是多少。需要 1 小時圖或更短週期的 CSV：MT5 可以免費匯出，TradingView 要 Plus 以上的方案，網頁裡有步驟。用 MT5 檔案的話，還要在網頁裡選時區，Killzone 的結果才會出來。手邊沒有檔案？先點隨機產生的圖表，看看結果長什麼樣子。檔案只留在你的裝置上。
 
 ### Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）
 
@@ -48,13 +50,13 @@
 
 ### Event Stats: Up-Rate After Events vs Base Rate（事件統計）
 
-RSI 重新升破 30，接下來價格會怎麼走？在指標裡選這個事件（另外還有兩個可選），你圖上的表格就會統計之後第 `h` 根 K 棒（`h` 可以自己設定）時價格怎麼走，並和全部 K 棒的平均值放在一起。如果差別可能只是運氣，表格也會直接寫出來。
+RSI 重新升破 30，接下來價格會怎麼走？在指標裡選這個事件（另外還有兩個可選：收盤突破前 20 根 K 棒的高點、實體很大的上漲 K 棒），你圖上的表格就會統計之後第 `h` 根 K 棒（`h` 可以自己設定）時價格怎麼走，並和全部 K 棒的平均值放在一起。如果差別可能只是運氣，表格也會直接寫出來。
 
-**1 小時圖上，RSI 重新升破 30 之後，上漲的比例略高，平均卻沒多漲。** 我們在黃金、EURUSD、GBPUSD、NAS100 和比特幣上各統計了兩段歷史資料，總共十組，每個商品合計約八年（比特幣約六年）。RSI 重新升破 30 之後的第 10 根 K 棒，2,632 次裡，價格比升破時更高的約占 54%，全部 K 棒是 51%；平均漲跌幅是 +0.01 ATR，全部 K 棒是 +0.04 ATR。
+**1 小時圖上，RSI 重新升破 30 之後，上漲的比例略高，平均卻沒多漲。** 我們在黃金、EURUSD、GBPUSD、NAS100 和比特幣上各統計了兩段歷史資料，總共十組，每個商品合計約八年（比特幣約六年）。RSI 重新升破 30 之後的第 10 根 K 棒，2,632 次裡，價格比升破時更高的約占 54%，全部 K 棒是 51%；平均漲跌幅是 +0.01 ATR，全部 K 棒是 +0.04 ATR（1 ATR 約等於一根普通 K 棒的波幅）。
 
 <a href='https://tw.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.zh-TW.png' alt='RSI (14) 重新升破 30 之後 10 小時的統計：黃金、EURUSD、GBPUSD、NAS100 和比特幣的 1 小時圖，合計 2,632 次。10 小時後，價格比升破時更高的約占 54%，全部 K 棒則約為 51%。平均漲跌幅為 +0.01 ATR，全部 K 棒為 +0.04 ATR。上漲次數略多，但跌的時候平均跌得更多，漲跌大致抵銷。資料約八年，比特幣約六年，截至 2026 年 12 月 24 日。這是歷史統計，不是買進訊號。' width='720'></a>
 
-**只看一張圖，結論可能完全不同。** 十組裡有九組，表格寫的都是 DIFFERENCE NOT SIGNIFICANT，也就是說，平均漲跌幅的差別可能只是運氣。剩下一組是 EURUSD 2023 年以來，表格標為超出 95% 範圍：+0.34 ATR，全部 K 棒是 −0.03 ATR。再往前四年，同一個商品卻是 −0.17 ATR，全部 K 棒是 −0.05 ATR。換到黃金 15 分鐘圖（到 2026 年 12 月 24 日，10 根 K 棒只有兩個半小時），同一個事件的數字卻不好看：237 次裡，價格更高的只占 42%，全部 K 棒是 48%；平均跌 0.40 ATR，全部 K 棒平均跌 0.08 ATR。這個差別，表格也標為超出 95% 範圍。在這張圖上，三個事件我們都試了，只有這一個被標出來。試的圖和事件越多，就越容易剛好遇到這樣一個。
+**只看一張圖，結論可能完全不同。** 十組裡有九組，表格寫的都是 DIFFERENCE NOT SIGNIFICANT，也就是說，平均漲跌幅的差別可能只是運氣。剩下一組是 EURUSD 2023 年以來，表格標為超出 95% 範圍（光憑運氣，大約每 20 次會出現一次）：+0.34 ATR，全部 K 棒是 −0.03 ATR。再往前四年，同一個商品卻是 −0.17 ATR，全部 K 棒是 −0.05 ATR。所以最好看的那一組，也取決於你看的是哪幾年。換到黃金 15 分鐘圖（到 2026 年 12 月 24 日，10 根 K 棒只有兩個半小時），同一個事件的數字卻不好看：237 次裡，價格更高的只占 42%，全部 K 棒是 48%；平均跌 0.40 ATR，全部 K 棒平均跌 0.08 ATR。這個差別，表格也標為超出 95% 範圍。在這張圖上，三個事件我們都試了，只有這一個被標出來。試的圖和事件越多，就越容易剛好遇到這樣一個。
 
 **自己試試看：** 打開 1 小時圖，把「Event」設為 `RSI crosses up through 30`。免費方案在 1 小時圖上大約能載入 210 個交易日，所以你的數字會和我們的不同，波動也更大。還沒收盤的 K 棒也會算進去，所以最新的數字在收盤前可能會變。這是歷史統計，不是買賣訊號。
 
@@ -108,6 +110,8 @@ Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的�
 
 1. 開啟 TradingView 連結，按「在圖表上使用」。
 2. 開啟這裡的 `.pine` 檔，把程式碼複製到 TradingView 的 Pine 編輯器，再按「新增至圖表」。
+
+這裡的程式碼如果和 TradingView 上的版本不同，以 TradingView 上的為準。
 
 ## 更多免費指標
 
