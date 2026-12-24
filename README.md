@@ -43,7 +43,7 @@ Gold (OANDA), 15-minute chart, March 15 to December 24, 2026:
 | Last week’s low | 8 of 21 | 6 to 15 |
 | **All four** | **127 of 237** | **104 to 133** |
 
-All four together look like a coin flip. Price fell back below the highs more often than it climbed back above the lows. But gold fell over these months, and a falling market does that on its own. So we don’t call any of these lines an edge.
+All four together look like a coin flip. Yesterday’s high stands out a little. Part of that is the trend: gold fell over these months, and a falling market drops back below old highs more often. The rest can be luck, because with four lines it isn’t rare for one to stand out. So we don’t call any of them an edge.
 
 <a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Gold: 237 times past the previous day’s or week’s high or low, 127 closes back inside or on the line, 110 beyond. 127 lies inside the 104 to 133 heads that are typical of 237 coin flips.' width='720'></a>
 
