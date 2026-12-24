@@ -2,7 +2,9 @@
 
 [English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · **繁體中文**
 
-這裡有 8 個開源指標和 1 個 Pine 函式庫，全部用 Pine Script v6 撰寫，由 [FibAlgo](https://tw.tradingview.com/u/FibAlgo/) 發布在 TradingView 上，採用 MPL-2.0 授權。**其中 4 個自帶對照組：** 自己的結果旁邊，直接顯示擲硬幣、隨機區域、反向目標或全部 K 棒的結果。我們也有付費指標，但這裡的全部免費。
+這裡有 8 個開源指標和 1 個 Pine 函式庫，全部用 Pine Script v6 撰寫，由 [FibAlgo](https://tw.tradingview.com/u/FibAlgo/) 發布在 TradingView 上，採用 MPL-2.0 授權。
+
+**其中 4 個指標自帶對照組。** 前日和上週高低點對照擲硬幣，Measured Move 對照隨機區域，威科夫因果法則對照反方向的等距目標，Event Stats 對照全部 K 棒的平均值。我們也有付費指標，但這裡的全部免費。
 
 僅供學習與分析，不構成投資建議。這裡的程式碼如果和 TradingView 上的版本不同，以 TradingView 上的為準。
 
@@ -10,7 +12,7 @@
 
 ### ICT Session Killzones & Sweep Outcome Record（ICT 殺戮區與流動性掃蕩統計）
 
-倫敦盤只掃掉亞洲盤高點或低點的其中一邊。到紐約時間 05:00、倫敦 Killzone 結束時，價格在哪裡？在這張黃金 15 分鐘圖上（載入 232 個交易日），**173 次裡有 38% 收回亞洲盤區間內。**
+這張黃金 15 分鐘圖上，**232 個交易日裡，有 173 天倫敦盤只掃過亞洲盤高點或低點其中一邊。** 到紐約時間 05:00、倫敦 Killzone 結束時，這 173 天裡有 **38%** 已經收回亞洲盤區間內。
 
 [![黃金 15 分鐘圖：亞洲盤、倫敦盤和紐約盤的區間及流動性掃蕩統計表](assets/ict-killzones-xauusd-15m.png)](https://tw.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
 
@@ -18,16 +20,18 @@
 
 [在 TradingView 開啟](https://tw.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [程式碼](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**是 Killzone 起了作用，還是換個時間也一樣？** 我們把同樣的時段移到一天裡的其他時間，再看一次 Asia > London（2026 年 12 月 24 日）：42%、47%、42%。也就是說，在這張圖上，Killzone 裡價格收回區間的比例反而略低，而這麼小的差距也可能只是運氣。另一組 London > NY 同樣沒有規律：36%，對照是 31%、25%、42%。
+**是 Killzone 特別，還是換個時段也一樣？** 我們在同一張黃金圖上，把亞洲盤、倫敦盤、紐約盤三個時段一起移到其他時間，又統計了三次。Asia > London 這一欄的結果是 42%、47%、42%。Killzone 反而最低，但這樣的差距也可能只是運氣。
 
-| 「Time zone for all windows」設定 | Asia > London | London > NY |
+| 同一張圖上的時段 | Asia > London | London > NY |
 |---|---:|---:|
-| **America/New_York，Killzone 時段** | **38%** (173) | **36%** (183) |
-| America/Los_Angeles | 42% (182) | 31% (190) |
-| Asia/Dubai | 47% (137) | 25% (192) |
-| Asia/Tokyo | 42% (135) | 42% (138) |
+| **紐約：Killzone 原時段** | **38%** (173) | **36%** (183) |
+| 洛杉磯：延後 3 小時 | 42% (182) | 31% (190) |
+| 杜拜：提前 8 或 9 小時 | 47% (137) | 25% (192) |
+| 東京：提前 13 或 14 小時 | 42% (135) | 42% (138) |
 
-數字是單邊掃蕩之後收盤回到區間內的比例，括號裡是掃蕩次數。在你自己的圖上也可以試：改這一個設定，再看一次表格。表格只統計你的 TradingView 方案能載入的 K 棒：這裡是 232 個時段，免費方案大約只有 55 個，所以你的數字波動會更大。有些時間黃金的波動也較小。這只是快速對照，不是證明。
+每一欄都看第二個時段只掃過第一個時段的一邊後，收盤回到第一個區間內的比例。括號裡是單邊掃蕩次數。換城市只改時間，不換市場。時差隨紐約日光節約時間變化。
+
+**自己試試：** 把「Time zone for all windows」從 `America/New_York` 改成 `America/Los_Angeles`、`Asia/Dubai` 或 `Asia/Tokyo`。2026 年 12 月 24 日，紐約設定下統計了 232 個時段。免費方案在 15 分鐘圖上大約只能載入 55 個，結果會更不穩定。有些時段黃金的波動也較小。這只是快速對照，不是證明。
 
 ### Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）
 
@@ -54,11 +58,13 @@
 <td width='50%' valign='top'>
 <a href='https://tw.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones：波段高低點 A、B、C，以及上方的 AB=CD 區域' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones（AB=CD 與斐波那契擴展）</b><br>當 AB=CD 等幅目標和斐波那契擴展落在同一個價位，而且市場以前在那裡轉過向時，畫出一個區域；沒有重合時只畫一條 AB=CD 線。每個區域都配一個隨機區域：一樣寬，在價格的同一側。圖上的數字顯示價格在兩者各有多大比例轉向。兩個數字接近，代表在這張圖上，這些區域不比隨機的準。這是測量，不是預測。</p>
+<p>黃金 15 分鐘圖，歷史資料到 2026 年 12 月 24 日：最近 50 個區域裡，價格碰到 25 個，其中 11 個出現轉向（44%）；隨機區域碰到 22 個，其中 7 個轉向（32%）。次數太少，還看不出什麼：把「Figures」設為「Full table」，再把「Zones counted」調到 500，表格會統計這張圖上全部 187 個區域，結果是 <b>46% 比 45%</b>。從碰到區域的 K 棒收盤價算，價格先回頭走 1 個 ATR，而不是先繼續走 1 個 ATR，才算轉向。碰到的那根 K 棒就收在區域另一側之外不算轉向。</p>
 <p><a href='https://tw.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://tw.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count：標為 Cause 的盤整區間和標為 Effect 的目標區' width='100%'></a>
 <p><b>Wyckoff Cause and Effect Count（威科夫因果法則：OX 圖計數）</b><br>用威科夫的 OX 圖（點數圖）計數衡量一個已經走完的盤整區間，畫出由此得到的目標區。同時追蹤反方向、同樣距離的第二個目標。面板顯示價格到達這兩個目標的比例。</p>
+<p>黃金 15 分鐘圖，歷史資料到 2026 年 12 月 24 日：119 個盤整區間走完後，價格有 61 次到達 OX 圖計數給出的目標，有 68 次到達反方向的等距目標。其中 77 次只到達了一邊：35 次是計數目標，42 次是反方向。面板自己也寫著「gap could be chance」（差距可能只是運氣）。</p>
 <p><a href='https://tw.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
 </tr>
@@ -88,6 +94,9 @@ Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的�
 ### 更多開源腳本
 
 - **Event Stats: Up-Rate After Events vs Base Rate（事件統計）**（[在 TradingView 開啟](https://tw.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [程式碼](indicators/event-stats-up-rate.pine)）：從三個事件裡選一個，例如 RSI 重新升破 30。表格顯示之後第 `h` 根 K 棒（`h` 可以自己設定）時價格怎麼走，並和全部 K 棒的平均值放在一起；如果差別可能只是運氣，它會直接寫出來。還沒收盤的 K 棒也會算進去，所以最新的數字在收盤前可能會變。這是歷史統計，不是買賣訊號。
+
+  黃金 15 分鐘圖，歷史資料到 2026 年 12 月 24 日，RSI 重新升破 30 之後的第 10 根 K 棒：237 次裡，價格比訊號出現時更高的占 42%，全部 K 棒則是 48%；平均跌 0.40 ATR，全部 K 棒平均跌 0.08 ATR。超出 95% 範圍的是平均漲跌幅之差，不是上漲的比例：在這張圖上，這個訊號之後的表現比平均水準更差，而不是更好。另外兩個事件和平均水準沒有明顯差別；總共試了三個，剛好有一個超出範圍也不奇怪。
+
 - **ClosedBarFib（Pine 函式庫）**（[在 TradingView 開啟](https://tw.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [程式碼](libraries/closedbarfib.pine)）：一組以已收盤 K 棒計算斐波那契的函式，可算出回撤價位和回撤比率、判斷 Inside / Beyond，以及更新高低交替的波段點。
 
 ## 使用方式
@@ -166,6 +175,7 @@ Charts by TradingView。其餘 23 個包括 FVG、開盤缺口、威科夫 Sprin
 
 - **教學：** [ICT 交易是什麼（附 Killzone 時間，與台灣時間相同）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [FVG 和訂單塊的差別](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [威科夫吸籌：A 到 E 階段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [斐波那契回撤：畫法和實測結果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)
 - **網頁工具，免註冊：** [每日 K 線小遊戲](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [交易模擬器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_tw) · [部位大小計算機（以美元計算）](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)。英文介面：[COT 報告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)（[資料與 Python 程式碼](https://github.com/FibAlgo/cot-index)）
+- **Python：** [ICT / SMC 回測（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md)：用 TradingView 或 MetaTrader 5 匯出的 CSV，把訂單區塊、流動性掃蕩、突破區塊和 OTE 與擲硬幣對照。測試 SMT 背離需要兩個商品的檔案。
 - **Python：** [技術分析 vs 擲硬幣](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以來的匯率統計 RSI、MACD、K 線型態和圖表型態的準確率，和擲硬幣比較，也可以測試你自己的規則。
 - **更多開源程式：** [部位大小計算機（手數）](https://github.com/FibAlgo/position-size-calculator/blob/main/README.zh-CN.md)：依單筆風險計算黃金、外匯、比特幣和指數的手數，只有一個 HTML 檔，可離線使用，另有 Python 版 · [Prop Firm 考核模擬器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md)：用一個 Python 檔算出你通過 44 個考核的機率 · [把 TradingView 快訊傳到 Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts/blob/main/README.zh-CN.md)：不用架伺服器，貼上 JSON 或部署一個 Cloudflare Worker · [Pine Script 更新檢查](https://github.com/FibAlgo/pine-script-update-check/blob/main/README.zh-CN.md)：腳本更新後，使用者的哪些設定會被重設，附 Python 檢查工具
 

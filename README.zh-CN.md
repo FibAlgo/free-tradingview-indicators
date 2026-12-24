@@ -2,7 +2,9 @@
 
 [English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · **简体中文** · [繁體中文](README.zh-TW.md)
 
-本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。**其中 4 个自带对照组：** 自己的结果旁边，直接显示抛硬币、随机区域、反向目标或全部 K 线的结果。我们也有付费指标，但这里的全部免费。
+本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。
+
+**其中 4 个指标自带对照组。** 前日和上周高低点对比抛硬币，Measured Move 对比随机区域，威科夫因果法则对比反方向的等距目标，Event Stats 对比全部 K 线的平均值。我们也有付费指标，但这里的全部免费。
 
 仅供学习和分析，不构成投资建议。如果本仓库的代码与 TradingView 上的版本不同，以 TradingView 上的为准。
 
@@ -10,7 +12,7 @@
 
 ### ICT Session Killzones & Sweep Outcome Record（ICT Killzone 与扫荡统计）
 
-伦敦盘只扫掉亚盘高点或低点的其中一边。到纽约时间 05:00、伦敦 Killzone 结束时，价格在哪里？在这张黄金 15 分钟图上（载入了 232 个交易日），**173 次里有 38% 收回亚盘区间内。**
+这张黄金 15 分钟图上，**232 个交易日里，有 173 天伦敦盘只扫了亚盘高点或低点其中一边。** 到纽约时间 05:00、伦敦 Killzone 结束时，这 173 天里有 **38%** 已经收回亚盘区间内。
 
 [![黄金 15 分钟图：亚盘、伦敦盘和纽约盘的区间及流动性扫荡统计表](assets/ict-killzones-xauusd-15m.png)](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
 
@@ -18,16 +20,18 @@
 
 [在 TradingView 上打开](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [代码](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**是 Killzone 起了作用，还是换个时间也一样？** 我们把同样的时段挪到一天里的其他时间，再看一次 Asia > London（2026 年 12 月 24 日）：42%、47%、42%。也就是说，在这张图上，Killzone 里价格收回区间的比例反而略低，而这么小的差距也可能只是运气。另一组 London > NY 同样没有规律：36%，对照是 31%、25%、42%。
+**是 Killzone 特别，还是换个时间段也一样？** 我们在同一张黄金图上，把亚盘、伦敦盘、纽约盘三个时段整体挪到其他时间，又统计了三次。Asia > London 这一列的结果是 42%、47%、42%。Killzone 反而最低，但这样的差距也可能只是运气。
 
-| “Time zone for all windows” 设置 | Asia > London | London > NY |
+| 同一张图上的时段 | Asia > London | London > NY |
 |---|---:|---:|
-| **America/New_York，Killzone 时段** | **38%** (173) | **36%** (183) |
-| America/Los_Angeles | 42% (182) | 31% (190) |
-| Asia/Dubai | 47% (137) | 25% (192) |
-| Asia/Tokyo | 42% (135) | 42% (138) |
+| **纽约：Killzone 原时段** | **38%** (173) | **36%** (183) |
+| 洛杉矶：推迟 3 小时 | 42% (182) | 31% (190) |
+| 迪拜：提前 8 或 9 小时 | 47% (137) | 25% (192) |
+| 东京：提前 13 或 14 小时 | 42% (135) | 42% (138) |
 
-数字是单边扫荡之后收盘回到区间内的比例，括号里是扫荡次数。在你自己的图上也可以试：改这一个设置，再看一次表格。表格只统计你的 TradingView 套餐能加载的 K 线：这里是 232 个时段，免费套餐大约只有 55 个，所以你的数字波动会更大。有些时间黄金的波动也较小。这只是快速对照，不是证明。
+每一列都看第二个时段只扫了第一个时段的一边后，收盘回到第一个区间内的比例。括号里是单边扫荡次数。换城市只改时间，不换市场。时差随纽约夏令时变化。
+
+**自己试试：** 把 “Time zone for all windows” 从 `America/New_York` 改成 `America/Los_Angeles`、`Asia/Dubai` 或 `Asia/Tokyo`。2026 年 12 月 24 日，纽约设置下统计了 232 个时段。免费套餐在 15 分钟图上大约只能加载 55 个，结果会更不稳定。有些时段黄金的波动也较小。这只是快速对照，不是证明。
 
 ### Previous Day and Week High-Low Outcome Record（前日、前周高低点记录）
 
@@ -54,11 +58,13 @@
 <td width='50%' valign='top'>
 <a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones：摆动点 A、B、C 与上方的 AB=CD 区域' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones（AB=CD 与斐波那契扩展）</b><br>当 AB=CD 等幅目标与斐波那契扩展位落在同一价位，而且市场以前在那里转过向时，画出一个区域；不重合时只画一条 AB=CD 线。每个区域都配一个随机区域：同样宽，在价格的同一侧。图上的数字显示价格在两者各有多大比例转向。两个数字接近，说明在这张图上，这些区域并不比随机的更准。仅作测算，不预测走势。</p>
+<p>黄金 15 分钟图，历史数据截至 2026 年 12 月 24 日：最近 50 个区域里，价格触及 25 个，其中 11 个出现转向（44%）；随机区域触及 22 个，其中 7 个转向（32%）。次数太少，还说明不了什么：把 “Figures” 设为 “Full table”，再把 “Zones counted” 调到 500，表格会统计这张图上全部 187 个区域，结果是 <b>46% 对 45%</b>。从触及区域的 K 线收盘价算，价格先回头走 1 个 ATR，而不是先继续走 1 个 ATR，才算转向。触及当根就收在区域另一侧之外不算转向。</p>
 <p><a href='https://cn.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://cn.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count：标为 Cause 的交易区间和标为 Effect 的目标区域' width='100%'></a>
 <p><b>Wyckoff Cause and Effect Count（威科夫因果法则：点数图计数）</b><br>用威科夫的点数图计数衡量一个已经走完的交易区间，画出由此得到的目标区域。同时跟踪反方向、同样距离的第二个目标。面板显示价格到达这两个目标的比例。</p>
+<p>黄金 15 分钟图，历史数据截至 2026 年 12 月 24 日：119 个交易区间走完后，价格有 61 次到达点数图计数给出的目标，有 68 次到达反方向的等距目标。其中 77 次只到达了一边：35 次是计数目标，42 次是反方向。面板自己也写着 “gap could be chance”（差距可能只是运气）。</p>
 <p><a href='https://cn.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 </td>
 </tr>
@@ -88,6 +94,9 @@ Charts by TradingView
 ### 更多开源脚本
 
 - **Event Stats: Up-Rate After Events vs Base Rate（事件统计）**（[在 TradingView 上打开](https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [代码](indicators/event-stats-up-rate.pine)）：从三个事件里选一个，比如 RSI 重新升破 30。表格显示之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的平均值放在一起；如果差别可能只是运气，它会直接写出来。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。仅供统计，不是买卖信号。
+
+  黄金 15 分钟图，历史数据截至 2026 年 12 月 24 日，RSI 重新升破 30 之后的第 10 根 K 线：237 次里，价格比信号出现时更高的占 42%，全部 K 线则是 48%；平均跌 0.40 ATR，全部 K 线平均跌 0.08 ATR。超出 95% 范围的是平均涨跌幅之差，不是上涨的比例：在这张图上，这个信号之后的表现比平均水平更差，而不是更好。另外两个事件和平均水平没有明显差别；一共试了三个，碰巧有一个超出范围也不奇怪。
+
 - **ClosedBarFib（Pine 库）**（[在 TradingView 上打开](https://cn.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [代码](libraries/closedbarfib.pine)）：一组基于已收盘 K 线的斐波那契纯函数，用于计算回撤位价格和回撤比率、判断 Inside / Beyond、更新高低交替的摆动点。
 
 ## 怎么用
@@ -136,6 +145,7 @@ Charts by TradingView。其余 23 个包括 FVG、开盘缺口、威科夫 Sprin
 
 - **中文教程：** [ICT 交易是什么（附 Killzone 北京时间）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [FVG 与订单块的区别](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [威科夫吸筹：A 至 E 阶段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [斐波那契回撤：画法与实测结果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
 - **网页工具，无需注册：** [每日 K 线小游戏](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [交易模拟器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [手数计算器](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [全部工具](https://fibalgo.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)。英文界面：[黄金手数计算器](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [COT 持仓报告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)（[数据与 Python 代码](https://github.com/FibAlgo/cot-index/blob/main/README.zh-CN.md)）。繁体界面：[股票均价计算器](https://fibalgo.com/zh/tools/stock-average-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [台股当冲计算器](https://fibalgo.com/zh/tools/taiwan-day-trade-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
+- **Python：** [ICT / SMC 回测](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md)：用 TradingView 或 MetaTrader 5 导出的 CSV，把订单块、流动性扫荡、突破块和 OTE 与抛硬币对比。测 SMT 背离需要两个品种的文件。
 - **Python：** [技术分析 vs 抛硬币](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以来的汇率统计 RSI、MACD、K 线形态和图表形态的准确率，并与抛硬币对比，也可以检验你自己的规则。
 - **更多开源代码：** [TradingView 警报推送到 Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts/blob/main/README.zh-CN.md)：无需服务器，粘贴现成的 JSON，或部署一个 Cloudflare Worker · [仓位计算器（手数计算器）](https://github.com/FibAlgo/position-size-calculator/blob/main/README.zh-CN.md)：按单笔风险计算黄金、外汇、比特币和指数的手数，只有一个 HTML 文件，可离线使用，另有 Python 版 · [Prop Firm 考核模拟器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md)：用一个 Python 文件算出你通过 44 个考核的概率 · [Pine Script 更新检查](https://github.com/FibAlgo/pine-script-update-check/blob/main/README.zh-CN.md)：脚本更新后，用户的哪些设置会被重置，附 Python 检查工具
 

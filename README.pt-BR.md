@@ -2,7 +2,9 @@
 
 [English](README.md) · [Español](README.es.md) · **Português** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-Oito indicadores de código aberto e uma biblioteca, todos em Pine Script v6. A [FibAlgo](https://br.tradingview.com/u/FibAlgo/) publica esses scripts no TradingView com a licença MPL-2.0. **Quatro deles trazem o próprio grupo de controle:** ao lado do resultado, você vê o que dá um cara ou coroa, uma zona aleatória, um alvo no sentido contrário ou a média de todos os candles. Também vendemos indicadores pagos; tudo o que está aqui é grátis.
+Oito indicadores de código aberto e uma biblioteca, todos em Pine Script v6. A [FibAlgo](https://br.tradingview.com/u/FibAlgo/) publica esses scripts no TradingView com a licença MPL-2.0.
+
+**Quatro indicadores incluem um grupo de controle.** Previous Day and Week compara o resultado com um cara ou coroa; Measured Move, com uma zona aleatória; Wyckoff Cause and Effect, com um alvo à mesma distância no sentido contrário; e Event Stats, com a média de todos os candles. Também vendemos indicadores pagos; tudo o que está aqui é grátis.
 
 Material educativo, não é recomendação de investimento. Se o código daqui for diferente do que está no TradingView, vale o do TradingView.
 
@@ -10,7 +12,7 @@ Material educativo, não é recomendação de investimento. Se o código daqui f
 
 ### ICT Session Killzones & Sweep Outcome Record (killzones do ICT)
 
-Londres varre só um lado da faixa da Ásia. Onde está o preço às 05:00 de Nova York, quando termina a killzone de Londres? Neste gráfico do ouro de 15 minutos, com 232 dias de mercado carregados, o preço tinha voltado para dentro da faixa em **38% de 173 casos**.
+Neste gráfico de 15 minutos do ouro, Londres varreu só um lado da faixa da Ásia em **173 de 232 dias de negociação**. Às 05:00 de Nova York, no fim da killzone de Londres, o preço já estava de volta à faixa em **38% desses 173 dias**.
 
 [![Faixas da Ásia, de Londres e de Nova York no gráfico do ouro de 15 minutos e tabela de varreduras](assets/ict-killzones-xauusd-15m.png)](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
 
@@ -18,16 +20,18 @@ A tabela conta esses casos no histórico do seu gráfico. Também compara Nova Y
 
 [Abrir no TradingView](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**É a killzone ou só o horário?** Em 24 de dezembro de 2026, movemos as mesmas janelas para outras horas do dia e lemos de novo o dado de Asia > London: 42%, 47% e 42%. Ou seja, neste gráfico o preço voltou para a faixa com um pouco menos de frequência na killzone, e uma diferença tão pequena pode ser obra do acaso. O outro par, London > NY, também não mostra um padrão claro: 36% contra 31%, 25% e 42%.
+**A killzone é especial ou acontece o mesmo em outros horários?** Deslocamos juntos os três períodos (Ásia, Londres e Nova York) no mesmo gráfico do ouro. Na coluna Asia > London, os resultados foram 42%, 47% e 42%. A killzone teve a menor porcentagem, mas uma diferença assim pode ser obra do acaso.
 
-| “Time zone for all windows” | Asia > London | London > NY |
+| Horários no mesmo gráfico | Asia > London | London > NY |
 |---|---:|---:|
-| **America/New_York, horário da killzone** | **38%** (173) | **36%** (183) |
-| America/Los_Angeles | 42% (182) | 31% (190) |
-| Asia/Dubai | 47% (137) | 25% (192) |
-| Asia/Tokyo | 42% (135) | 42% (138) |
+| **Nova York: horário da killzone** | **38%** (173) | **36%** (183) |
+| Los Angeles: 3 horas depois | 42% (182) | 31% (190) |
+| Dubai: 8 ou 9 horas antes | 47% (137) | 25% (192) |
+| Tóquio: 13 ou 14 horas antes | 42% (135) | 42% (138) |
 
-As porcentagens mostram com que frequência o preço acabou fechando dentro da faixa depois de varrer só um lado; entre parênteses, quantas varreduras houve. Teste no seu gráfico: mude só essa configuração e leia a tabela de novo. Ela só conta os candles que o seu plano do TradingView carrega: aqui foram 232 sessões; no plano gratuito são cerca de 55 em um gráfico de 15 minutos, então os seus números vão variar mais. Além disso, em alguns desses horários o preço se move menos. É uma verificação rápida, não uma prova.
+Cada coluna mostra com que frequência o segundo período fechou dentro da faixa do primeiro depois de varrer um único lado. Entre parênteses está o número de varreduras. Mudar a cidade muda a hora, não o mercado. A diferença depende do horário de verão de Nova York.
+
+**Teste no seu gráfico:** em “Time zone for all windows”, troque `America/New_York` por `America/Los_Angeles`, `Asia/Dubai` ou `Asia/Tokyo`. Em 24 de dezembro de 2026 contamos 232 sessões no horário de Nova York. O plano gratuito carrega cerca de 55 no gráfico de 15 minutos, então os números podem variar mais. O ouro também se move menos em certos horários. É uma verificação rápida, não uma prova.
 
 ### Previous Day and Week High-Low Outcome Record (máximas e mínimas anteriores)
 
@@ -54,11 +58,13 @@ Ouro (OANDA), gráfico de 15 minutos, os últimos 200 dias fechados: de 15 de ma
 <td width='50%' valign='top'>
 <a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones em um gráfico: pontos A, B e C e uma zona AB=CD acima do preço' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones (AB=CD e extensões de Fibonacci)</b><br>Desenha uma zona onde o movimento AB=CD e uma extensão de Fibonacci coincidem no mesmo preço e o mercado já virou antes; se não coincidirem, desenha só uma linha AB=CD. Para cada zona, acompanha outra aleatória, da mesma largura e do mesmo lado do preço. O texto no gráfico mostra com que frequência o preço virou em cada uma. Se os dois números forem parecidos, nesse gráfico as zonas não acertaram mais que o acaso. São medições, não previsões.</p>
+<p>Ouro, 15 minutos, até 24 de dezembro de 2026: o preço atingiu 25 das últimas 50 zonas e inverteu a direção em 11 (44%). Das zonas aleatórias, atingiu 22 e inverteu a direção em 7 (32%). São poucos casos. Com “Figures” em “Full table” e “Zones counted” em 500, entram as 187 zonas do gráfico: <b>46% contra 45%</b>. Contamos uma reversão se, a partir do fechamento do candle que tocou a zona, o preço voltar 1 ATR antes de avançar mais 1 ATR. Se esse candle fechar além da borda oposta, não conta como reversão.</p>
 <p><a href='https://br.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/measured-move-fibonacci-extension-zones?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count em um gráfico: um range marcado como Cause e uma faixa de alvos marcada como Effect' width='100%'></a>
 <p><b>Wyckoff Cause and Effect Count (causa e efeito, ponto e figura)</b><br>Com a contagem de ponto e figura de Wyckoff, mede um range já encerrado e desenha a faixa de alvos resultante. Também acompanha um segundo alvo, à mesma distância no sentido contrário. O painel mostra com que frequência o preço chegou a cada um.</p>
+<p>Ouro, 15 minutos, até 24 de dezembro de 2026: em 119 faixas de negociação, o preço atingiu o alvo da contagem em 61 e o alvo oposto em 68. Podia atingir os dois. Nos 77 casos em que atingiu só um, chegou 35 vezes ao da contagem e 42 ao oposto. O painel diz “gap could be chance” (a diferença pode ser obra do acaso).</p>
 <p><a href='https://br.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/wyckoff-cause-and-effect-count?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 </td>
 </tr>
@@ -88,6 +94,9 @@ Charts by TradingView
 ### Mais scripts de código aberto
 
 - **Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)** ([Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): escolha um de três eventos, por exemplo o RSI voltar a ficar acima de 30. A tabela mostra o que o preço fez `h` candles depois (você define `h`), ao lado da média de todos os candles, e avisa quando a diferença pode ser obra do acaso. Inclui o candle aberto, então os números mais recentes podem mudar até ele fechar. É estatística, não um sinal nem uma previsão.
+
+  Ouro, 15 minutos, até 24 de dezembro de 2026: dez candles depois de o RSI voltar a cruzar o nível 30 para cima, o preço estava mais alto em 42% de 237 casos, contra 48% para todos os candles. A queda média foi de 0,40 ATR, contra 0,08 ATR. O painel indica que a diferença entre os movimentos médios ficou fora do intervalo de 95%, não a diferença entre os percentuais de alta. Os outros dois eventos não se destacaram. Em três testes, um pode se destacar por acaso.
+
 - **ClosedBarFib (biblioteca Pine)** ([Abrir no TradingView](https://br.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Código](libraries/closedbarfib.pine)): funções para trabalhar com Fibonacci em candles fechados: preço de cada nível, razão de retração, zona Inside ou Beyond e atualização do swing com pivôs alternados.
 
 ## Como usar
@@ -135,6 +144,7 @@ Charts by TradingView. Os outros 23 incluem fair value gaps, opening gaps, Wycko
 - **Guias em português:** [Smart Money Concepts: order blocks, FVG e liquidez](https://fibalgo.com/pt/education/smart-money-concepts-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Fibonacci no trading](https://fibalgo.com/pt/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [15 indicadores do TradingView, grátis e pagos](https://fibalgo.com/pt/education/best-tradingview-indicators-2025?utm_source=github&utm_medium=referral&utm_campaign=readme_pt)
 - **Para praticar, sem cadastro:** [Simulador de trading](https://fibalgo.com/pt/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Qual é o gráfico verdadeiro?](https://fibalgo.com/pt/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_pt)
 - **Em inglês, sem cadastro:** [Calculadora de lote e tamanho da posição](https://fibalgo.com/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) (contas em dólar) · [Lote de ouro, XAUUSD](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Valor do pip](https://fibalgo.com/tools/pip-value-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Relatório COT](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_pt), com [dados e código em Python](https://github.com/FibAlgo/cot-index)
+- **Python, em inglês:** [Backtest de ICT / SMC](https://github.com/FibAlgo/smart-money-concepts-backtest): compare blocos de ordens, varreduras de liquidez, blocos de rompimento e OTE com um cara ou coroa. Use seu CSV do TradingView ou MetaTrader 5. Para a divergência SMT, use dois gráficos.
 - **Python, em inglês:** [Análise técnica contra cara ou coroa](https://github.com/FibAlgo/technical-analysis-vs-coin-flip): quantas vezes o RSI, o MACD, os padrões de candles e as figuras gráficas acertaram em taxas de câmbio desde 1974. Você também pode testar a sua própria regra.
 - **Código aberto, em inglês:** [Calculadora de lote](https://github.com/FibAlgo/position-size-calculator): um único arquivo HTML que funciona offline, com versão em Python · [Simulador de desafios de prop firms](https://github.com/FibAlgo/prop-firm-simulator): a sua chance de passar em 44 desafios, em um único arquivo Python · [Alertas do TradingView no Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts): cole o JSON ou use um Cloudflare Worker, sem servidor próprio · [Verificador de atualizações do Pine Script](https://github.com/FibAlgo/pine-script-update-check): quais configurações dos seus usuários voltam ao padrão quando você atualiza o seu script, medido no TradingView
 

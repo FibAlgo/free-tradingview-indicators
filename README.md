@@ -2,7 +2,9 @@
 
 **English** · [Español](README.es.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-Eight free, open-source TradingView indicators and one library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license. **Four of them carry their own control group:** next to their result you see what a coin, a random zone, a mirrored target or the average of all candles gives. We also sell paid indicators; everything here is free.
+Eight free, open-source TradingView indicators and one library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license.
+
+**Four indicators show their own control group.** Previous Day and Week uses a coin flip, Measured Move a random zone, Wyckoff Cause and Effect a target the same distance in the opposite direction, and Event Stats the average of all candles. We also sell paid indicators; everything here is free.
 
 Educational tools, not financial advice. If a script here and its TradingView version ever differ, the TradingView version is the current one.
 
@@ -10,7 +12,7 @@ Educational tools, not financial advice. If a script here and its TradingView ve
 
 ### ICT Session Killzones & Sweep Outcome Record
 
-London sweeps only one side of Asia’s range. Where is price at 05:00 New York time, when the London killzone ends? On this 15-minute gold chart, with 232 trading days loaded, it was back inside in **38% of 173 cases**.
+On **173 of 232 trading days** on this 15-minute gold chart, London swept only one side of Asia’s range. At 05:00 New York time, when the London killzone ended, price was back inside on **38% of those 173 days**.
 
 [![Asia, London and New York killzones on a 15-minute gold chart, with a table of sweep outcomes](assets/ict-killzones-xauusd-15m.png)](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
 
@@ -18,16 +20,18 @@ The table counts those closes on your chart. It also compares New York with Lond
 
 [Open on TradingView](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Code](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**Is it the killzone, or just the clock?** We moved the same windows to other hours of the day and read Asia > London again, on December 24, 2026: 42%, 47% and 42%. So on this chart price came back inside a little less often in the killzone, and a gap this small can be luck. The other pair, London > NY, is just as mixed: 36% against 31%, 25% and 42%.
+**Is the killzone special, or would other hours do the same?** We shifted the Asia, London and New York windows together on the same gold chart. The Asia > London count at three other times was 42%, 47% and 42%. The killzone came out lowest, but a difference like this can be luck.
 
-| “Time zone for all windows” | Asia > London | London > NY |
+| Windows on the same chart | Asia > London | London > NY |
 |---|---:|---:|
-| **America/New_York, the killzone hours** | **38%** (173) | **36%** (183) |
-| America/Los_Angeles | 42% (182) | 31% (190) |
-| Asia/Dubai | 47% (137) | 25% (192) |
-| Asia/Tokyo | 42% (135) | 42% (138) |
+| **New York: killzone hours** | **38%** (173) | **36%** (183) |
+| Los Angeles: 3 hours later | 42% (182) | 31% (190) |
+| Dubai: 8 or 9 hours earlier | 47% (137) | 25% (192) |
+| Tokyo: 13 or 14 hours earlier | 42% (135) | 42% (138) |
 
-The numbers say how often price closed back inside after a one-sided sweep; in brackets, how many sweeps there were. Try it on your own chart: change that one setting and read the table again. It counts the candles that your TradingView plan loads. Here that was 232 sessions; the free plan loads about 55, so your numbers will jump around more. Price also moves less at some of these hours. This is a quick check, not a proof.
+Each column shows how often the second window closed inside the first window’s range after sweeping just one side. The number in brackets is the sweep count. The cities change the clock, not the market. The shift depends on daylight saving time in New York.
+
+**Try it:** change “Time zone for all windows” from `America/New_York` to `America/Los_Angeles`, `Asia/Dubai` or `Asia/Tokyo`. On December 24, 2026 we had 232 sessions at the New York setting. The free plan loads about 55 on a 15-minute chart, so the numbers can vary more. Gold also moves less at some hours. This is a quick check, not proof.
 
 ### Previous Day and Week High-Low Outcome Record
 
@@ -54,11 +58,13 @@ Back inside means back below a high, back above a low, or exactly on the line. A
 <td width='50%' valign='top'>
 <a href='https://www.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/measured-move-fibonacci-extension-zones-card-960.webp' alt='Measured Move and Fibonacci Extension Zones on a chart: swing points A, B and C and an AB=CD zone above price' width='100%'></a>
 <p><b>Measured Move &amp; Fibonacci Extension Zones</b><br>Draws a zone where an AB=CD move and a Fibonacci extension give the same price and the market has turned there before. Where they don’t meet, it draws one AB=CD line. For each zone it also follows a random one: same width, same side of price. The text on the chart shows how often price turned at both. If the two numbers are close, the zones did no better than chance on that chart. These are measurements, not forecasts.</p>
+<p>On 15-minute gold through December 24, 2026, price reached 25 of the last 50 zones and turned at 11 of them (44%). It turned at 7 of the 22 random zones it reached (32%). That’s a small sample. Set “Figures” to “Full table” and “Zones counted” to 500 to include all 187 zones on this chart: <b>46% vs 45%</b>. We count a turn if price moves one ATR back from the close of the candle that touched the zone before it goes one ATR further. A close beyond the far edge is not a turn.</p>
 <p><a href='https://www.tradingview.com/script/Ehi8E9aQ-Measured-Move-Fibonacci-Extension-Zones-FibAlgo/'>Open on TradingView</a> · <a href='indicators/measured-move-fibonacci-extension-zones.pine'>Code</a></p>
 </td>
 <td width='50%' valign='top'>
 <a href='https://www.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-cause-and-effect-count-card-960.webp' alt='Wyckoff Cause and Effect Count on a chart: a trading range labelled Cause and a target band labelled Effect' width='100%'></a>
 <p><b>Wyckoff Cause and Effect Count</b><br>Measures a finished trading range with Wyckoff’s point-and-figure count and draws the target band it gives. It also follows a second target, the same distance the other way. The panel shows how often price reached each.</p>
+<p>On 15-minute gold through December 24, 2026, price reached the projected target after 61 of 119 ranges and the opposite target after 68. It could reach both. In the 77 cases where it reached just one, the split was <b>35 projected vs 42 opposite</b>. The panel says “gap could be chance”.</p>
 <p><a href='https://www.tradingview.com/script/XnzWnj5H-Wyckoff-Cause-and-Effect-Count-FibAlgo/'>Open on TradingView</a> · <a href='indicators/wyckoff-cause-and-effect-count.pine'>Code</a></p>
 </td>
 </tr>
@@ -88,6 +94,9 @@ Charts by TradingView
 ### More scripts
 
 - **Event Stats: Up-Rate After Events vs Base Rate** ([Open on TradingView](https://www.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Code](indicators/event-stats-up-rate.pine)): Pick one of three events, for example RSI crossing back above 30. The table shows what price did `h` bars later, next to the average of all candles, and says when the difference could be luck. The open bar is included, so the newest figures can change until it closes. Not a signal or forecast.
+
+  On 15-minute gold through December 24, 2026, ten candles after RSI crossed back above 30, price was higher in 42% of 237 cases, compared with 48% for all candles. The **average move** was down 0.40 ATR, compared with a drop of 0.08 ATR for all candles. The panel flags the difference in average moves, not the percentage, as outside the 95% range. The other two events didn’t stand out. With three tries, one flag can still be luck.
+
 - **ClosedBarFib**, library ([Open on TradingView](https://www.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Code](libraries/closedbarfib.pine)): Pure helper functions for closed-bar Fibonacci work: level price, retracement ratio, Inside/Beyond zone, alternating-pivot swing update.
 
 ## Use a script
@@ -151,6 +160,7 @@ The position size, risk/reward, Fibonacci, drawdown and session tools are also i
 
 - [position-size-calculator](https://github.com/FibAlgo/position-size-calculator): how many lots fit your risk in gold, forex, bitcoin and indices. One HTML file that works offline, with a Python version.
 - [prop-firm-simulator](https://github.com/FibAlgo/prop-firm-simulator): your odds of passing 44 prop firm challenges, side by side, in one Python file.
+- [smart-money-concepts-backtest](https://github.com/FibAlgo/smart-money-concepts-backtest): compare order blocks, liquidity sweeps, breakers and OTE with a coin flip on your TradingView or MetaTrader 5 CSV. For SMT divergence, use two charts.
 - [technical-analysis-vs-coin-flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip): how often RSI, MACD, candlestick and chart patterns were right on exchange rates since 1974, next to a coin flip. You can test your own rule with it.
 - [tradingview-telegram-alerts](https://github.com/FibAlgo/tradingview-telegram-alerts): your TradingView alerts as Telegram messages, without a server. Ready JSON to paste, or one Cloudflare Worker.
 - [pine-script-update-check](https://github.com/FibAlgo/pine-script-update-check): what an update of your Pine Script resets in your users' settings, measured on TradingView, with a Python checker.
