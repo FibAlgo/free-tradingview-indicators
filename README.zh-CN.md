@@ -1,6 +1,6 @@
 # FibAlgo 免费 TradingView 指标（开源 Pine Script v6）
 
-[English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md)
+[English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · **简体中文** · [繁體中文](README.zh-TW.md)
 
 本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。如果本仓库的代码与 TradingView 上的版本不同，以 TradingView 上的为准。
 

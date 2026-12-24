@@ -1,6 +1,6 @@
 # FibAlgo Free TradingView Indicators (Open-Source Pine Script v6)
 
-**English** · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+**English** · [Español](README.es.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 Eight free, open-source TradingView indicators and one library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license. If a script here and its TradingView version ever differ, the TradingView version is the current one.
 
