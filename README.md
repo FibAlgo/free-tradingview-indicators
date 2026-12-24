@@ -4,7 +4,9 @@
 
 Free, open-source TradingView indicators and a library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license.
 
-**Four indicators show their own control group.** Previous Day and Week uses a coin flip, Measured Move a random zone, Wyckoff Cause and Effect a target the same distance in the opposite direction, and Event Stats the average of all candles.
+**Four SMC indicators with open code:** ICT Order Blocks, Fair Value Gaps, Liquidity Levels and Market Structure. We tested the idea behind each one on real exchange rates, next to made-up markets where a coin decides every move. Order blocks, fair value gaps and liquidity sweeps did no better than the coin. Breaks of structure did, on weekly dollar rates since 1974, but most of that lead comes from before 1999.
+
+**Four other indicators show their own control group.** Previous Day and Week uses a coin flip, Measured Move a random zone, Wyckoff Cause and Effect a target the same distance in the opposite direction, and Event Stats the average of all candles.
 
 **Everything in this repository is free, no FibAlgo account needed.** We also have **more free indicators**, killzones, Silver Bullet and Wyckoff accumulation among them. Their code is closed, and they open from [the indicator library on our website](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top) with a [free account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top): an email address and a 6-digit code, no password. We sell paid indicators too.
 
@@ -65,11 +67,71 @@ A real example on a 1-hour gold chart (OANDA). The blue candle opened at 01:00 U
 
 “Usually” means in 95 of 100 made-up markets where a coin decides every move. **These aren’t win rates:** the old high is far away and the other side of the block is close. Fewer stars aren’t better either: on European Central Bank rates since 1999 the difference pointed the other way, also within luck.
 
-**What this count can’t tell you:** a difference of a few points could still hide in it. The rates carry no volume, so that part of the stars isn’t tested. Blocks that price touched before their stars were final are left out, among them 428 of the 557 with 1 to 3 stars. Gold, stocks and intraday charts aren’t covered. Don’t compare these numbers with the 30.4% above, because the rules differ.
+**What this count can’t tell you:** a difference of a few points could still hide in it. The rates carry no volume, so that part of the stars isn’t tested. Blocks that price touched before their stars were final are left out, among them 428 of the 557 with 1 to 3 stars. Gold, stocks and intraday charts aren’t covered. Don’t compare these numbers with the 30.4% above, because the rules differ. You can repeat this count with [order_block_stars.py](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/order_block_stars.py).
 
 **Why does TradingView show the source as protected?** TradingView doesn’t let us change that once a script is published. The code here is the same as in version 3 there, letter for letter.
 
-**Related, closed source, free with a [FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks):** [Fair Value Gaps](https://fibalgo.com/library/ict-fair-value-gaps?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks) · [Liquidity Levels](https://fibalgo.com/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks) · [Market Structure](https://fibalgo.com/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks)
+**The next three are open too:** [Fair Value Gaps](#ict-fair-value-gaps) · [Liquidity Levels](#ict-liquidity-levels) · [Market Structure](#ict-market-structure)
+
+### ICT Fair Value Gaps
+
+When price moves fast, the wicks of the first and the third candle don’t meet. The indicator draws a box over that gap: BISI for a bullish one, SIBI for a bearish one, with a dashed line through the middle (CE). The box fades once price reaches the middle. When a candle closes beyond its far side, it turns into an inversion gap (IFVG).
+
+<a href='https://www.tradingview.com/script/SoBOPZzT-FibAlgo-ICT-Fair-Value-Gaps/'><img src='https://fibalgo.com/images/showcase/v2/ict-fair-value-gaps-card-960.webp' alt='ICT Fair Value Gaps on a chart: a bearish gap above price and a bullish gap below it' width='720'></a>
+
+[Open on TradingView](https://www.tradingview.com/script/SoBOPZzT-FibAlgo-ICT-Fair-Value-Gaps/) · [Code](indicators/ict-fair-value-gaps.pine)
+
+**When is a box final?** It appears when the third candle closes. Because it starts at the first candle, on past charts it looks two candles older than it was. After that its top and bottom stay where they are, and nothing in the code uses a later candle. **But don’t judge the gaps by the past chart.** Only the newest 20 boxes of each type stay, and an IFVG goes once a candle closes back through it. Its new color covers the whole box, so it looks as if it had been an IFVG from the start.
+
+<a href='https://www.tradingview.com/script/SoBOPZzT-FibAlgo-ICT-Fair-Value-Gaps/'><img src='assets/fair-value-gap-when-you-see-the-box.png' alt='When do you first see a fair value gap on the chart? Gold, 1 hour, 13 November 2026. The box starts at the first of three candles, but it is only drawn when the third one has closed, two candles later. The part in between is added afterwards. Three candles later price touched the dashed line in the middle of the box, and the box faded.' width='720'></a>
+
+A real example on a 1-hour gold chart (OANDA). The blue candle opened at 02:00 UTC on November 13, 2026. White candles rose, gray ones fell. This gap didn’t hold: eight candles after the box appeared, a candle closed below it, and it turned into an IFVG. That part isn’t in the picture.
+
+**Do gaps get filled more often than by luck?** Not in our count. On seven US dollar exchange rates, the oldest since 1974, 79.2% of 7,998 weekly gaps were filled completely within a year. On made-up markets where only luck decides, it’s 80.5% to 84.5%. Only the years before 1999 fell short: on a second set of rates that starts in 1999, 83.0% were filled, and luck gives 79.8% to 84.8%. Filled means that price touched the far side of the gap; the indicator waits for a candle to close beyond it. 79.2% isn’t the chance that a trade works: it only says how often price came back. The count doesn’t cover gold, stocks or intraday charts. [How we counted](https://github.com/FibAlgo/smart-money-concepts-backtest#what-exactly-is-counted) · [Who else has tested it](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.md#fair-value-gaps)
+
+TradingView shows the source as protected; the code here is the same as version 3 there.
+
+### ICT Liquidity Levels
+
+Stop orders often sit just above old highs and just below old lows. The indicator draws a line at each of them: BSL at a swing high, SSL at a swing low, EQH and EQL where two of them are almost at the same price. If a wick passes the line and the candle closes back, that is a sweep: the line turns gray and gets an ×. If a candle closes beyond the line, the line disappears. On charts below 1 hour you also see the levels of the 1-hour chart.
+
+<a href='https://www.tradingview.com/script/Ian8gdjt-FibAlgo-ICT-Liquidity-Levels/'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels on a chart: a buyside line, a sellside line and two equal lows' width='720'></a>
+
+[Open on TradingView](https://www.tradingview.com/script/Ian8gdjt-FibAlgo-ICT-Liquidity-Levels/) · [Code](indicators/ict-liquidity-levels.pine)
+
+**When is a line final?** A swing high needs five lower highs on each side, so its line appears five candles after the high, although it starts at the high. For the levels of the 1-hour chart these are 1-hour candles: on a 5-minute chart, such a line appears more than five hours after the high. A sweep is marked when its candle has closed. **Don’t judge the levels by the past chart:** the lines that price closed beyond are gone, and only 20 stay on each side, plus 10 from the 1-hour chart. In the code you will find `lookahead_on`, which can let a script see the future. Here it is used together with `[1]`, so it only reads higher-timeframe candles that have already closed.
+
+<a href='https://www.tradingview.com/script/Ian8gdjt-FibAlgo-ICT-Liquidity-Levels/'><img src='assets/liquidity-level-when-you-see-the-line.png' alt='When do you first see a liquidity line on the chart? Gold, 1 hour, 12 November 2026. The line starts right on the low, but it is only drawn five candles later: by default a low needs five higher candles on each side. The dashed part is added afterwards. Scroll back and the line seems to call the bottom. It didn’t.' width='720'></a>
+
+A real example on a 1-hour gold chart (OANDA). The blue candle opened at 20:00 UTC on November 12, 2026. White candles rose, gray ones fell. The low didn’t hold: 31 candles after the line appeared, a candle closed below it, and the line disappeared. That part isn’t in the picture.
+
+**Does price turn after a sweep?** Not more often than by luck, as far as we could measure. We counted sweeps by the same rule on weekly candles of nine US dollar exchange rates, the oldest since 1974. Four weeks later, price had turned in 47.1% of 502 cases. On made-up markets where only luck decides, it’s 45.1% to 54.8%. This is not a win rate: it only compares two closes. The count doesn’t cover gold, stocks or intraday charts. [How we counted](https://github.com/FibAlgo/smart-money-concepts-backtest#what-exactly-is-counted) · [Who else has tested it](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.md#liquidity-sweeps)
+
+TradingView shows the source as protected; the code here is the same as version 2 there.
+
+### ICT Market Structure
+
+The indicator marks the candle that closes beyond the last swing high or low. In the direction of the trend that is a BOS (break of structure). The first close against the trend is a CHoCH (change of character) in the small structure and an MSS (market structure shift) in the large one. Dashed lines belong to small swings with 5 candles on each side, solid lines to large swings with 15. HH, HL, LH and LL name the large swings. Two thin dotted lines show the large swing high and low that haven’t been broken yet, and the background has the color of the large trend.
+
+<a href='https://www.tradingview.com/script/alJwRVBI-FibAlgo-ICT-Market-Structure/'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure on a chart: CHoCH, MSS and BOS lines, with swing points marked LL, HL and HH' width='720'></a>
+
+[Open on TradingView](https://www.tradingview.com/script/alJwRVBI-FibAlgo-ICT-Market-Structure/) · [Code](indicators/ict-market-structure.pine)
+
+**When is it final?** A swing is only known 5 or 15 candles later, so HH, HL, LH and LL appear 15 candles after the high or low they stand on. A break is final when its candle closes. That candle is at the right end of the line. The word BOS, CHoCH or MSS stands in the middle of the line, on an older candle, so don’t count from the word. The chart keeps the newest 290 breaks and 200 swing names.
+
+<a href='https://www.tradingview.com/script/alJwRVBI-FibAlgo-ICT-Market-Structure/'><img src='assets/market-structure-when-you-see-the-line.png' alt='When do you first see a change of character (CHoCH) on the chart? Gold, 1 hour, 6 to 9 November 2026. The line starts at the old high, but it is only drawn when a candle closes above that high, 14 candles later in this example. The whole line and its name are added afterwards, so the name stands over a candle that never had it. By default a high needs five lower candles on each side.' width='720'></a>
+
+A real example on a 1-hour gold chart (OANDA). The blue candle opened at 00:00 UTC on November 9, 2026. White candles rose, gray ones fell. Price went higher that day, but 33 candles after the break a candle closed back below the old high. That part isn’t in the picture, and the CHoCH stays on the chart either way.
+
+**Does price go on after a break?** On old exchange rates it did, a little more often than by luck. We took the start of the move and a target just as far away on the other side, on weekly candles of seven US dollar rates, the oldest since 1974. Price reached the target before the start in 57.5% of 854 cases, with BOS, CHoCH and MSS counted together. On made-up markets where only luck decides, it’s 45.2% to 54.7%. Counted alone, CHoCH and MSS stay within the luck range. **The lead comes mostly from before 1999.** Since then it’s 55.0% (luck: 43.9% to 56.6%), and 53.5% on a second set of rates (luck: 44.0% to 56.5%), so luck alone can explain it. Before 1999, weeks without any break also went on in the direction of the last ten weeks more often than by luck, so part of the lead is that rates trended in those years. [Neely, Weller and Ulrich](https://fraser.stlouisfed.org/docs/publications/frbsl_wp/2006-046.pdf) found something similar with other breakout rules on four exchange rates: 5.7% a year after costs in 1982–1990, 1.9% from 1991 to mid-2005. They compared with zero, not with a coin. Our count is not a win rate: there are no costs in it, and 173 more breaks reached neither side within a year. The count doesn’t cover gold, stocks or intraday charts. [How we counted](https://github.com/FibAlgo/smart-money-concepts-backtest#what-exactly-is-counted) · [Who else has tested it](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.md#break-of-structure-bos-and-change-of-character-choch)
+
+TradingView shows the source as protected; the code here is the same as version 2 there.
+
+<img src='assets/four-indicators-next-to-luck.png' alt='Four ICT drawings: when you first see them, and what we counted next to luck. Order blocks show up 1 to 10 candles later; price came back 2,461 times, and in 30.4% it made a new high before breaking the block, luck gives 27.9 to 31.3%. Fair value gaps show up 2 candles later; 79.2% of 7,998 were fully filled within a year, luck 80.5 to 84.5%; since 1999 83.0%, luck 79.8 to 84.8%. Liquidity levels show up 5 candles later; after 47.1% of 502 sweeps price had turned four weeks later, luck 45.1 to 54.8%. Market structure shows up only when price breaks the level; after 57.5% of 854 breaks price went as far again before it was back at the start of the move, luck 45.2 to 54.7%. That lead comes mostly from before 1999; since then it’s 55.0%, luck 43.9 to 56.6%. Weekly dollar exchange rates, the oldest since 1974. Counts, not trades.' width='800'>
+
+All four side by side. These are counts, not win rates. They come from weekly dollar exchange rates, not from the gold charts above.
+
+**Related, closed source, free with a [FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=market-structure):** [Silver Bullet](https://fibalgo.com/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=market-structure) · [Key Levels](https://fibalgo.com/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=market-structure) · [Killzones & Sessions](https://fibalgo.com/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=market-structure)
 
 ### Previous Day and Week High-Low Outcome Record
 

@@ -1,0 +1,445 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+
+//@version=6
+indicator("FibAlgo - ICT Liquidity Levels", "FibAlgo - ICT Liquidity Levels", overlay = true, max_lines_count = 500, max_labels_count = 500)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── TYPES ───────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+type LiqLevel
+    float   price
+    bool    isBSL          // true = BSL (swing high), false = SSL (swing low)
+    bool    isEqual        // true = Equal High/Low
+    bool    isSwept        // already swept
+    bool    isHTF          // true = higher timeframe level
+    line    ln
+    label   lbl
+    int     pool           // equal pool id: bar_index at which the pool's first level was created
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS ──────────────────────────────────────────────════════════════════
+// ══════════════════════════════════════════════════════════════════════════════
+
+grpDet       = "Detection"
+swingLen     = input.int(5, "Swing Length", minval = 2, maxval = 50, group = grpDet, tooltip = "Number of bars to the left and right to confirm a swing high/low.")
+eqTolerance  = input.float(0.05, "Equal H/L Tolerance (%)", minval = 0.0, maxval = 1.0, step = 0.01, group = grpDet, tooltip = "Maximum percentage difference between two swing points to classify them as Equal Highs/Lows. 0.05 = 0.05%.")
+maxLevels    = input.int(20, "Max Levels (per type)", minval = 1, maxval = 50, group = grpDet, tooltip = "Maximum current-timeframe BSL and SSL levels shown. Applied separately to each side. Swept levels are removed first, then the oldest.")
+
+grpShow      = "Display"
+showBSL      = input.bool(true, "Buy Side Liquidity (BSL)", group = grpShow, tooltip = "Show current-timeframe liquidity levels above swing highs — resting buy stop orders. HTF levels are controlled by Enable HTF Levels.")
+showSSL      = input.bool(true, "Sell Side Liquidity (SSL)", group = grpShow, tooltip = "Show current-timeframe liquidity levels below swing lows — resting sell stop orders. HTF levels are controlled by Enable HTF Levels.")
+showEQHL     = input.bool(true, "Equal Highs / Lows", group = grpShow, tooltip = "Highlight when two swing points form at approximately the same price — a concentrated liquidity pool.")
+showSweeps   = input.bool(true, "Liquidity Sweeps", group = grpShow, tooltip = "Mark when price sweeps a liquidity level (wick beyond) then closes back inside — a stop hunt / Turtle Soup pattern.")
+showLabels   = input.bool(true, "Labels", group = grpShow)
+lineStyle    = input.string("Dotted", "Line Style", options = ["Solid", "Dashed", "Dotted"], group = grpShow)
+lineWidth    = input.int(1, "Line Width", minval = 1, maxval = 3, group = grpShow)
+
+grpCol       = "Colors"
+bslCol       = input.color(color.new(#f23645, 30), "BSL", inline = "c1", group = grpCol)
+sslCol       = input.color(color.new(#089981, 30), "SSL", inline = "c1", group = grpCol)
+eqhCol       = input.color(color.new(#ff9800, 20), "Equal Highs", inline = "c2", group = grpCol)
+eqlCol       = input.color(color.new(#2962ff, 20), "Equal Lows", inline = "c2", group = grpCol)
+sweepCol     = input.color(color.new(#e040fb, 0), "Sweep Marker", group = grpCol)
+
+grpHTF       = "Higher Timeframe"
+showHTF      = input.bool(true, "Enable HTF Levels", group = grpHTF, tooltip = "Show liquidity levels from a higher timeframe for multi-timeframe confluence.")
+htfTF        = input.timeframe("60", "Timeframe", group = grpHTF, tooltip = "Must be greater than the chart timeframe.")
+htfSwingLen  = input.int(5, "HTF Swing Length", minval = 2, maxval = 50, group = grpHTF)
+htfMaxLevels = input.int(10, "HTF Max Levels (per type)", minval = 1, maxval = 20, group = grpHTF)
+htfBslCol    = input.color(color.new(#f23645, 0), "HTF BSL", inline = "htfc", group = grpHTF)
+htfSslCol    = input.color(color.new(#089981, 0), "HTF SSL", inline = "htfc", group = grpHTF)
+
+grpAlert     = "Alerts"
+enableAlerts = input.bool(true, "Enable Alerts", group = grpAlert)
+alertNewLvl  = input.bool(true, "New Liquidity Level", group = grpAlert)
+alertSweep   = input.bool(true, "Liquidity Sweep", group = grpAlert)
+alertEQHL    = input.bool(true, "New Equal H/L", group = grpAlert)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+alertMsg(event, price) =>
+    str.format("{0} at {1} on {2} {3}", event, str.tostring(price, format.mintick), syminfo.ticker, timeframe.period)
+
+// All alert events of one bar are sent together in a single message
+addAlert(string txt, string msg) =>
+    txt == "" ? msg : txt + "\n" + msg
+
+getLineStyle() =>
+    switch lineStyle
+        "Solid"  => line.style_solid
+        "Dotted" => line.style_dotted
+        => line.style_dashed
+
+lnStyle = getLineStyle()
+
+// An equal pool is labelled once; before its labelled level is deleted, hand the label to a remaining member of the same pool
+passLabel(array<LiqLevel> arr, LiqLevel lv) =>
+    if lv.isEqual and not na(lv.lbl)
+        for nx in arr
+            if na(nx.lbl) and nx.isEqual and nx.pool == lv.pool and nx.isBSL == lv.isBSL and nx.isHTF == lv.isHTF
+                label.set_text(lv.lbl, (nx.isHTF ? "HTF " : "") + (nx.isBSL ? "EQH" : "EQL") + "  " + str.tostring(nx.price, format.mintick))
+                label.set_y(lv.lbl, nx.price)
+                label.set_textcolor(lv.lbl, nx.isSwept ? color.new(color.gray, 70) : nx.isBSL ? eqhCol : eqlCol)
+                nx.lbl := lv.lbl
+                lv.lbl := na
+                break
+    true
+
+method capLevels(array<LiqLevel> this, bool chkBSL, bool chkHTF, int maxLvl) =>
+    if array.size(this) > 0
+        int cnt = 0
+        for i = 0 to array.size(this) - 1
+            lv = array.get(this, i)
+            if lv.isBSL == chkBSL and lv.isHTF == chkHTF
+                cnt += 1
+        if cnt > maxLvl
+            int excess  = cnt - maxLvl
+            int removed = 0
+            // Swept levels are removed first, then the oldest
+            for pass = 0 to 1
+                int idx = 0
+                while idx < array.size(this) and removed < excess
+                    lv = array.get(this, idx)
+                    if lv.isBSL == chkBSL and lv.isHTF == chkHTF and (pass == 1 or lv.isSwept)
+                        passLabel(this, lv)
+                        line.delete(lv.ln)
+                        if not na(lv.lbl)
+                            label.delete(lv.lbl)
+                        array.remove(this, idx)
+                        removed += 1
+                    else
+                        idx += 1
+    true
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── SWING DETECTION ─────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+swingHigh = ta.pivothigh(high, swingLen, swingLen)
+swingLow  = ta.pivotlow(low, swingLen, swingLen)
+
+// HTF swing detection: closed HTF bars only ([1] + lookahead_on, no repaint), one request, never a lower timeframe
+validHTF = showHTF and timeframe.in_seconds(htfTF) > timeframe.in_seconds(timeframe.period)
+htfReqTF = validHTF ? htfTF : timeframe.period
+[htfSH, htfSL, htfPivT] = request.security(syminfo.tickerid, htfReqTF, [ta.pivothigh(high, htfSwingLen, htfSwingLen)[1], ta.pivotlow(low, htfSwingLen, htfSwingLen)[1], time[htfSwingLen + 1]], lookahead = barmerge.lookahead_on)
+newHTFHi = validHTF and not na(htfSH) and (na(htfSH[1]) or htfSH != htfSH[1])
+newHTFLo = validHTF and not na(htfSL) and (na(htfSL[1]) or htfSL != htfSL[1])
+// HTF lines start at the HTF swing, clamped to at most 4999 chart bars back
+max_bars_back(time, 5000)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── LEVEL TRACKING ──────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+var array<LiqLevel> levels = array.new<LiqLevel>()
+// Sweep markers are capped so the label limit never deletes the labels of active levels
+var array<label> sweepMarks = array.new<label>()
+string alertTxt = ""
+// Creation runs before MANAGEMENT: its checks ignore levels this bar touches, which are swept or removed below
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CREATION — New Swing Highs (BSL) ────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if not na(swingHigh) and showBSL and barstate.isconfirmed
+    float shPrice   = swingHigh
+    int   shBar     = bar_index - swingLen
+    bool  isEQ      = false
+    int   poolId    = bar_index
+    bool  htfExists = false
+
+    // Skip if HTF level already exists at same price
+    if array.size(levels) > 0
+        for j = array.size(levels) - 1 to 0
+            lv = array.get(levels, j)
+            if lv.isHTF and lv.isBSL and not lv.isSwept and high <= lv.price
+                float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
+                if diff <= eqTolerance
+                    htfExists := true
+                    break
+
+    if not htfExists
+        // Check for Equal Highs
+        if showEQHL and array.size(levels) > 0
+            for j = array.size(levels) - 1 to 0
+                lv = array.get(levels, j)
+                if lv.isBSL and not lv.isSwept and not lv.isHTF and high <= lv.price
+                    float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
+                    if diff <= eqTolerance
+                        isEQ := true
+                        poolId := lv.pool
+                        // Upgrade existing level to Equal
+                        if not lv.isEqual
+                            lv.isEqual := true
+                            line.set_color(lv.ln, eqhCol)
+                            line.set_width(lv.ln, lineWidth + 1)
+                            if not na(lv.lbl)
+                                label.set_text(lv.lbl, "EQH  " + str.tostring(lv.price, format.mintick))
+                                label.set_textcolor(lv.lbl, eqhCol)
+                        if enableAlerts and alertEQHL
+                            alertTxt := addAlert(alertTxt, alertMsg("New Equal Highs (EQH)", lv.price))
+                        break
+
+        // Create level (an equal pool keeps its single label on the older level)
+        lineCol = isEQ ? eqhCol : bslCol
+        lw      = isEQ ? lineWidth + 1 : lineWidth
+        ln      = line.new(shBar, shPrice, bar_index, shPrice, color = lineCol, style = lnStyle, width = lw)
+        label lbl = na
+        if showLabels and not isEQ
+            lblTxt = "BSL  " + str.tostring(shPrice, format.mintick)
+            lbl    := label.new(bar_index, shPrice, lblTxt, color = color.new(color.white, 100), textcolor = bslCol, style = label.style_label_left, size = size.normal)
+
+        newLv = LiqLevel.new(shPrice, true, isEQ, false, false, ln, lbl, poolId)
+        array.push(levels, newLv)
+
+        if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+            alertTxt := addAlert(alertTxt, alertMsg("New BSL Level", shPrice))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CREATION — New Swing Lows (SSL) ─────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if not na(swingLow) and showSSL and barstate.isconfirmed
+    float slPrice   = swingLow
+    int   slBar     = bar_index - swingLen
+    bool  isEQ      = false
+    int   poolId    = bar_index
+    bool  htfExists = false
+
+    // Skip if HTF level already exists at same price
+    if array.size(levels) > 0
+        for j = array.size(levels) - 1 to 0
+            lv = array.get(levels, j)
+            if lv.isHTF and not lv.isBSL and not lv.isSwept and low >= lv.price
+                float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
+                if diff <= eqTolerance
+                    htfExists := true
+                    break
+
+    if not htfExists
+        // Check for Equal Lows
+        if showEQHL and array.size(levels) > 0
+            for j = array.size(levels) - 1 to 0
+                lv = array.get(levels, j)
+                if not lv.isBSL and not lv.isSwept and not lv.isHTF and low >= lv.price
+                    float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
+                    if diff <= eqTolerance
+                        isEQ := true
+                        poolId := lv.pool
+                        if not lv.isEqual
+                            lv.isEqual := true
+                            line.set_color(lv.ln, eqlCol)
+                            line.set_width(lv.ln, lineWidth + 1)
+                            if not na(lv.lbl)
+                                label.set_text(lv.lbl, "EQL  " + str.tostring(lv.price, format.mintick))
+                                label.set_textcolor(lv.lbl, eqlCol)
+                        if enableAlerts and alertEQHL
+                            alertTxt := addAlert(alertTxt, alertMsg("New Equal Lows (EQL)", lv.price))
+                        break
+
+        // Create level (an equal pool keeps its single label on the older level)
+        lineCol = isEQ ? eqlCol : sslCol
+        lw      = isEQ ? lineWidth + 1 : lineWidth
+        ln      = line.new(slBar, slPrice, bar_index, slPrice, color = lineCol, style = lnStyle, width = lw)
+        label lbl = na
+        if showLabels and not isEQ
+            lblTxt = "SSL  " + str.tostring(slPrice, format.mintick)
+            lbl    := label.new(bar_index, slPrice, lblTxt, color = color.new(color.white, 100), textcolor = sslCol, style = label.style_label_left, size = size.normal)
+
+        newLv = LiqLevel.new(slPrice, false, isEQ, false, false, ln, lbl, poolId)
+        array.push(levels, newLv)
+
+        if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+            alertTxt := addAlert(alertTxt, alertMsg("New SSL Level", slPrice))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CREATION — HTF BSL ──────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if newHTFHi and barstate.isconfirmed
+    float shPrice = htfSH
+    bool  isEQ    = false
+    int   poolId  = bar_index
+
+    // Remove overlapping LTF levels at same price
+    if array.size(levels) > 0
+        for j = array.size(levels) - 1 to 0
+            lv = array.get(levels, j)
+            if not lv.isHTF and lv.isBSL and not lv.isSwept and high <= lv.price
+                float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
+                if diff <= eqTolerance
+                    passLabel(levels, lv)
+                    line.delete(lv.ln)
+                    if not na(lv.lbl)
+                        label.delete(lv.lbl)
+                    array.remove(levels, j)
+
+    if showEQHL and array.size(levels) > 0
+        for j = array.size(levels) - 1 to 0
+            lv = array.get(levels, j)
+            if lv.isHTF and lv.isBSL and not lv.isSwept and high <= lv.price
+                float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
+                if diff <= eqTolerance
+                    isEQ := true
+                    poolId := lv.pool
+                    if not lv.isEqual
+                        lv.isEqual := true
+                        line.set_color(lv.ln, eqhCol)
+                        line.set_width(lv.ln, 3)
+                        if not na(lv.lbl)
+                            label.set_text(lv.lbl, "HTF EQH  " + str.tostring(lv.price, format.mintick))
+                            label.set_textcolor(lv.lbl, eqhCol)
+                    if enableAlerts and alertEQHL
+                        alertTxt := addAlert(alertTxt, alertMsg("New HTF Equal Highs (EQH)", lv.price))
+                    break
+
+    lineCol = isEQ ? eqhCol : htfBslCol
+    lw      = isEQ ? 3 : 2
+    ln      = line.new(math.max(htfPivT, time[math.min(bar_index, 4999)]), shPrice, time, shPrice, xloc = xloc.bar_time, color = lineCol, style = line.style_dashed, width = lw)
+    label lbl = na
+    if showLabels and not isEQ
+        lblTxt = "HTF BSL  " + str.tostring(shPrice, format.mintick)
+        lbl    := label.new(bar_index, shPrice, lblTxt, color = color.new(color.white, 100), textcolor = htfBslCol, style = label.style_label_left, size = size.normal)
+
+    newLv = LiqLevel.new(shPrice, true, isEQ, false, true, ln, lbl, poolId)
+    array.push(levels, newLv)
+
+    if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+        alertTxt := addAlert(alertTxt, alertMsg("New HTF BSL Level", shPrice))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CREATION — HTF SSL ──────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if newHTFLo and barstate.isconfirmed
+    float slPrice = htfSL
+    bool  isEQ    = false
+    int   poolId  = bar_index
+
+    // Remove overlapping LTF levels at same price
+    if array.size(levels) > 0
+        for j = array.size(levels) - 1 to 0
+            lv = array.get(levels, j)
+            if not lv.isHTF and not lv.isBSL and not lv.isSwept and low >= lv.price
+                float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
+                if diff <= eqTolerance
+                    passLabel(levels, lv)
+                    line.delete(lv.ln)
+                    if not na(lv.lbl)
+                        label.delete(lv.lbl)
+                    array.remove(levels, j)
+
+    if showEQHL and array.size(levels) > 0
+        for j = array.size(levels) - 1 to 0
+            lv = array.get(levels, j)
+            if lv.isHTF and not lv.isBSL and not lv.isSwept and low >= lv.price
+                float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
+                if diff <= eqTolerance
+                    isEQ := true
+                    poolId := lv.pool
+                    if not lv.isEqual
+                        lv.isEqual := true
+                        line.set_color(lv.ln, eqlCol)
+                        line.set_width(lv.ln, 3)
+                        if not na(lv.lbl)
+                            label.set_text(lv.lbl, "HTF EQL  " + str.tostring(lv.price, format.mintick))
+                            label.set_textcolor(lv.lbl, eqlCol)
+                    if enableAlerts and alertEQHL
+                        alertTxt := addAlert(alertTxt, alertMsg("New HTF Equal Lows (EQL)", lv.price))
+                    break
+
+    lineCol = isEQ ? eqlCol : htfSslCol
+    lw      = isEQ ? 3 : 2
+    ln      = line.new(math.max(htfPivT, time[math.min(bar_index, 4999)]), slPrice, time, slPrice, xloc = xloc.bar_time, color = lineCol, style = line.style_dashed, width = lw)
+    label lbl = na
+    if showLabels and not isEQ
+        lblTxt = "HTF SSL  " + str.tostring(slPrice, format.mintick)
+        lbl    := label.new(bar_index, slPrice, lblTxt, color = color.new(color.white, 100), textcolor = htfSslCol, style = label.style_label_left, size = size.normal)
+
+    newLv = LiqLevel.new(slPrice, false, isEQ, false, true, ln, lbl, poolId)
+    array.push(levels, newLv)
+
+    if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+        alertTxt := addAlert(alertTxt, alertMsg("New HTF SSL Level", slPrice))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── MANAGEMENT — Extend lines & check sweeps ────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Runs after creation so a new HTF level is also checked on the bar that creates it
+if array.size(levels) > 0
+    for i = array.size(levels) - 1 to 0
+        lv = array.get(levels, i)
+
+        // Extend line & move label to right edge
+        line.set_x2(lv.ln, lv.isHTF ? time : bar_index)
+        if not na(lv.lbl)
+            label.set_x(lv.lbl, bar_index)
+
+        // Sweeps and invalidation are decided on the closed bar only
+        if not barstate.isconfirmed
+            continue
+
+        // Close beyond level (breakout or post-sweep continuation)
+        bool closeBeyond = lv.isBSL ? close > lv.price : close < lv.price
+
+        // --- Liquidity Sweep Detection (always detect, visual conditional) ---
+        if not lv.isSwept
+            bool swept = false
+            if lv.isBSL
+                // BSL sweep: wick goes above level but close does not
+                swept := high > lv.price and close <= lv.price
+            else
+                // SSL sweep: wick goes below level but close does not
+                swept := low < lv.price and close >= lv.price
+
+            if swept
+                lv.isSwept := true
+                if showSweeps
+                    // Mark sweep
+                    sweepY     = lv.isBSL ? high : low
+                    array.push(sweepMarks, label.new(bar_index, sweepY, "𝘅", color = color.new(color.white, 100), textcolor = sweepCol, style = label.style_none, size = size.normal))
+                    if array.size(sweepMarks) > 300
+                        label.delete(array.shift(sweepMarks))
+                // Fade the line
+                line.set_color(lv.ln, color.new(color.gray, 70))
+                line.set_style(lv.ln, line.style_dotted)
+                line.set_width(lv.ln, 1)
+                if not na(lv.lbl)
+                    label.set_textcolor(lv.lbl, color.new(color.gray, 70))
+                if enableAlerts and alertSweep
+                    htfPfx = lv.isHTF ? "HTF " : ""
+                    dir = lv.isBSL ? "BSL" : "SSL"
+                    eq  = lv.isEqual ? " (Equal " + (lv.isBSL ? "Highs" : "Lows") + ")" : ""
+                    alertTxt := addAlert(alertTxt, alertMsg(htfPfx + dir + " Swept" + eq, lv.price))
+
+        // --- Invalidation: close beyond level (sweep or direct breakout) ---
+        if closeBeyond
+            passLabel(levels, lv)
+            line.delete(lv.ln)
+            if not na(lv.lbl)
+                label.delete(lv.lbl)
+            array.remove(levels, i)
+            continue
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CAP PER TYPE ────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+levels.capLevels(true, false, maxLevels)
+levels.capLevels(false, false, maxLevels)
+levels.capLevels(true, true, htfMaxLevels)
+levels.capLevels(false, true, htfMaxLevels)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── ALERT — one message per bar ─────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if alertTxt != ""
+    alert(alertTxt, alert.freq_once_per_bar_close)
+
+// ══════════════════════════════════════════════════════════════════════════════

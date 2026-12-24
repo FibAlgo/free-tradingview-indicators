@@ -4,7 +4,9 @@
 
 這裡收錄免費的開源指標和一個 Pine 函式庫，全部用 Pine Script v6 撰寫，由 [FibAlgo](https://tw.tradingview.com/u/FibAlgo/) 發布在 TradingView 上，採用 MPL-2.0 授權。
 
-**其中 4 個指標自帶對照組，看結果是不是比碰運氣好。** 昨日和上週高低點：和擲硬幣比。Measured Move：和隨機畫出的區域比。威科夫因果法則：和反方向、同樣距離的目標比。Event Stats：和全部 K 棒的平均漲跌幅比。
+**四個 SMC 指標，原始碼公開：** ICT Order Blocks（訂單塊）、Fair Value Gaps（FVG）、Liquidity Levels（流動性價位）和 Market Structure（市場結構）。每個指標背後的想法，我們都在真實匯率上統計過，並和每次漲跌都由擲硬幣決定的隨機行情放在一起比。訂單塊、FVG 和流動性掃蕩沒有比擲硬幣更好。在 1974 年以來的美元匯率週線上，結構突破比擲硬幣好，但優勢大多來自 1999 年以前。
+
+**另外 4 個指標自帶對照組，看結果是不是比碰運氣好。** 昨日和上週高低點：和擲硬幣比。Measured Move：和隨機畫出的區域比。威科夫因果法則：和反方向、同樣距離的目標比。Event Stats：和全部 K 棒的平均漲跌幅比。
 
 **這裡的指標全部免費，不用註冊 FibAlgo 帳號。** 另外還有**更多免費指標**，包括 Killzone、銀彈和威科夫吸籌，原始碼不公開，註冊[免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)後從[指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)開啟：填電子郵件、收 6 位數驗證碼，不用設密碼。我們也賣付費指標。
 
@@ -65,11 +67,71 @@
 
 「通常」是指：在每次漲跌都由擲硬幣決定的隨機行情裡，100 次有 95 次落在這個範圍。**這些不是勝率：** 前高離得遠，訂單塊的另一邊離得近。也不是星星越少越好：換成歐洲央行 1999 年以來的匯率，差別的方向剛好相反，同樣沒有超出運氣的範圍。
 
-**這份統計看不出什麼：** 幾個百分點的差別，這裡可能看不出來。匯率沒有成交量，所以星級裡的成交量部分沒有測到。星級確定之前就被價格碰到的訂單塊沒有算進來，一到三星的 557 個裡有 428 個是這樣。黃金、股票和分鐘、小時圖也不包括在內。不要和上面的 30.4% 比，兩邊的規則不同。
+**這份統計看不出什麼：** 幾個百分點的差別，這裡可能看不出來。匯率沒有成交量，所以星級裡的成交量部分沒有測到。星級確定之前就被價格碰到的訂單塊沒有算進來，一到三星的 557 個裡有 428 個是這樣。黃金、股票和分鐘、小時圖也不包括在內。不要和上面的 30.4% 比，兩邊的規則不同。想自己重算一遍，可以用 [order_block_stars.py](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/order_block_stars.py)（英文）。
 
 **為什麼 TradingView 上顯示原始碼受保護？** 腳本發布之後，TradingView 不允許再改這一項。這裡的程式碼和那邊的第 3 版一字不差。
 
-**相關指標（簡體中文頁面），原始碼不公開，註冊 [FibAlgo 免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks)就能用：** [FVG](https://fibalgo.com/zh/library/ict-fair-value-gaps?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks) · [流動性價位](https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks) · [市場結構](https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks)
+**下面三個也已開源：** [FVG](#ict-fair-value-gapsfvg) · [流動性價位](#ict-liquidity-levels流動性價位) · [市場結構](#ict-market-structure市場結構)
+
+### ICT Fair Value Gaps（FVG）
+
+價格走得快時，第一根和第三根 K 棒的影線碰不到一起，中間留下缺口。指標在缺口上畫一個方框：看漲的叫 BISI，看跌的叫 SIBI，中間一條虛線是中線（CE）。價格碰到中線，方框變淡。有 K 棒收盤穿過方框的另一側，它就轉為反轉缺口（IFVG）。
+
+<a href='https://tw.tradingview.com/script/SoBOPZzT-FibAlgo-ICT-Fair-Value-Gaps/'><img src='https://fibalgo.com/images/showcase/v2/ict-fair-value-gaps-card-960.webp' alt='ICT Fair Value Gaps：上方一個看跌缺口，下方一個看漲缺口' width='720'></a>
+
+[在 TradingView 開啟](https://tw.tradingview.com/script/SoBOPZzT-FibAlgo-ICT-Fair-Value-Gaps/) · [程式碼](indicators/ict-fair-value-gaps.pine) · [中文說明（簡體）](https://fibalgo.com/zh/library/ict-fair-value-gaps?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=fair-value-gaps)
+
+**方框什麼時候確定？** 第三根 K 棒收盤時出現。因為它從第一根畫起，看歷史圖時會顯得比實際早兩根。出現之後，上下緣不再變，程式碼裡也沒有任何地方用到後面的 K 棒。**但不要拿歷史圖判斷缺口準不準。** 每種只保留最新的 20 個方框；IFVG 再被收盤反向穿過，也會消失。變成 IFVG 後，整個方框都換成新顏色，看起來就像從一開始就是 IFVG。
+
+<a href='https://tw.tradingview.com/script/SoBOPZzT-FibAlgo-ICT-Fair-Value-Gaps/'><img src='assets/fair-value-gap-when-you-see-the-box.zh-TW.png' alt='FVG 的方框什麼時候才看得到？黃金 1 小時圖，2026 年 11 月 13 日。方框從三根 K 棒裡的第一根畫起，但要等第三根收盤才出現，晚了兩根，中間那一段是事後往左補畫的。又過三根，價格碰到方框中間的虛線，方框就變淡了。' width='720'></a>
+
+真實例子：黃金 1 小時圖（OANDA），藍色那根 K 棒從 2026 年 11 月 13 日 02:00（UTC，台灣時間 10:00）開始。白色是上漲，灰色是下跌。這個缺口沒守住：方框出現後第八根 K 棒收在它下方，方框變成了 IFVG。這一段圖裡沒有畫。
+
+**缺口回補的次數，比純靠運氣多嗎？** 我們的統計裡沒有。七個美元匯率的週線，最早從 1974 年開始，7,998 個缺口裡有 79.2% 在一年內完全回補。只靠運氣的隨機行情是 80.5% 到 84.5%。偏低的只是 1999 年以前：換成 1999 年開始的另一組匯率，回補的占 83.0%，運氣是 79.8% 到 84.8%。這裡的回補，是指價格碰到缺口的另一側；指標則要等 K 棒收盤穿過去。79.2% 不是交易成功的機率，只說明價格有多少次回來過。黃金、股票，以及分鐘圖和小時圖，都不在統計範圍內。[怎麼統計的（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#公允价值缺口fvg) · [還有誰測過（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#公允价值缺口)
+
+TradingView 上顯示原始碼受保護；這裡的程式碼和那邊的第 3 版相同。
+
+### ICT Liquidity Levels（流動性價位）
+
+停損單常常掛在前高上方不遠處和前低下方不遠處。指標在這些位置各畫一條線：波段高點是 BSL，波段低點是 SSL，兩個點價格幾乎相同時是 EQH 和 EQL。影線越過這條線、收盤又回來，就是掃蕩：線變灰，並標上 ×。K 棒收盤越過這條線，線就消失。在 1 小時以下的圖上，還會顯示 1 小時圖的價位。
+
+<a href='https://tw.tradingview.com/script/Ian8gdjt-FibAlgo-ICT-Liquidity-Levels/'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels：買方流動性、賣方流動性和兩個等低點' width='720'></a>
+
+[在 TradingView 開啟](https://tw.tradingview.com/script/Ian8gdjt-FibAlgo-ICT-Liquidity-Levels/) · [程式碼](indicators/ict-liquidity-levels.pine) · [中文說明（簡體）](https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=liquidity-levels)
+
+**線什麼時候確定？** 波段高點左右各要有五個更低的高點，所以線在高點之後五根 K 棒才出現，雖然它從高點畫起。1 小時圖的價位，用的是 1 小時 K 棒：在 5 分鐘圖上，這樣的線要在高點之後五個多小時才出現。掃蕩在那根 K 棒收盤後才標出。**不要拿歷史圖判斷這些價位準不準：** 被收盤越過的線已經不在了，每一側只保留 20 條，1 小時圖的另外保留 10 條。程式碼裡有 `lookahead_on`，它可能讓腳本看到未來。這裡它和 `[1]` 一起用，所以只讀取大週期已收盤的 K 棒。
+
+<a href='https://tw.tradingview.com/script/Ian8gdjt-FibAlgo-ICT-Liquidity-Levels/'><img src='assets/liquidity-level-when-you-see-the-line.zh-TW.png' alt='流動性的線什麼時候才看得到？黃金 1 小時圖，2026 年 11 月 12 日。線從低點那根 K 棒畫起，但五根之後才出現：預設左右各 5 根 K 棒都沒有更低，低點才算數。虛線部分是事後往左補畫的。回頭看歷史圖，好像這條線當時就抓到了底，其實沒有。' width='720'></a>
+
+真實例子：黃金 1 小時圖（OANDA），藍色那根 K 棒從 2026 年 11 月 12 日 20:00（UTC，台灣時間 13 日 04:00）開始。白色是上漲，灰色是下跌。這個低點沒守住：線出現後第 31 根 K 棒收在它下方，線就消失了。這一段圖裡沒有畫。
+
+**掃蕩之後，價格會掉頭嗎？** 就我們能測到的，不比純靠運氣多。我們用同樣的規則，在九個美元匯率的週線上統計掃蕩，最早從 1974 年開始。四週之後，502 次裡有 47.1% 價格已經掉頭。只靠運氣的隨機行情是 45.1% 到 54.8%。這不是勝率，只是比較兩個收盤價。黃金、股票，以及分鐘圖和小時圖，都不在統計範圍內。[怎麼統計的（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#流动性扫荡liquidity-sweep) · [還有誰測過（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#流动性扫荡)
+
+TradingView 上顯示原始碼受保護；這裡的程式碼和那邊的第 2 版相同。
+
+### ICT Market Structure（市場結構）
+
+指標標出收盤越過最近一個波段高點或低點的 K 棒。順著趨勢突破是 BOS（結構突破）。第一次逆著趨勢收盤突破，小結構裡叫 CHoCH（特徵轉變），大結構裡叫 MSS（市場結構轉變）。虛線屬於小波段，左右各 5 根 K 棒；實線屬於大波段，左右各 15 根。HH、HL、LH、LL 標的是大波段。兩條細點線是還沒被突破的大波段高點和低點，背景顏色表示大趨勢的方向。
+
+<a href='https://tw.tradingview.com/script/alJwRVBI-FibAlgo-ICT-Market-Structure/'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure：CHoCH、MSS 和 BOS 線，以及標為 LL、HL、HH 的波段高低點' width='720'></a>
+
+[在 TradingView 開啟](https://tw.tradingview.com/script/alJwRVBI-FibAlgo-ICT-Market-Structure/) · [程式碼](indicators/ict-market-structure.pine) · [中文說明（簡體）](https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=market-structure)
+
+**什麼時候確定？** 波段要等 5 根或 15 根 K 棒之後才知道，所以 HH、HL、LH、LL 在它們所在的高點或低點之後 15 根才出現。突破在那根 K 棒收盤時確定，那根 K 棒在線的最右端。BOS、CHoCH、MSS 的文字寫在線的中間，下面是更早的 K 棒，所以不要從文字的位置開始數。圖上保留最新的 290 次突破和 200 個波段名稱。
+
+<a href='https://tw.tradingview.com/script/alJwRVBI-FibAlgo-ICT-Market-Structure/'><img src='assets/market-structure-when-you-see-the-line.zh-TW.png' alt='CHoCH 什麼時候才看得到？黃金 1 小時圖，2026 年 11 月 6 日到 9 日。線從前高畫起，但要等有 K 棒收盤突破前高才出現，這次晚了 14 根。整條線和文字都是事後往左補畫的，所以文字下面的那根 K 棒當時並沒有這個標記。預設左右各 5 根 K 棒都沒有更高，前高才算數。' width='720'></a>
+
+真實例子：黃金 1 小時圖（OANDA），藍色那根 K 棒從 2026 年 11 月 9 日 00:00（UTC，台灣時間 08:00）開始。白色是上漲，灰色是下跌。當天價格又漲了一段，但突破後第 33 根 K 棒又收回到前高下方。這一段圖裡沒有畫，而 CHoCH 會一直留在圖上。
+
+**突破之後，價格會繼續走嗎？** 在早年的匯率上會，比純靠運氣略多。一邊是這波行情的起點，另一邊是同樣遠的目標，用七個美元匯率的週線，最早從 1974 年開始。BOS、CHoCH 和 MSS 合在一起，854 次裡有 57.5% 先到目標，而不是先回到起點。只靠運氣的隨機行情是 45.2% 到 54.7%。單獨看，CHoCH 和 MSS 都沒有超出運氣的範圍。**優勢大多來自 1999 年以前。** 之後是 55.0%（運氣：43.9% 到 56.6%），另一組匯率上是 53.5%（運氣：44.0% 到 56.5%），只靠運氣也能解釋。1999 年以前，沒有突破的那些週，順著最近十週的方向繼續走的次數也比運氣多，所以有一部分優勢只是因為那些年匯率本身有趨勢。[Neely、Weller 和 Ulrich](https://fraser.stlouisfed.org/docs/publications/frbsl_wp/2006-046.pdf) 用別的突破規則測過四種匯率，結果類似：扣掉成本後，1982–1990 年每年 5.7%，1991 年到 2005 年年中，每年 1.9%。他們是和零比，不是和擲硬幣比。我們統計的不是勝率：沒有計入成本，另外還有 173 次突破，一年內兩邊都沒碰到。黃金、股票，以及分鐘圖和小時圖，都不在統計範圍內。[怎麼統計的（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#结构突破boschochmss) · [還有誰測過（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md#结构突破)
+
+TradingView 上顯示原始碼受保護；這裡的程式碼和那邊的第 2 版相同。
+
+<img src='assets/four-indicators-next-to-luck.zh-TW.png' alt='四種 ICT 畫法：什麼時候才看得到，實際統計和純靠運氣差多少。訂單塊晚 1 到 10 根 K 棒出現；價格回來 2,461 次，跌破之前先創新高的占 30.4%，純靠運氣是 27.9–31.3%。FVG 晚 2 根；7,998 個裡，一年內完全回補的占 79.2%，運氣 80.5–84.5%；1999 年以來 83.0%，運氣 79.8–84.8%。流動性價位晚 5 根；502 次掃蕩裡，四週後價格已經掉頭的占 47.1%，運氣 45.1–54.8%。市場結構要等收盤突破才出現；854 次突破裡，還沒回到起點，就又走了同樣一段的占 57.5%，運氣 45.2–54.7%。這個優勢大多來自 1999 年以前，之後是 55.0%，運氣 43.9–56.6%。美元匯率週線，最早從 1974 年開始。這是計數，不是交易。' width='800'>
+
+四個放在一起看。這是計數，不是勝率。資料是美元匯率週線，不是上面的黃金圖。
+
+**相關指標（簡體中文頁面），原始碼不公開，註冊 [FibAlgo 免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=market-structure)就能用：** [Silver Bullet](https://fibalgo.com/zh/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=market-structure) · [Key Levels](https://fibalgo.com/zh/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=market-structure) · [Killzones & Sessions](https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=market-structure)
 
 ### Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）
 

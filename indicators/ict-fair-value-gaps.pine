@@ -1,0 +1,398 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+
+//@version=6
+indicator("FibAlgo - ICT Fair Value Gaps", "FibAlgo - ICT Fair Value Gaps", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
+max_bars_back(time, 5000) // an inversion can draw a CE line from the zone's stored start bar, up to 4999 bars back
+max_bars_back(high, 201)  // the price range that spaces the zone names reads up to 200 bars back, on the last bar only,
+max_bars_back(low, 201)   // where the automatic buffer sizing does not see it
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── TYPES ───────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+type FVG
+    float   top
+    float   bottom
+    float   ce
+    int     left
+    bool    isBull
+    bool    isInversion
+    bool    isMitigated
+    box     bx
+    line    ceLn
+    bool    gone = false // set only when the per-type cap deletes the zone
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS ──────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+grpDet       = "Detection"
+maxFVGs      = input.int(20, "Max FVGs (per type)", minval = 1, maxval = 50, group = grpDet, tooltip = "Maximum number of each FVG type shown on the chart. Applied separately to Bullish FVGs, Bearish FVGs, Bullish IFVGs and Bearish IFVGs. The oldest zone of a type is removed first; an Inversion FVG counts from the bar it inverted.")
+minGapTicks  = input.float(0.0, "Min Gap Size (ticks)", minval = 0.0, step = 1.0, group = grpDet, tooltip = "Filter out tiny FVGs below this tick size. 0 = no filter.")
+filterATR    = input.bool(false, "ATR Filter", group = grpDet, tooltip = "Require the middle (displacement) candle body to exceed ATR to qualify the FVG.")
+atrPeriod    = input.int(14, "ATR Period", minval = 1, maxval = 100, group = grpDet, tooltip = "Length of the ATR that the ATR Filter compares the middle candle's body with; no effect while the filter is off.")
+
+grpShow      = "Display"
+showBullFVG  = input.bool(true, "Bullish FVG (BISI)", group = grpShow, tooltip = "When off, these gaps are not drawn and send no alert, but are still tracked and can appear as an IFVG.")
+showBearFVG  = input.bool(true, "Bearish FVG (SIBI)", group = grpShow, tooltip = "When off, these gaps are not drawn and send no alert, but are still tracked and can appear as an IFVG.")
+showIFVG     = input.bool(true, "Inversion FVG", group = grpShow, tooltip = "When a FVG is completely traded through, it flips direction and acts as the opposite zone.")
+showBPR      = input.bool(false, "Balanced Price Range", group = grpShow, tooltip = "Highlights where a new gap overlaps an older gap of the opposite original direction (dotted box), removed when a close goes through it against its direction.")
+showCE       = input.bool(true, "CE Midline", group = grpShow, tooltip = "Draws the 50% midpoint (Consequent Encroachment) of each zone; a wick that reaches it marks the zone mitigated.")
+showLabels   = input.bool(true, "Box Labels", group = grpShow, tooltip = "Show each zone's name (BISI / SIBI / IFVG) just after the zone's right end. Where a name would print on another name it is left out; the box stays.")
+mitAction    = input.string("Fade", "On CE Mitigation", options = ["Fade", "Remove", "None"], group = grpShow, tooltip = "When price reaches the CE (50%) level: Fade reduces opacity, Remove deletes the zone at the close of that candle, None keeps it unchanged. The CE Mitigation alert fires in every mode.")
+borderW      = input.int(0, "Border Width", minval = 0, maxval = 3, group = grpShow, tooltip = "Border width of the FVG boxes. Inversion FVGs always use at least 1 so their dashed border stays visible.")
+
+grpCol       = "Colors"
+bullFVGCol   = input.color(color.new(#089981, 80), "Bullish FVG", inline = "c1", group = grpCol)
+bearFVGCol   = input.color(color.new(#f23645, 80), "Bearish FVG", inline = "c1", group = grpCol, tooltip = "Fill of bullish and bearish FVG boxes; the border (when Border Width is above 0) and the zone's name use the same colour, more opaque.")
+bullIFVGCol  = input.color(color.new(#2962ff, 80), "Bullish IFVG", inline = "c2", group = grpCol)
+bearIFVGCol  = input.color(color.new(#ff9800, 80), "Bearish IFVG", inline = "c2", group = grpCol, tooltip = "Fill of bullish and bearish IFVG boxes; the dashed border, the dotted CE line and the zone's name use the same colour, more opaque.")
+bprCol       = input.color(color.new(#e040fb, 75), "Balanced Price Range", group = grpCol, tooltip = "Fill of Balanced Price Range boxes; the dotted border uses the same colour, more opaque.")
+ceCol        = input.color(color.new(color.gray, 40), "CE Line", group = grpCol, tooltip = "Colour of the dashed CE line of FVG boxes; IFVG CE lines take the IFVG colour, and in Fade mode a mitigated zone's line turns grey.")
+
+grpAlert     = "Alerts"
+enableAlerts = input.bool(true, "Enable Alerts", group = grpAlert, tooltip = "Master switch for the 'Any alert() function call' alert: when off, the script sends no alert.")
+alertNewFVG  = input.bool(true, "New FVG", group = grpAlert, tooltip = "Adds new BISI / SIBI zones to the 'Any alert() function call' message.")
+alertCE      = input.bool(true, "CE Mitigation", group = grpAlert, tooltip = "Adds CE touches to the 'Any alert() function call' message.")
+alertIFVG    = input.bool(true, "New Inversion FVG", group = grpAlert, tooltip = "Adds new Inversion FVGs to the 'Any alert() function call' message.")
+
+// Declared last so the saved settings of all earlier inputs keep their order
+labelSizeIn  = input.string("Normal", "Label Size", options = ["Tiny", "Small", "Normal"], group = grpShow, tooltip = "Text size of the zone names (BISI / SIBI / IFVG).")
+labelGap     = input.int(3, "Label Distance (bars)", minval = 1, maxval = 50, group = grpShow, display = display.none, tooltip = "Zones and their CE lines end this many bars right of the last candle, and each zone's name is printed just after that end, so new candles never cover it.")
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+alertMsg(event, lvlBot, lvlTop) =>
+    str.format("{0} at {1}-{2} on {3} {4}", event, str.tostring(lvlBot, format.mintick), str.tostring(lvlTop, format.mintick), syminfo.ticker, timeframe.period)
+
+// Joins the events of one bar into a single alert message
+addLine(string acc, string msg) =>
+    acc == "" ? msg : acc + "\n" + msg
+
+getSz(string s) =>
+    switch s
+        "Tiny"   => size.tiny
+        "Small"  => size.small
+        "Normal" => size.normal
+        => size.normal
+
+labelSz = getSz(labelSizeIn)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── FVG DETECTION ───────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+atr = ta.atr(atrPeriod)
+float midBody = math.abs(close[1] - open[1])
+
+// Classic 3-bar FVG pattern (confirmed on the bar close so live zones do not appear and vanish intrabar)
+bool rawBull = barstate.isconfirmed and low > high[2]
+bool rawBear = barstate.isconfirmed and high < low[2]
+
+// Size filter
+float minGap = minGapTicks * syminfo.mintick
+bool sizeOK_bull = rawBull and (low - high[2]) >= minGap
+bool sizeOK_bear = rawBear and (low[2] - high) >= minGap
+
+// ATR filter on middle candle
+bool atrOK = filterATR ? (not na(atr) and midBody > atr) : true
+
+bool bullDetected = sizeOK_bull and atrOK
+bool bearDetected = sizeOK_bear and atrOK
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── FVG TRACKING ────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+var array<FVG> fvgs = array.new<FVG>()
+var array<box> bprBoxes = array.new<box>()
+var array<bool> bprBull = array.new<bool>()
+var array<label> names = array.new<label>()
+
+// Right end of every zone, CE line and BPR box: Label Distance bars past the running bar, so the names after it stay clear of the candles
+int xEnd = bar_index + labelGap
+
+// Price range of the 200 bars up to the last closed candle (of all bars on a shorter history), used to space the zone names.
+// Read on the last bar only, so history pays nothing for it; a forming bar is left out, so the names do not move inside it.
+float hiRef = na
+float loRef = na
+if barstate.islast
+    int fromOff = (barstate.isconfirmed or bar_index == 0) ? 0 : 1 // the very first bar uses itself while it forms
+    int toOff   = math.min(fromOff + 199, bar_index)
+    hiRef := high[fromOff]
+    loRef := low[fromOff]
+    for i = fromOff to toOff
+        hiRef := math.max(hiRef, high[i])
+        loRef := math.min(loRef, low[i])
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── MANAGEMENT — Update existing zones ──────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Extend BPR boxes; remove a BPR once price closes through it against its direction
+if array.size(bprBoxes) > 0
+    for i = array.size(bprBoxes) - 1 to 0
+        b = array.get(bprBoxes, i)
+        if barstate.isconfirmed and (array.get(bprBull, i) ? close < box.get_bottom(b) : close > box.get_top(b))
+            box.delete(b)
+            array.remove(bprBoxes, i)
+            array.remove(bprBull, i)
+        else
+            box.set_right(b, xEnd)
+
+// All alert events of the bar are collected here and sent as one alert() call
+string alertTxt = ""
+bool   flipped  = false
+
+// CE touches of the confirmed bar, reported in the CE pass after the per-type cap
+var array<FVG> ceHit = array.new<FVG>() // created once and emptied on every bar, instead of a new array on every bar
+array.clear(ceHit)
+
+// Update FVGs
+if array.size(fvgs) > 0
+    for i = array.size(fvgs) - 1 to 0
+        fv = array.get(fvgs, i)
+
+        // Extend box and CE line on the last bar only (on every run of it): a right end set on an older bar is never seen,
+        // because every zone still in the list gets it again here and a new zone starts at xEnd
+        if barstate.islast
+            box.set_right(fv.bx, xEnd)
+            if not na(fv.ceLn)
+                line.set_x2(fv.ceLn, xEnd)
+
+        // --- Invalidation: price closes beyond the zone (confirmed bar close) ---
+        bool inv = barstate.isconfirmed and (fv.isBull ? close < fv.bottom : close > fv.top)
+
+        if inv
+            if not fv.isInversion and showIFVG
+                // ── Convert to Inversion FVG — flip direction ──
+                fv.isBull      := not fv.isBull
+                fv.isInversion := true
+                fv.isMitigated := false
+                bgCol  = fv.isBull ? bullIFVGCol : bearIFVGCol
+                brdCol = color.new(bgCol, 40)
+                txtCol = color.new(bgCol, 0)
+                box.set_bgcolor(fv.bx, bgCol)
+                box.set_border_color(fv.bx, brdCol)
+                box.set_border_style(fv.bx, line.style_dashed)
+                box.set_border_width(fv.bx, math.max(borderW, 1))
+                if showCE
+                    if not na(fv.ceLn)
+                        line.set_color(fv.ceLn, color.new(txtCol, 50))
+                        line.set_style(fv.ceLn, line.style_dotted)
+                    else
+                        fv.ceLn := line.new(math.max(fv.left, bar_index - 4999), fv.ce, xEnd, fv.ce, color = color.new(txtCol, 50), style = line.style_dotted, width = 1)
+                if enableAlerts and alertIFVG
+                    dir = fv.isBull ? "Bullish" : "Bearish"
+                    alertTxt := addLine(alertTxt, alertMsg("New " + dir + " IFVG", fv.bottom, fv.top))
+                // Move to the end so the per-type cap counts it from the bar it inverted
+                array.remove(fvgs, i)
+                array.push(fvgs, fv)
+                flipped := true
+            else
+                // ── Delete the zone ──
+                box.delete(fv.bx)
+                if not na(fv.ceLn)
+                    line.delete(fv.ceLn)
+                array.remove(fvgs, i)
+            continue
+
+        // --- CE Mitigation: price reaches the 50% midpoint ---
+        if not fv.isMitigated
+            bool ceTouched = fv.isBull ? (low <= fv.ce) : (high >= fv.ce)
+            if ceTouched
+                fv.isMitigated := true
+                // Zones of a hidden type are still tracked (they can become IFVGs) but get no fade and no alert
+                bool visible = fv.isInversion or (fv.isBull ? showBullFVG : showBearFVG)
+                // Reported in the CE pass after the per-type cap, so no alert names a zone the cap deletes at this close
+                if visible and barstate.isconfirmed
+                    array.push(ceHit, fv)
+                if mitAction == "Fade" and visible
+                    baseCol = fv.isInversion ? (fv.isBull ? bullIFVGCol : bearIFVGCol) : (fv.isBull ? bullFVGCol : bearFVGCol)
+                    fadedBg = color.new(baseCol, math.max(93, color.t(baseCol)))
+                    box.set_bgcolor(fv.bx, fadedBg)
+                    box.set_border_color(fv.bx, color.new(color.gray, 80))
+                    if not na(fv.ceLn)
+                        line.set_color(fv.ceLn, color.new(color.gray, 70))
+                else if mitAction == "Remove" and barstate.isconfirmed // at the close of the candle that touched the CE
+                    box.delete(fv.bx)
+                    if not na(fv.ceLn)
+                        line.delete(fv.ceLn)
+                    array.remove(fvgs, i)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CREATION — Detect new FVGs ──────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// --- Bullish FVG (BISI): gap between candle 1 high and candle 3 low ---
+if bullDetected
+    float fvgTop  = low
+    float fvgBot  = high[2]
+    float fvgCE   = (fvgTop + fvgBot) / 2.0
+    int   fvgLeft = bar_index - 2
+
+    invis  = color.new(color.white, 100)
+    brdCol = showBullFVG ? color.new(bullFVGCol, 40) : invis
+    bx   = box.new(fvgLeft, fvgTop, xEnd, fvgBot, border_color = brdCol, bgcolor = showBullFVG ? bullFVGCol : invis, border_width = showBullFVG ? borderW : 0)
+    ceLn = showCE and showBullFVG ? line.new(fvgLeft, fvgCE, xEnd, fvgCE, color = ceCol, style = line.style_dashed, width = 1) : na
+
+    newFV = FVG.new(fvgTop, fvgBot, fvgCE, fvgLeft, true, false, false, bx, ceLn)
+    array.push(fvgs, newFV)
+
+    if enableAlerts and alertNewFVG and showBullFVG
+        alertTxt := addLine(alertTxt, alertMsg("New Bullish FVG (BISI)", fvgBot, fvgTop))
+
+// --- Bearish FVG (SIBI): gap between candle 1 low and candle 3 high ---
+if bearDetected
+    float fvgTop  = low[2]
+    float fvgBot  = high
+    float fvgCE   = (fvgTop + fvgBot) / 2.0
+    int   fvgLeft = bar_index - 2
+
+    invis  = color.new(color.white, 100)
+    brdCol = showBearFVG ? color.new(bearFVGCol, 40) : invis
+    bx   = box.new(fvgLeft, fvgTop, xEnd, fvgBot, border_color = brdCol, bgcolor = showBearFVG ? bearFVGCol : invis, border_width = showBearFVG ? borderW : 0)
+    ceLn = showCE and showBearFVG ? line.new(fvgLeft, fvgCE, xEnd, fvgCE, color = ceCol, style = line.style_dashed, width = 1) : na
+
+    newFV = FVG.new(fvgTop, fvgBot, fvgCE, fvgLeft, false, false, false, bx, ceLn)
+    array.push(fvgs, newFV)
+
+    if enableAlerts and alertNewFVG and showBearFVG
+        alertTxt := addLine(alertTxt, alertMsg("New Bearish FVG (SIBI)", fvgBot, fvgTop))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── BALANCED PRICE RANGE (BPR) ──────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if showBPR and (bullDetected or bearDetected) and array.size(fvgs) >= 2
+    int lastIdx = array.size(fvgs) - 1
+    newFV = array.get(fvgs, lastIdx)
+    for j = 0 to lastIdx - 1
+        existFV = array.get(fvgs, j)
+        // Compare with the older zone's original direction: in a real BPR the move that forms the new gap
+        // has usually already mitigated or inverted the older one
+        bool existOrigBull = existFV.isInversion ? not existFV.isBull : existFV.isBull
+        if existOrigBull != newFV.isBull
+            float oBot = math.max(newFV.bottom, existFV.bottom)
+            float oTop = math.min(newFV.top, existFV.top)
+            if oTop > oBot
+                bprLeft = math.max(newFV.left, existFV.left)
+                bprBx   = box.new(bprLeft, oTop, xEnd, oBot, border_color = color.new(bprCol, 30), bgcolor = bprCol, border_width = 1, border_style = line.style_dotted)
+                array.push(bprBoxes, bprBx)
+                array.push(bprBull, newFV.isBull)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CAP PER TYPE ────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Enforce maxFVGs limit independently for each category:
+// 0 = Bull FVG, 1 = Bear FVG, 2 = Bull IFVG, 3 = Bear IFVG
+// A type can only grow on a bar that created or inverted a zone
+if (bullDetected or bearDetected or flipped) and array.size(fvgs) > maxFVGs
+    for typeIdx = 0 to 3
+        bool tBull = (typeIdx == 0 or typeIdx == 2)
+        bool tInv  = (typeIdx >= 2)
+        int  count = 0
+        for i = 0 to array.size(fvgs) - 1
+            fv = array.get(fvgs, i)
+            if fv.isBull == tBull and fv.isInversion == tInv
+                count += 1
+        if count > maxFVGs
+            int excess  = count - maxFVGs
+            int removed = 0
+            int idx     = 0
+            while idx < array.size(fvgs) and removed < excess
+                fv = array.get(fvgs, idx)
+                if fv.isBull == tBull and fv.isInversion == tInv
+                    box.delete(fv.bx)
+                    if not na(fv.ceLn)
+                        line.delete(fv.ceLn)
+                    fv.gone := true
+                    array.remove(fvgs, idx)
+                    removed += 1
+                else
+                    idx += 1
+
+while array.size(bprBoxes) > maxFVGs * 2
+    box.delete(array.shift(bprBoxes))
+    array.shift(bprBull)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CE PASS — CE touches of the confirmed bar ───────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Runs after the per-type cap: a touched zone that the cap deleted at this close is not reported.
+// A zone deleted by Remove is not gone, so its CE alert is still sent.
+for fv in ceHit
+    if not fv.gone
+        if enableAlerts and alertCE
+            kind = fv.isInversion ? "IFVG" : "FVG"
+            dir  = fv.isBull ? "Bullish" : "Bearish"
+            alertTxt := addLine(alertTxt, alertMsg(dir + " " + kind + " CE Mitigated", fv.bottom, fv.top))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── ZONE NAMES ──────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Drawn on the last bar only and redrawn on every run of it from the zone list, just right of the shared right end.
+// A name stands at its zone's CE or moves up or down inside its own zone, so that no two names share a row;
+// a zone with no free row gets no name. Zones nearest the reference price are placed first.
+if barstate.islast
+    for l in names
+        label.delete(l)
+    array.clear(names)
+
+    // Value of the last confirmed bar only (hiRef and loRef above are read the same way), so the layout does not move inside a forming bar
+    float refPx = barstate.isconfirmed ? close : nz(close[1], close)
+
+    // Span of the price scale (recent range and every zone, hidden ones too), and the named zones with their distance to refPx
+    float        spanTop = hiRef
+    float        spanBot = loRef
+    array<FVG>   lab     = array.new<FVG>()
+    array<float> dist    = array.new<float>()
+    for fv in fvgs
+        spanTop := math.max(spanTop, fv.top)
+        spanBot := math.min(spanBot, fv.bottom)
+        if showLabels and (fv.isInversion or (fv.isBull ? showBullFVG : showBearFVG))
+            array.push(lab, fv)
+            array.push(dist, math.abs(fv.ce - refPx))
+
+    // Row height: the span split into 32, 40 or 50 rows for Normal, Small or Tiny names
+    int   rows = labelSizeIn == "Tiny" ? 50 : labelSizeIn == "Small" ? 40 : 32
+    float d    = math.max((spanTop - spanBot) / rows, syminfo.mintick)
+
+    // Nearest zone first; each tries its CE, then one and two rows up and down inside its own zone
+    array<int>   idx    = array.sort_indices(dist, order.ascending)
+    array<float> placed = array.new<float>()
+    array<float> offs   = array.from(0.0, 1.0, -1.0, 2.0, -2.0)
+    for k in idx
+        FVG   fv    = array.get(lab, k)
+        float yName = na
+        for m in offs
+            float y = fv.ce + m * d
+            if m == 0.0 or (y >= fv.bottom and y <= fv.top)
+                bool isFree = true
+                for p in placed
+                    if math.abs(y - p) < d
+                        isFree := false
+                        break
+                if isFree
+                    yName := y
+                    break
+        if not na(yName)
+            txt     = fv.isInversion ? "IFVG" : fv.isBull ? "BISI" : "SIBI"
+            nameCol = fv.isInversion ? (fv.isBull ? bullIFVGCol : bearIFVGCol) : (fv.isBull ? bullFVGCol : bearFVGCol)
+            array.push(names, label.new(xEnd, yName, txt, xloc = xloc.bar_index, style = label.style_label_left, color = color.new(color.white, 100), textcolor = color.new(nameCol, 0), size = labelSz))
+            array.push(placed, yName)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── ALERTS ──────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if alertTxt != "" and barstate.isconfirmed
+    alert(alertTxt, alert.freq_once_per_bar_close)
+
+// ══════════════════════════════════════════════════════════════════════════════

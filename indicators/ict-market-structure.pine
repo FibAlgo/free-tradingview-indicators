@@ -1,0 +1,517 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+
+//@version=6
+indicator("FibAlgo — ICT Market Structure", "FibAlgo — ICT Market Structure", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 500)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS ──────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// --- Structure Settings ---
+grpStr           = "Structure Settings"
+swingLen         = input.int(5, "Swing Length", minval = 1, maxval = 50, group = grpStr, tooltip = "Number of bars to confirm a swing high/low pivot. Higher values detect more significant swing points.")
+showInternalStr  = input.bool(true, "Show Internal Structure", group = grpStr, tooltip = "Display internal (minor) market structure: BOS and CHoCH within the current trend leg.")
+showSwingStr     = input.bool(true, "Show Swing Structure", group = grpStr, tooltip = "Display swing (major) market structure: the higher-degree BOS and MSS (Market Structure Shift).")
+showSwingPoints  = input.bool(true, "Show Swing Points", group = grpStr, tooltip = "Display HH, HL, LH, LL labels at swing pivots.")
+showActiveLevel  = input.bool(true, "Show Active Levels", group = grpStr, tooltip = "Draw horizontal lines at the current swing high/low levels being tracked. Break of these levels triggers a swing BOS or MSS; a level disappears once broken.")
+
+// --- Internal Structure Appearance ---
+grpInt           = "Internal Structure"
+bosUpColorInt    = input.color(color.new(#089981, 0), "BOS Up", inline = "intcol1", group = grpInt)
+bosDnColorInt    = input.color(color.new(#f23645, 0), "BOS Down", inline = "intcol1", group = grpInt)
+chochUpColorInt  = input.color(color.new(#089981, 0), "CHoCH Up", inline = "intcol2", group = grpInt)
+chochDnColorInt  = input.color(color.new(#f23645, 0), "CHoCH Down", inline = "intcol2", group = grpInt)
+intLineStyle     = input.string("Dashed", "Line Style", options = ["Solid", "Dashed", "Dotted"], group = grpInt)
+intLineWidth     = input.int(1, "Line Width", minval = 1, maxval = 4, group = grpInt)
+
+// --- Swing Structure Appearance ---
+grpSw            = "Swing Structure"
+bosUpColorSw     = input.color(color.new(#089981, 0), "BOS Up", inline = "swcol1", group = grpSw)
+bosDnColorSw     = input.color(color.new(#f23645, 0), "BOS Down", inline = "swcol1", group = grpSw)
+mssUpColorSw     = input.color(color.new(#089981, 0), "MSS Up", inline = "swcol2", group = grpSw)
+mssDnColorSw     = input.color(color.new(#f23645, 0), "MSS Down", inline = "swcol2", group = grpSw)
+swLineStyle      = input.string("Solid", "Line Style", options = ["Solid", "Dashed", "Dotted"], group = grpSw)
+swLineWidth      = input.int(2, "Line Width", minval = 1, maxval = 4, group = grpSw)
+
+// --- Swing Point Labels ---
+grpSP            = "Swing Point Labels"
+bullSpColor      = input.color(color.new(#089981, 0), "HH / HL", inline = "splbl", group = grpSP)
+bearSpColor      = input.color(color.new(#f23645, 0), "LH / LL", inline = "splbl", group = grpSP)
+spLabelSize      = input.string("Normal", "Label Size", options = ["Tiny", "Small", "Normal"], group = grpSP)
+
+// --- Alert Settings ---
+grpAlert         = "Alerts"
+enableAlerts     = input.bool(true, "Enable Alerts", group = grpAlert, tooltip = "Alerts follow the structure layers that are shown: Internal BOS/CHoCH alerts need Show Internal Structure, Swing BOS/MSS alerts need Show Swing Structure. Each message names the layer and the broken level.")
+alertBosUp       = input.bool(true, "BOS Up (Bullish)", group = grpAlert)
+alertBosDn       = input.bool(true, "BOS Down (Bearish)", group = grpAlert)
+alertChochUp     = input.bool(true, "CHoCH Up (Bullish)", group = grpAlert)
+alertChochDn     = input.bool(true, "CHoCH Down (Bearish)", group = grpAlert)
+alertMssUp       = input.bool(true, "MSS Up (Bullish Shift)", group = grpAlert)
+alertMssDn       = input.bool(true, "MSS Down (Bearish Shift)", group = grpAlert)
+
+// --- Dashboard ---
+grpDash      = "Dashboard"
+showDash     = input.bool(false, "Show Dashboard", group = grpDash)
+dashPos      = input.string("Top Right", "Position", options = ["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group = grpDash)
+dashSize     = input.string("Normal", "Size", options = ["Tiny", "Small", "Normal"], group = grpDash)
+
+// --- Structure label size (declared last to keep the order of existing inputs) ---
+strLblSize       = input.string("Normal", "Structure Label Size", options = ["Tiny", "Small", "Normal"], group = grpStr, tooltip = "Text size of the BOS / CHoCH / MSS labels.")
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── HELPER FUNCTIONS ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+getLineStyle(s) =>
+    switch s
+        "Solid"  => line.style_solid
+        "Dashed" => line.style_dashed
+        =>         line.style_dotted
+
+getLabelSize(s) =>
+    switch s
+        "Tiny"   => size.tiny
+        "Small"  => size.small
+        =>         size.normal
+
+// Keep drawing x coordinates within 4999 bars of the current bar
+clampX(int x) => math.max(x, bar_index - 4999)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── PIVOT DETECTION ─────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Structure is evaluated on confirmed (closed) bars only, so nothing appears and
+// disappears intrabar. Historical results are unchanged.
+bool barConf = barstate.isconfirmed
+
+// Internal pivots
+phRaw = ta.pivothigh(high, swingLen, swingLen)
+plRaw = ta.pivotlow(low, swingLen, swingLen)
+ph    = barConf ? phRaw : na
+pl    = barConf ? plRaw : na
+
+var int   phBar   = na
+var float phPrice = na
+var int   plBar   = na
+var float plPrice = na
+
+if not na(ph)
+    phBar   := bar_index - swingLen
+    phPrice := ph
+
+if not na(pl)
+    plBar   := bar_index - swingLen
+    plPrice := pl
+
+// Swing (major) pivots — 3x the swing length
+swMulti = 3
+swPhRaw = ta.pivothigh(high, swingLen * swMulti, swingLen * swMulti)
+swPlRaw = ta.pivotlow(low, swingLen * swMulti, swingLen * swMulti)
+swPh    = barConf ? swPhRaw : na
+swPl    = barConf ? swPlRaw : na
+
+var int   swPhBar   = na
+var float swPhPrice = na
+var int   swPlBar   = na
+var float swPlPrice = na
+
+if not na(swPh)
+    swPhBar   := bar_index - swingLen * swMulti
+    swPhPrice := swPh
+
+if not na(swPl)
+    swPlBar   := bar_index - swingLen * swMulti
+    swPlPrice := swPl
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INTERNAL STRUCTURE — REAL-TIME BREAK DETECTION ──────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+//
+// Pivots establish key levels. Break detection is real-time:
+//   close > pivot high level → BOS Up (trend continuation) or CHoCH Up (reversal)
+//   close < pivot low level  → BOS Down or CHoCH Down
+// Signal fires on the ACTUAL breakout candle, not delayed by pivot confirmation.
+
+var int   intTrend       = 0    // 1 = bullish, -1 = bearish
+var float intLastHigh    = na   // most recent internal pivot high
+var int   intLastHighBar = na
+var float intLastLow     = na   // most recent internal pivot low
+var int   intLastLowBar  = na
+var bool  intHighBroken  = true // true = no active level to break yet
+var bool  intLowBroken   = true
+
+// Update tracked levels when new pivots are confirmed
+if not na(ph)
+    intLastHigh    := phPrice
+    intLastHighBar := phBar
+    intHighBroken  := false     // new level is active for break detection
+
+if not na(pl)
+    intLastLow    := plPrice
+    intLastLowBar := plBar
+    intLowBroken  := false
+
+// Per-bar signals (no var — reset each bar)
+bool  intBosUp   = false
+bool  intBosDn   = false
+bool  intChochUp = false
+bool  intChochDn = false
+float intSigLevel    = na
+int   intSigBarStart = na
+
+if barConf and not intHighBroken and not na(intLastHigh) and close > intLastHigh
+    if intTrend == -1
+        intChochUp := true
+    else
+        intBosUp   := true
+    intTrend       := 1
+    intSigLevel    := intLastHigh
+    intSigBarStart := intLastHighBar
+    intHighBroken  := true
+else if barConf and not intLowBroken and not na(intLastLow) and close < intLastLow
+    if intTrend == 1
+        intChochDn := true
+    else
+        intBosDn   := true
+    intTrend       := -1
+    intSigLevel    := intLastLow
+    intSigBarStart := intLastLowBar
+    intLowBroken   := true
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── SWING (MAJOR) STRUCTURE — REAL-TIME BREAK DETECTION ─────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+var int   swTrend       = 0
+var float swLastHigh    = na
+var int   swLastHighBar = na
+var float swLastLow     = na
+var int   swLastLowBar  = na
+var bool  swHighBroken  = true
+var bool  swLowBroken   = true
+
+// Swing point classification
+var float prevSwHigh    = na
+var float prevSwLow     = na
+var bool  prevSwHighSet = false
+var bool  prevSwLowSet  = false
+
+int swPointTypeHigh = 0   // 1=HH, 3=LH
+int swPointTypeLow  = 0   // 4=LL, 2=HL
+
+if not na(swPh)
+    swPointTypeHigh := prevSwHighSet ? (swPhPrice > prevSwHigh ? 1 : 3) : 0
+    prevSwHigh    := swPhPrice
+    prevSwHighSet := true
+    swLastHigh    := swPhPrice
+    swLastHighBar := swPhBar
+    swHighBroken  := false
+
+if not na(swPl)
+    swPointTypeLow := prevSwLowSet ? (swPlPrice < prevSwLow ? 4 : 2) : 0
+    prevSwLow     := swPlPrice
+    prevSwLowSet  := true
+    swLastLow     := swPlPrice
+    swLastLowBar  := swPlBar
+    swLowBroken   := false
+
+// Per-bar signals
+bool  swBosUp       = false
+bool  swBosDn       = false
+bool  swMssUp       = false
+bool  swMssDn       = false
+float swSigLevel    = na
+int   swSigBarStart = na
+
+if barConf and not swHighBroken and not na(swLastHigh) and close > swLastHigh
+    if swTrend == -1
+        swMssUp   := true
+    else
+        swBosUp   := true
+    swTrend       := 1
+    swSigLevel    := swLastHigh
+    swSigBarStart := swLastHighBar
+    swHighBroken  := true
+else if barConf and not swLowBroken and not na(swLastLow) and close < swLastLow
+    if swTrend == 1
+        swMssDn   := true
+    else
+        swBosDn   := true
+    swTrend       := -1
+    swSigLevel    := swLastLow
+    swSigBarStart := swLastLowBar
+    swLowBroken   := true
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── OVERLAP SUPPRESSION ─────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// When swing signal fires at the same level as internal → suppress internal (same bar),
+// only while Swing Structure is shown so the break is never left undrawn
+swAny   = swBosUp or swBosDn or swMssUp or swMssDn
+intAny  = intBosUp or intBosDn or intChochUp or intChochDn
+
+if showSwingStr and swAny and intAny and intSigLevel == swSigLevel
+    intBosUp   := false
+    intBosDn   := false
+    intChochUp := false
+    intChochDn := false
+
+// Drawing tracking for cleanup — oldest drawings are deleted first (label budget: 290 + 200 < 500)
+var array<line>  strLines = array.new<line>()
+var array<label> strLbls  = array.new<label>()
+var array<label> spLbls   = array.new<label>()
+strSize = getLabelSize(strLblSize)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── DRAWING — INTERNAL STRUCTURE ────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+intLS = getLineStyle(intLineStyle)
+
+if showInternalStr
+    if intBosUp and not na(intSigBarStart)
+        ln  = line.new(clampX(intSigBarStart), intSigLevel, bar_index, intSigLevel, color = bosUpColorInt, style = intLS, width = intLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(intSigBarStart), bar_index)), intSigLevel, "BOS", color = color.new(color.white, 100), textcolor = bosUpColorInt, style = label.style_label_down, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+    if intBosDn and not na(intSigBarStart)
+        ln  = line.new(clampX(intSigBarStart), intSigLevel, bar_index, intSigLevel, color = bosDnColorInt, style = intLS, width = intLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(intSigBarStart), bar_index)), intSigLevel, "BOS", color = color.new(color.white, 100), textcolor = bosDnColorInt, style = label.style_label_up, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+    if intChochUp and not na(intSigBarStart)
+        ln  = line.new(clampX(intSigBarStart), intSigLevel, bar_index, intSigLevel, color = chochUpColorInt, style = intLS, width = intLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(intSigBarStart), bar_index)), intSigLevel, "CHoCH", color = color.new(color.white, 100), textcolor = chochUpColorInt, style = label.style_label_down, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+    if intChochDn and not na(intSigBarStart)
+        ln  = line.new(clampX(intSigBarStart), intSigLevel, bar_index, intSigLevel, color = chochDnColorInt, style = intLS, width = intLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(intSigBarStart), bar_index)), intSigLevel, "CHoCH", color = color.new(color.white, 100), textcolor = chochDnColorInt, style = label.style_label_up, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── DRAWING — SWING STRUCTURE ───────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+swLS = getLineStyle(swLineStyle)
+
+if showSwingStr
+    if swBosUp and not na(swSigBarStart)
+        ln  = line.new(clampX(swSigBarStart), swSigLevel, bar_index, swSigLevel, color = bosUpColorSw, style = swLS, width = swLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(swSigBarStart), bar_index)), swSigLevel, "BOS", color = color.new(color.white, 100), textcolor = bosUpColorSw, style = label.style_label_down, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+    if swBosDn and not na(swSigBarStart)
+        ln  = line.new(clampX(swSigBarStart), swSigLevel, bar_index, swSigLevel, color = bosDnColorSw, style = swLS, width = swLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(swSigBarStart), bar_index)), swSigLevel, "BOS", color = color.new(color.white, 100), textcolor = bosDnColorSw, style = label.style_label_up, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+    if swMssUp and not na(swSigBarStart)
+        ln  = line.new(clampX(swSigBarStart), swSigLevel, bar_index, swSigLevel, color = mssUpColorSw, style = swLS, width = swLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(swSigBarStart), bar_index)), swSigLevel, "MSS", color = color.new(color.white, 100), textcolor = mssUpColorSw, style = label.style_label_down, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+    if swMssDn and not na(swSigBarStart)
+        ln  = line.new(clampX(swSigBarStart), swSigLevel, bar_index, swSigLevel, color = mssDnColorSw, style = swLS, width = swLineWidth)
+        lbl = label.new(math.round(math.avg(clampX(swSigBarStart), bar_index)), swSigLevel, "MSS", color = color.new(color.white, 100), textcolor = mssDnColorSw, style = label.style_label_up, size = strSize)
+        array.push(strLines, ln)
+        array.push(strLbls,  lbl)
+
+// Cleanup: keep the newest 290 structure line + label pairs, delete older ones together
+while array.size(strLines) > 290
+    line.delete(array.shift(strLines))
+    label.delete(array.shift(strLbls))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── DRAWING — SWING POINT LABELS (HH/HL/LH/LL) ────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+spSize = getLabelSize(spLabelSize)
+
+if showSwingPoints
+    if not na(swPh) and swPointTypeHigh != 0
+        isHH  = swPointTypeHigh == 1
+        spTxt = isHH ? "HH" : "LH"
+        spCol = isHH ? bullSpColor : bearSpColor
+        array.push(spLbls, label.new(swPhBar, swPhPrice, spTxt, color = color.new(color.white, 100), textcolor = spCol, style = label.style_label_down, size = spSize))
+
+    if not na(swPl) and swPointTypeLow != 0
+        isLL  = swPointTypeLow == 4
+        spTxt = isLL ? "LL" : "HL"
+        spCol = isLL ? bearSpColor : bullSpColor
+        array.push(spLbls, label.new(swPlBar, swPlPrice, spTxt, color = color.new(color.white, 100), textcolor = spCol, style = label.style_label_up, size = spSize))
+
+// Cleanup: keep the newest 200 swing point labels
+while array.size(spLbls) > 200
+    label.delete(array.shift(spLbls))
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── ACTIVE LEVEL LINES ──────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Redrawn on the last bar as the newest objects; a level is shown only while unbroken
+var line activeHighLine = na
+var line activeLowLine  = na
+
+if barstate.islast
+    line.delete(activeHighLine)
+    line.delete(activeLowLine)
+    activeHighLine := na
+    activeLowLine  := na
+    if showActiveLevel
+        if not swHighBroken and not na(swLastHigh)
+            activeHighLine := line.new(clampX(swLastHighBar), swLastHigh, bar_index, swLastHigh, color = color.new(swTrend == -1 ? bearSpColor : bullSpColor, 50), style = line.style_dotted, width = 1)
+
+        if not swLowBroken and not na(swLastLow)
+            activeLowLine := line.new(clampX(swLastLowBar), swLastLow, bar_index, swLastLow, color = color.new(swTrend == 1 ? bullSpColor : bearSpColor, 50), style = line.style_dotted, width = 1)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── TREND BACKGROUND ────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+trendBgColor = swTrend == 1 ? color.new(#089981, 95) : swTrend == -1 ? color.new(#f23645, 95) : na
+bgcolor(trendBgColor, title = "Trend Background")
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+getDashPos(p) =>
+    switch p
+        "Top Right"    => position.top_right
+        "Top Left"     => position.top_left
+        "Bottom Right" => position.bottom_right
+        =>               position.bottom_left
+
+getDashSize(s) =>
+    switch s
+        "Tiny"   => size.tiny
+        "Small"  => size.small
+        =>         size.normal
+
+// Track last signal persistently for dashboard
+var string lastSigTxt = "—"
+var int    lastSigDir = 0  // 1 = bull, -1 = bear
+
+if swMssUp
+    lastSigTxt := "MSS Bullish"
+    lastSigDir := 1
+else if swMssDn
+    lastSigTxt := "MSS Bearish"
+    lastSigDir := -1
+else if swBosUp
+    lastSigTxt := "BOS Bullish"
+    lastSigDir := 1
+else if swBosDn
+    lastSigTxt := "BOS Bearish"
+    lastSigDir := -1
+else if intChochUp
+    lastSigTxt := "CHoCH Bullish"
+    lastSigDir := 1
+else if intChochDn
+    lastSigTxt := "CHoCH Bearish"
+    lastSigDir := -1
+else if intBosUp
+    lastSigTxt := "BOS Bullish"
+    lastSigDir := 1
+else if intBosDn
+    lastSigTxt := "BOS Bearish"
+    lastSigDir := -1
+
+var table dash = na
+
+if showDash and barstate.islast
+    dash := table.new(getDashPos(dashPos), 3, 5, bgcolor = color.new(#000000, 0), border_width = 0, frame_width = 0)
+
+    dSize   = getDashSize(dashSize)
+    bullCol = #089981
+    bearCol = #f23645
+    neutCol = #787b86
+    headBg  = color.new(#2962ff, 80)
+    rowBg1  = color.new(#131722, 0)
+    rowBg2  = color.new(#1e222d, 0)
+
+    // Header row
+    table.cell(dash, 0, 0, "  MARKET STRUCTURE  ", text_color = color.white, text_size = dSize, bgcolor = headBg, text_halign = text.align_center, text_font_family = font.family_monospace)
+    table.cell(dash, 1, 0, "", bgcolor = headBg)
+    table.cell(dash, 2, 0, "", bgcolor = headBg)
+    table.merge_cells(dash, 0, 0, 2, 0)
+
+    // --- Internal Trend ---
+    intIcon     = intTrend == 1 ? "▲" : intTrend == -1 ? "▼" : "●"
+    intTrendTxt = intTrend == 1 ? "Bullish" : intTrend == -1 ? "Bearish" : "Neutral"
+    intTrendCol = intTrend == 1 ? bullCol : intTrend == -1 ? bearCol : neutCol
+    table.cell(dash, 0, 1, "  Internal  ", text_color = neutCol, text_size = dSize, bgcolor = rowBg1, text_halign = text.align_left)
+    table.cell(dash, 1, 1, intTrendTxt, text_color = intTrendCol, text_size = dSize, bgcolor = rowBg1, text_halign = text.align_center)
+    table.cell(dash, 2, 1, intIcon + "  ", text_color = intTrendCol, text_size = dSize, bgcolor = rowBg1, text_halign = text.align_right)
+
+    // --- Swing Trend ---
+    swIcon     = swTrend == 1 ? "▲" : swTrend == -1 ? "▼" : "●"
+    swTrendTxt = swTrend == 1 ? "Bullish" : swTrend == -1 ? "Bearish" : "Neutral"
+    swTrendCol = swTrend == 1 ? bullCol : swTrend == -1 ? bearCol : neutCol
+    table.cell(dash, 0, 2, "  Swing  ", text_color = neutCol, text_size = dSize, bgcolor = rowBg2, text_halign = text.align_left)
+    table.cell(dash, 1, 2, swTrendTxt, text_color = swTrendCol, text_size = dSize, bgcolor = rowBg2, text_halign = text.align_center)
+    table.cell(dash, 2, 2, swIcon + "  ", text_color = swTrendCol, text_size = dSize, bgcolor = rowBg2, text_halign = text.align_right)
+
+    // --- Alignment ---
+    aligned  = intTrend == swTrend and intTrend != 0
+    alignTxt = aligned ? (intTrend == 1 ? "Aligned Bullish" : "Aligned Bearish") : intTrend != 0 and swTrend != 0 ? "Conflicting" : "Neutral"
+    alignCol = aligned ? (intTrend == 1 ? bullCol : bearCol) : intTrend != 0 and swTrend != 0 ? #ff9800 : neutCol
+    alignIcon = aligned ? "◉" : intTrend != 0 and swTrend != 0 ? "◆" : "●"
+    table.cell(dash, 0, 3, "  Alignment  ", text_color = neutCol, text_size = dSize, bgcolor = rowBg1, text_halign = text.align_left)
+    table.cell(dash, 1, 3, alignTxt, text_color = alignCol, text_size = dSize, bgcolor = rowBg1, text_halign = text.align_center)
+    table.cell(dash, 2, 3, alignIcon + "  ", text_color = alignCol, text_size = dSize, bgcolor = rowBg1, text_halign = text.align_right)
+
+    // --- Last Signal ---
+    lastSigCol = lastSigDir == 1 ? bullCol : lastSigDir == -1 ? bearCol : neutCol
+    lastSigIcon = lastSigDir == 1 ? "▲" : lastSigDir == -1 ? "▼" : "—"
+    table.cell(dash, 0, 4, "  Last Signal  ", text_color = neutCol, text_size = dSize, bgcolor = rowBg2, text_halign = text.align_left)
+    table.cell(dash, 1, 4, lastSigTxt, text_color = lastSigCol, text_size = dSize, bgcolor = rowBg2, text_halign = text.align_center)
+    table.cell(dash, 2, 4, lastSigIcon + "  ", text_color = lastSigCol, text_size = dSize, bgcolor = rowBg2, text_halign = text.align_right)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── ALERTS ──────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+createAlertMsg(signalType, direction, level) =>
+    str.format("{0} {1} detected at {2} on {3} {4}", signalType, direction, str.tostring(level, format.mintick), syminfo.ticker, timeframe.period)
+
+// Alerts follow the shown layers; each message names its layer and level
+if enableAlerts
+    if showInternalStr
+        if alertBosUp and intBosUp
+            alert(createAlertMsg("Internal BOS", "Bullish", intSigLevel), alert.freq_once_per_bar_close)
+
+        if alertBosDn and intBosDn
+            alert(createAlertMsg("Internal BOS", "Bearish", intSigLevel), alert.freq_once_per_bar_close)
+
+        if alertChochUp and intChochUp
+            alert(createAlertMsg("Internal CHoCH", "Bullish", intSigLevel), alert.freq_once_per_bar_close)
+
+        if alertChochDn and intChochDn
+            alert(createAlertMsg("Internal CHoCH", "Bearish", intSigLevel), alert.freq_once_per_bar_close)
+
+    if showSwingStr
+        if alertBosUp and swBosUp
+            alert(createAlertMsg("Swing BOS", "Bullish", swSigLevel), alert.freq_once_per_bar_close)
+
+        if alertBosDn and swBosDn
+            alert(createAlertMsg("Swing BOS", "Bearish", swSigLevel), alert.freq_once_per_bar_close)
+
+        if alertMssUp and swMssUp
+            alert(createAlertMsg("Swing MSS", "Bullish", swSigLevel), alert.freq_once_per_bar_close)
+
+        if alertMssDn and swMssDn
+            alert(createAlertMsg("Swing MSS", "Bearish", swSigLevel), alert.freq_once_per_bar_close)
+
+// ══════════════════════════════════════════════════════════════════════════════
