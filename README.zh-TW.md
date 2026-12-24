@@ -45,7 +45,7 @@
 
 「收回裡面」是指回到高點下方、回到低點上方，或剛好收在線上。四條合在一起，和擲硬幣差不多。昨日高點稍微突出一些，但我們不認為它有優勢。這幾個月金價在下跌：在同樣下跌的隨機行情裡，收回昨日高點下方的比例約為 54%，而不是 50%；而且大約每三個隨機行情裡，就有一個單憑運氣出現至少一條偏離範圍的線。
 
-<a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='黃金：237 次越過前一日或前一週的高低點，127 次收回裡面或收在線上，110 次收在外面。擲 237 次硬幣，正面通常是 104 到 133 次，127 就在其中。' width='720'></a>
+<a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='黃金 15 分鐘圖，2026 年 3 月 15 日至 12 月 24 日。金價越過一條線之後，日線或週線有多少次收回裡面；旁邊是擲同樣多次硬幣時，正面通常出現的次數。四條合計：237 次中 127 次，硬幣 104 到 133 次。昨日高點：87 次中 54 次，硬幣 35 到 52 次，略微超出。上週高點：18 次中 13 次，硬幣 5 到 13 次。昨日低點：111 次中 52 次，硬幣 45 到 66 次。上週低點：21 次中 8 次，硬幣 6 到 15 次。這幾個月金價在下跌，這可以解釋其中一部分；而且一共有四條線，其中一條單憑運氣偏離範圍並不少見。' width='720'></a>
 
 <p><a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 

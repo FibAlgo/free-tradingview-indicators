@@ -45,7 +45,7 @@
 
 “收回里面”是指回到高点下方、回到低点上方，或正好收在线上。四条合在一起，和抛硬币差不多。昨日高点稍微突出一些，但我们不认为它有优势。这几个月金价在下跌：在同样下跌的随机行情里，收回昨日高点下方的比例约为 54%，而不是 50%；而且大约每三个随机行情里，就有一个单凭运气出现至少一条偏离范围的线。
 
-<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='黄金：237 次越过前一日或前一周的高低点，127 次收回里面或收在线上，110 次收在外面。抛 237 次硬币，正面通常是 104 到 133 次，127 就在其中。' width='720'></a>
+<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='黄金 15 分钟图，2026 年 3 月 15 日至 12 月 24 日。金价越过一条线之后，日线或周线有多少次收回里面；旁边是抛同样多次硬币时，正面通常出现的次数。四条合计：237 次中 127 次，硬币 104 到 133 次。昨日高点：87 次中 54 次，硬币 35 到 52 次，略微超出。上周高点：18 次中 13 次，硬币 5 到 13 次。昨日低点：111 次中 52 次，硬币 45 到 66 次。上周低点：21 次中 8 次，硬币 6 到 15 次。这几个月金价在下跌，这可以解释其中一部分；而且一共有四条线，其中一条单凭运气偏离范围并不少见。' width='720'></a>
 
 <p><a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 
