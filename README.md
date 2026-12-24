@@ -4,7 +4,9 @@
 
 Eight free, open-source TradingView indicators and one library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license.
 
-**Four indicators show their own control group.** Previous Day and Week uses a coin flip, Measured Move a random zone, Wyckoff Cause and Effect a target the same distance in the opposite direction, and Event Stats the average of all candles. We also sell paid indicators; everything here is free.
+**Four indicators show their own control group.** Previous Day and Week uses a coin flip, Measured Move a random zone, Wyckoff Cause and Effect a target the same distance in the opposite direction, and Event Stats the average of all candles.
+
+**29 more free indicators**, order blocks, fair value gaps and market structure among them, open with a [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top). [See them all](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top). Their code is closed. We also sell paid indicators; everything in this repository is free.
 
 Educational tools, not financial advice. If a script here and its TradingView version ever differ, the TradingView version is the current one.
 
@@ -20,30 +22,27 @@ The table counts those closes on your chart. It also compares New York with Lond
 
 [Open on TradingView](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Code](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**Is the killzone special, or would other hours do the same?** A 1-hour chart loads more history, so we counted there: gold, EURUSD and GBPUSD, about 1,030 trading days each, up to December 24, 2026. Then we moved the Asia, London and New York windows together to three other times of the day. The table shows how often the second window ended with price back inside the first window’s range after sweeping just one side of it.
+**Is the killzone special, or would other hours do the same?** A 1-hour chart loads more history, so we counted there: gold, EURUSD and GBPUSD, about 1,030 trading days each, up to December 24, 2026. Then we moved the Asia, London and New York windows together to three other times of the day and counted again.
 
-| Asia > London, 1-hour chart | Gold | EURUSD | GBPUSD |
-|---|---:|---:|---:|
-| **New York: killzone hours** | **38%** (805) | **36%** (745) | **28%** (712) |
-| Los Angeles: 3 hours later | 39% (819) | 28% (878) | 32% (863) |
-| Dubai: 8 or 9 hours earlier | 48% (507) | 42% (459) | 46% (467) |
-| Tokyo: 13 or 14 hours earlier | 38% (616) | 37% (649) | 35% (675) |
+<a href='https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/'><img src='assets/killzone-three-markets-gold-eurusd-gbpusd.png' alt='Gold, EURUSD and GBPUSD on 1-hour OANDA charts, about 1,030 trading days per market, up to 24 December 2026. When London swept only one side of Asia’s range, price was back inside the range as the London window ended (05:00 New York time in the killzone) in 38% of 805 cases on gold, 36% of 745 on EURUSD and 28% of 712 on GBPUSD. The same test with both windows, Asia and London, moved to other hours, so that the London window falls at 05–08, 12–15 and 17–20 New York winter time: gold 39%, 38% and 48%; EURUSD 28%, 37% and 42%; GBPUSD 32%, 35% and 46%. In none of the three markets did price come back inside most often in the killzone. This is not a win rate, and it doesn’t mean the killzone is useless.' width='720'></a>
 
-**In none of the three markets did price come back inside most often in the killzone.** London > NY gave the same answer: 32%, 35% and 35% in the killzone, 24% to 45% at the other hours. “Asia > London” means London swept Asia’s range. The number in brackets is how many of these sweeps we counted. These are not win rates. The cities change the clock, not the market. The shift depends on daylight saving time in New York.
+When London swept only one side of Asia’s range, how often was price back inside at the end of the killzone? In **38%** of 805 cases on gold, **36%** of 745 on EURUSD and **28%** of 712 on GBPUSD. At the three other times (gray columns, left to right), it was 39%, 38% and 48% on gold, 28%, 37% and 42% on EURUSD, and 32%, 35% and 46% on GBPUSD. **In none of the three markets did price come back inside most often in the killzone.** The “London > NY” row, where New York swept only one side of London’s range, gave the same answer: 32% on gold, 35% on EURUSD and 35% on GBPUSD in the killzone, 24% to 45% at the other times. These are not win rates.
 
-**Try it:** open a 1-hour chart and change “Time zone for all windows” from `America/New_York` to `America/Los_Angeles`, `Asia/Dubai` or `Asia/Tokyo`. Then look at the table on your chart: row “Asia > London”, column “One side, closed back in”. The free plan loads about 210 trading days on a 1-hour chart and about 55 on a 15-minute chart, so your numbers will differ from ours. Markets also move less at some hours. This is a quick check, not proof. Is it more than luck? [Test it on your own chart](https://github.com/FibAlgo/smart-money-concepts-backtest#london-sweeps-asia-does-price-come-back).
+**Try it:** open a 1-hour chart and change “Time zone for all windows” from `America/New_York` to `America/Los_Angeles`, then `Asia/Tokyo`, then `Asia/Dubai`. These are the gray columns above, from left to right. The cities change the clock, not the market. Each time, look at the table on your own chart: row “Asia > London” (London swept Asia’s range), column “One side, closed back in”. The free plan loads about 210 trading days on a 1-hour chart and about 55 on a 15-minute chart, so your numbers will differ from ours. Markets also move less at some hours. This is a quick check, not proof. Is it more than luck? [Test it on your own chart](https://github.com/FibAlgo/smart-money-concepts-backtest#london-sweeps-asia-does-price-come-back).
 
 ### Previous Day and Week High-Low Outcome Record
 
 Price goes past yesterday’s high or low. When the day ends, is it back inside or still beyond? The panel counts both on your chart. It does the same for last week’s high and low at the end of the week.
 
-On 15-minute gold (OANDA), from June 1, 2025 to December 24, 2026, price went above the previous day’s high 203 times. **On 100 of those 203 days it closed back below.** Flip a coin 203 times and you usually get 88 to 115 heads.
+On 15-minute gold (OANDA), from June 1, 2025 to December 23, 2026, price went above the previous day’s high 203 times. **On 100 of those 203 days it closed back below.** Flip a coin 203 times and you usually get 88 to 115 heads.
 
-<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-high-gold-coin-flip.png' alt='Gold (OANDA), 15-minute chart, daily closes, 399 trading days from 1 June 2025 to 24 December 2026. Gold went above the previous day’s high 203 times and closed back at or below it on 100 of those days. A fair coin usually gives 88 to 115 heads in 203 flips. While gold rose from 3,303 to 5,021: 46 of 116, coin 48 to 68. While gold fell from 5,015 to 3,626: 54 of 87, coin 35 to 52. Which period you are in is only clear afterwards, so this is not a signal.' width='720'></a>
+<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-high-gold-coin-flip.png' alt='Gold (OANDA), 15-minute chart, daily closes, 399 trading days from 1 June 2025 to 23 December 2026. Gold went above the previous day’s high 203 times and closed back at or below it on 100 of those days. A fair coin usually gives 88 to 115 heads in 203 flips. While gold rose from 3,303 to 5,021: 46 of 116, coin 48 to 68. While gold fell from 5,015 to 3,626: 54 of 87, coin 35 to 52. Which period you are in is only clear afterwards, so this is not a signal.' width='720'></a>
 
-The two halves lean opposite ways. While gold rose from 3,303 to 5,021, 46 of 116 closed back below; a coin gives 48 to 68. While it fell from 5,015 to 3,626, it was 54 of 87; a coin gives 35 to 52. You only know which period you were in afterwards, so this is not a signal.
+**A close back below doesn’t mean a short made money.** The panel only looks at where the day closed, not at how far price ran up first. While gold fell, 54 of 87 days closed back below yesterday’s high; while it rose, only 46 of 116 did. You only know which period you were in afterwards, so this is not a signal.
 
-With yesterday’s low and last week’s high and low added, price closed back inside **234 of 469 times**, almost exactly half. Back inside means back below a high, back above a low, or exactly on the line. The panel doesn’t reach back this far in one go, so we read it twice: once with data up to March 13, 2026 and once up to December 24, 2026. That is 399 trading days in all.
+The other three lines looked like a coin flip too. Price went past yesterday’s low and last week’s high or low 266 times and closed back inside **134 times**, about half, and about half in each period as well.
+
+The panel holds about 200 days at most, so the counts above join two stretches: June 1, 2025 to March 13, 2026, and March 15 to December 23, 2026. That’s why the split falls in March; we didn’t pick the date. Your own panel shows only the latest stretch: up to about 200 days, or about 55 on the free plan’s 15-minute chart. With so few days, luck alone can take it far from half.
 
 <p><a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Open on TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Code</a></p>
 
@@ -90,6 +89,8 @@ Charts by TradingView
 - **Event Stats: Up-Rate After Events vs Base Rate** ([Open on TradingView](https://www.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Code](indicators/event-stats-up-rate.pine)): Pick one of three events, for example RSI crossing back above 30. The table shows what price did `h` bars later, next to the average of all candles, and says when the difference could be luck. The open bar is included, so the newest figures can change until it closes. Not a signal or forecast.
 
   On 15-minute gold through December 24, 2026, ten candles after RSI crossed back above 30, price was higher in 42% of 237 cases, compared with 48% for all candles. The **average move** was down 0.40 ATR, compared with a drop of 0.08 ATR for all candles. The panel flags the difference in average moves, not the percentage, as outside the 95% range. The other two events didn’t stand out. With three tries, one flag can still be luck.
+
+  On 1-hour charts the result was different. We read the panel ten times with the same event: gold, EURUSD, GBPUSD, NAS100 and Bitcoin, two periods each, about eight years per market (six for Bitcoin). Ten candles after the signal, price was higher in about 54% of 2,632 cases, compared with 51% for all candles. But the **average move** was no bigger: +0.01 ATR, compared with +0.04 ATR for all candles. The panel flagged only one of the ten readings, EURUSD since 2023: +0.34 ATR, compared with −0.03 ATR. In the four years before, EURUSD gave −0.17 ATR, compared with −0.05 ATR.
 
 - **ClosedBarFib**, library ([Open on TradingView](https://www.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Code](libraries/closedbarfib.pine)): Pure helper functions for closed-bar Fibonacci work: level price, retracement ratio, Inside/Beyond zone, alternating-pivot swing update.
 

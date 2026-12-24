@@ -4,7 +4,9 @@
 
 本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。
 
-**其中 4 个指标自带对照组。** 前日和上周高低点对比抛硬币，Measured Move 对比随机区域，威科夫因果法则对比反方向的等距目标，Event Stats 对比全部 K 线的平均值。我们也有付费指标，但这里的全部免费。
+**其中 4 个指标自带对照组。** 昨日和上周高低点对比抛硬币，Measured Move 对比随机区域，威科夫因果法则对比反方向的等距目标，Event Stats 对比全部 K 线的平均值。
+
+**另有 29 个免费指标**，包括订单块、FVG 和市场结构，代码不公开。[注册免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)就能用，也可以先[看看全部](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)。我们也有付费指标，但本仓库里的全部免费。
 
 仅供学习和分析，不构成投资建议。如果本仓库的代码与 TradingView 上的版本不同，以 TradingView 上的为准。
 
@@ -20,30 +22,27 @@
 
 [在 TradingView 上打开](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [代码](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**是 Killzone 特别，还是换个时间段也一样？** 1 小时图能加载更长的历史，所以我们在 1 小时图上统计了黄金、EURUSD 和 GBPUSD，每个品种约 1,030 个交易日（截至 2026 年 12 月 24 日）。然后把亚盘、伦敦盘、纽约盘三个时段整体挪到一天里的另外三个时间，再各统计一次。表中的比例是：第二个时段只扫掉第一个时段高点或低点其中一边时，到第二个时段结束，有多少次价格已经收回第一个时段的区间内。
+**是 Killzone 特别，还是换个时间段也一样？** 1 小时图能加载更长的历史，所以我们在 1 小时图上统计了黄金、EURUSD 和 GBPUSD，每个品种约 1,030 个交易日（截至 2026 年 12 月 24 日）。然后把亚盘、伦敦盘、纽约盘三个时段整体挪到一天里的另外三个时间，再各统计一次。
 
-| Asia > London，1 小时图 | 黄金 | EURUSD | GBPUSD |
-|---|---:|---:|---:|
-| **纽约：Killzone 原时段** | **38%** (805) | **36%** (745) | **28%** (712) |
-| 洛杉矶：推迟 3 小时 | 39% (819) | 28% (878) | 32% (863) |
-| 迪拜：提前 8 或 9 小时 | 48% (507) | 42% (459) | 46% (467) |
-| 东京：提前 13 或 14 小时 | 38% (616) | 37% (649) | 35% (675) |
+<a href='https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/'><img src='assets/killzone-three-markets-gold-eurusd-gbpusd.zh-CN.png' alt='黄金、EURUSD、GBPUSD 1 小时图（OANDA），每个品种约 1,030 个交易日，截至 2026 年 12 月 24 日。如果价格在伦敦窗口内只扫掉亚盘区间的一边，到窗口结束时（Killzone 的伦敦窗口在纽约时间 05:00 结束），价格收在亚盘区间内的比例：黄金 805 次里有 38%，EURUSD 745 次里有 36%，GBPUSD 712 次里有 28%。对照组把亚盘和伦敦两个窗口一起换到其他时段，平移后的伦敦窗口按纽约冬令时算，依次为 05–08、12–15、17–20 点：黄金 39%、38%、48%；EURUSD 28%、37%、42%；GBPUSD 32%、35%、46%。这个比例，三个品种都不是 Killzone 时段最高。这不是胜率，也不代表 Killzone 没用。' width='720'></a>
 
-**三个品种里，收回区间比例最高的都不是 Killzone 时段。** London > NY 也是这样：Killzone 时段是 32%、35%、35%，其他时间在 24% 到 45% 之间。“Asia > London” 指伦敦盘扫亚盘区间，括号里是统计到的单边扫荡次数。这些比例不是胜率。换城市只改时间，不换市场；时差随纽约夏令时变化。
+如果伦敦盘只扫掉亚盘区间的其中一边，到伦敦 Killzone 结束时，价格收在亚盘区间内的比例：黄金 805 次里有 **38%**，EURUSD 745 次里有 **36%**，GBPUSD 712 次里有 **28%**。换到另外三个时间（图中灰柱，从左到右）：黄金 39%、38%、48%，EURUSD 28%、37%、42%，GBPUSD 32%、35%、46%。**三个品种里，比例最高的都不是 Killzone 时段。** “London > NY”（纽约盘只扫伦敦盘区间的其中一边）也是这样：Killzone 时段，黄金、EURUSD、GBPUSD 依次是 32%、35%、35%，其他时间在 24% 到 45% 之间。这些比例不是胜率。
 
-**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 改成 `America/Los_Angeles`、`Asia/Dubai` 或 `Asia/Tokyo`，再看图上表格里 “Asia > London” 这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。想知道是不是只靠运气？[用你自己的图测一测（英文）](https://github.com/FibAlgo/smart-money-concepts-backtest#london-sweeps-asia-does-price-come-back)。
+**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 依次改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，对应上图每个品种从左到右的三根灰柱。换城市只改时间，不换市场。每次都看你图表上那张表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。想知道是不是只靠运气？[用你自己的图测一测（英文）](https://github.com/FibAlgo/smart-money-concepts-backtest#london-sweeps-asia-does-price-come-back)。
 
-### Previous Day and Week High-Low Outcome Record（前日、前周高低点记录）
+### Previous Day and Week High-Low Outcome Record（昨日、上周高低点记录）
 
-价格越过了昨天的高点或低点。到当天结束时，它是回到里面，还是仍在外面？面板会在你的图上统计这两种情况；上周的高点和低点也一样，以当周收盘为准。
+价格越过昨日高点后，当天收盘是跌回高点下方，还是仍在高点上方？昨日低点则反过来看。面板会在你的图上统计这两种情况；上周的高点和低点也一样，以当周收盘为准。
 
-黄金（OANDA）15 分钟图，2025 年 6 月 1 日至 2026 年 12 月 24 日：金价 203 次突破前一天的高点，**其中 100 次当天又收在该高点下方。** 抛 203 次硬币，正面通常出现 88 到 115 次。
+黄金（OANDA）15 分钟图，2025 年 6 月 1 日至 2026 年 12 月 23 日：金价 203 次突破前一天的高点，**其中 100 次当天又收在该高点下方。** 抛 203 次硬币，正面通常出现 88 到 115 次。
 
-<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-high-gold-coin-flip.zh-CN.png' alt='黄金（OANDA）15 分钟图，按日线收盘统计，2025 年 6 月 1 日至 2026 年 12 月 24 日共 399 个交易日。金价 203 次突破昨日高点，其中 100 次收在该高点或其下方。抛 203 次公平硬币，正面通常出现 88 至 115 次。金价从 3,303 涨至 5,021 期间，116 次中有 46 次（硬币：48 至 68 次）；从 5,015 跌至 3,626 期间，87 次中有 54 次（硬币：35 至 52 次）。事后才能看清当时处在哪段行情，所以这不是交易信号。' width='720'></a>
+<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-high-gold-coin-flip.zh-CN.png' alt='黄金（OANDA）15 分钟图，按日线收盘统计，2025 年 6 月 1 日至 2026 年 12 月 23 日共 399 个交易日。金价 203 次突破昨日高点，其中 100 次收在该高点或其下方。抛 203 次公平硬币，正面通常出现 88 至 115 次。金价从 3,303 涨至 5,021 期间，116 次中有 46 次（硬币：48 至 68 次）；从 5,015 跌至 3,626 期间，87 次中有 54 次（硬币：35 至 52 次）。事后才能看清当时处在哪段行情，所以这不是交易信号。' width='720'></a>
 
-两段行情的偏向正好相反。金价从 3,303 涨到 5,021 期间，116 次里有 46 次收在昨日高点下方，抛硬币通常是 48 到 68 次；从 5,015 跌到 3,626 期间，87 次里有 54 次，抛硬币通常是 35 到 52 次。事后才能看清当时处在哪段行情，所以这不是交易信号。
+**收盘跌回昨日高点下方，不等于做空就能赚钱。** 面板只看当天收在哪里，不统计价格先冲高了多少。金价下跌那段，87 次突破里有 54 次收盘跌回昨日高点下方；上涨那段，116 次里只有 46 次。事后才能看清当时处在哪段行情，所以这不是交易信号。
 
-把昨日低点、上周高点和上周低点也算进来，四条线合计 **469 次里有 234 次**收回里面，几乎正好一半。“收回里面”是指回到高点下方、回到低点上方，或正好收在线上。面板一次看不到这么长的历史，所以我们读取了两次：一次数据截至 2026 年 3 月 13 日，一次截至 12 月 24 日，合计 399 个交易日。
+另外三条线也像抛硬币：价格越过昨日低点、上周高点或上周低点共 266 次，其中 **134 次**收盘又回到原来那一侧，约一半；分开看两段行情，也都是一半左右。
+
+面板最多保留约 200 天，所以上面的数字是分前后两段统计的：2025 年 6 月 1 日至 2026 年 3 月 13 日，以及 2026 年 3 月 15 日至 12 月 23 日。两段在 3 月分开就是这个原因，日期不是我们挑的。你自己的面板只显示最近一段：最多约 200 天，免费套餐在 15 分钟图上大约只有 55 天。天数这么少，光凭运气，比例也可能离一半很远。
 
 <p><a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 
@@ -90,6 +89,8 @@ Charts by TradingView
 - **Event Stats: Up-Rate After Events vs Base Rate（事件统计）**（[在 TradingView 上打开](https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [代码](indicators/event-stats-up-rate.pine)）：从三个事件里选一个，比如 RSI 重新升破 30。表格显示之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的平均值放在一起；如果差别可能只是运气，它会直接写出来。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。仅供统计，不是买卖信号。
 
   黄金 15 分钟图，历史数据截至 2026 年 12 月 24 日，RSI 重新升破 30 之后的第 10 根 K 线：237 次里，价格比信号出现时更高的占 42%，全部 K 线则是 48%；平均跌 0.40 ATR，全部 K 线平均跌 0.08 ATR。超出 95% 范围的是平均涨跌幅之差，不是上涨的比例：在这张图上，这个信号之后的表现比平均水平更差，而不是更好。另外两个事件和平均水平没有明显差别；一共试了三个，碰巧有一个超出范围也不奇怪。
+
+  换到 1 小时图，结果又不一样。同样是 RSI 重新升破 30，我们在黄金、EURUSD、GBPUSD、NAS100 和比特币上各统计了两段历史数据，一共十组，每个品种合计约八年（比特币约六年）。信号之后的第 10 根 K 线，2,632 次里，价格比信号出现时更高的约占 54%，全部 K 线是 51%；但平均下来并没有涨得更多：+0.01 ATR，全部 K 线是 +0.04 ATR。十组里，表格只标出一组超出 95% 范围：EURUSD 2023 年以来，+0.34 ATR，全部 K 线是 −0.03 ATR。再往前四年，EURUSD 却是 −0.17 ATR，全部 K 线是 −0.05 ATR。
 
 - **ClosedBarFib（Pine 库）**（[在 TradingView 上打开](https://cn.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [代码](libraries/closedbarfib.pine)）：一组基于已收盘 K 线的斐波那契纯函数，用于计算回撤位价格和回撤比率、判断 Inside / Beyond、更新高低交替的摆动点。
 
