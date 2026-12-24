@@ -117,6 +117,7 @@ The position size, risk/reward, Fibonacci, drawdown and session tools are also i
 - [position-size-calculator](https://github.com/FibAlgo/position-size-calculator): how many lots fit your risk in gold, forex, bitcoin and indices. One HTML file that works offline, with a Python version.
 - [prop-firm-simulator](https://github.com/FibAlgo/prop-firm-simulator): your odds of passing 44 prop firm challenges, side by side, in one Python file.
 - [technical-analysis-vs-coin-flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip): how often RSI, MACD, candlestick and chart patterns were right on exchange rates since 1974, next to a coin flip. You can test your own rule with it.
+- [tradingview-telegram-alerts](https://github.com/FibAlgo/tradingview-telegram-alerts): your TradingView alerts as Telegram messages, without a server. Ready JSON to paste, or one Cloudflare Worker.
 - [pine-script-update-check](https://github.com/FibAlgo/pine-script-update-check): what an update of your Pine Script resets in your users' settings, measured on TradingView, with a Python checker.
 
 How to check FibAlgo before you pay for anything, and the refund terms: https://fibalgo.com/trust
