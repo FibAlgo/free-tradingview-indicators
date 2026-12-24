@@ -14,23 +14,30 @@
 
 ### ICT Session Killzones & Sweep Outcome Record（ICT Killzone 与扫荡统计）
 
-这张黄金 15 分钟图上，**232 个交易日里，有 173 天伦敦盘只扫了亚盘高点或低点其中一边。** 到纽约时间 05:00、伦敦 Killzone 结束时，这 173 天里有 **38%** 已经收回亚盘区间内。
+**黄金 1 小时图的 1,027 个交易日里，伦敦盘有 805 次只扫了亚盘区间的其中一边。** 到纽约时间 05:00、伦敦 Killzone 结束时，其中 **38%** 已经收回亚盘区间内。把同样的时段挪到一天里的另外三个时间，是 39%、38% 和 48%。
 
-[![黄金 15 分钟图：亚盘、伦敦盘和纽约盘的区间及流动性扫荡统计表](assets/ict-killzones-xauusd-15m.png)](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/)
+<a href='https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/'><img src='assets/killzone-or-just-the-clock.zh-CN.webp' alt='无声短片，25 秒：是 Killzone 的作用，还是换个时间也一样？黄金 1 小时图上，伦敦盘扫掉亚盘高点，到纽约时间 05:00，价格收回亚盘区间内。只扫掉一边的情况共 805 次，其中 38% 收回区间内。同样的方框换到其他时间：39%、38%、48%。黄金、EURUSD、GBPUSD 三个品种里，Killzone 都不是最高。最后几秒演示在自己的图上要改哪一项设置。这不是胜率。' width='800'></a>
 
-表格按图上加载的历史数据统计，也会比较纽约盘和伦敦盘。适用于 1 小时及以下周期，只用已收盘的 K 线，不提供买卖信号。
+25 秒，无声。欢迎转发：[视频（MP4）](https://github.com/FibAlgo/free-tradingview-indicators/raw/media/killzone-or-just-the-clock.zh-CN.mp4) · [三个品种的对比图](assets/killzone-three-markets-gold-eurusd-gbpusd.zh-CN.png)
+
+指标会在你的图上统计这种情况，结果显示在表格里，也会比较纽约盘和伦敦盘。适用于 1 小时及以下周期，只用已收盘的 K 线，不提供买卖信号。
 
 [在 TradingView 上打开](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [代码](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**是 Killzone 特别，还是换个时间段也一样？** 1 小时图能加载更长的历史，所以我们在 1 小时图上统计了黄金、EURUSD 和 GBPUSD，每个品种约 1,030 个交易日（截至 2026 年 12 月 24 日）。然后把亚盘、伦敦盘、纽约盘三个时段整体挪到一天里的另外三个时间，再各统计一次。
+**是 Killzone 特别，还是换个时间段也一样？** 我们在 OANDA 的黄金（`OANDA:XAUUSD`）、EURUSD 和 GBPUSD 1 小时图上统计，每个品种约 1,030 个交易日（截至 2026 年 12 月 24 日）。然后把指标的时区换成另外三个，再各统计一次。这样亚盘、伦敦盘、纽约盘三个时段会整体挪到一天里的其他时间：东京时间 02:00–05:00，就是纽约时间 12:00–15:00。时段名称不变，只换时间。伦敦时段只扫了亚盘区间的其中一边之后，到伦敦时段结束时，价格收在亚盘区间内的比例：
 
-<a href='https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/'><img src='assets/killzone-three-markets-gold-eurusd-gbpusd.zh-CN.png' alt='黄金、EURUSD、GBPUSD 1 小时图（OANDA），每个品种约 1,030 个交易日，截至 2026 年 12 月 24 日。如果价格在伦敦窗口内只扫掉亚盘区间的一边，到窗口结束时（Killzone 的伦敦窗口在纽约时间 05:00 结束），价格收在亚盘区间内的比例：黄金 805 次里有 38%，EURUSD 745 次里有 36%，GBPUSD 712 次里有 28%。对照组把亚盘和伦敦两个窗口一起换到其他时段，平移后的伦敦窗口按纽约冬令时算，依次为 05–08、12–15、17–20 点：黄金 39%、38%、48%；EURUSD 28%、37%、42%；GBPUSD 32%、35%、46%。这个比例，三个品种都不是 Killzone 时段最高。这不是胜率，也不代表 Killzone 没用。' width='720'></a>
+| 时区设置 | 伦敦时段（纽约冬令时） | 黄金 | EURUSD | GBPUSD |
+|---|---|---:|---:|---:|
+| `America/New_York` | **02:00–05:00，Killzone** | 805 次中 **38%** | 745 次中 **36%** | 712 次中 **28%** |
+| `America/Los_Angeles` | 05:00–08:00 | 819 次中 39% | 878 次中 28% | 863 次中 32% |
+| `Asia/Tokyo` | 12:00–15:00 | 616 次中 38% | 649 次中 37% | 675 次中 35% |
+| `Asia/Dubai` | 17:00–20:00 | 507 次中 48% | 459 次中 42% | 467 次中 46% |
 
-如果伦敦盘只扫掉亚盘区间的其中一边，到伦敦 Killzone 结束时，价格收在亚盘区间内的比例：黄金 805 次里有 **38%**，EURUSD 745 次里有 **36%**，GBPUSD 712 次里有 **28%**。换到另外三个时间（图中灰柱，从左到右）：黄金 39%、38%、48%，EURUSD 28%、37%、42%，GBPUSD 32%、35%、46%。**三个品种里，比例最高的都不是 Killzone 时段。** “London > NY”（纽约盘只扫伦敦盘区间的其中一边）也是这样：Killzone 时段，黄金、EURUSD、GBPUSD 依次是 32%、35%、35%，其他时间在 24% 到 45% 之间。这些比例不是胜率。
+**三个品种里，比例最高的都不是 Killzone 时段。** 指标表格里 “London > NY” 那一行（纽约盘只扫伦敦盘区间的其中一边）也是这样：Killzone 时段，黄金、EURUSD、GBPUSD 依次是 32%、35%、35%，其他时间在 24% 到 45% 之间。这些比例不是胜率，反过来做也一样：统计的只是价格收在哪里，不是走了多远。上表最后一行也不是更好的 Killzone：17:00–20:00 是每日收盘后的清淡时段，黄金 17:00 到 18:00 休市，所以冬令时期间，这个时段里只有两根 1 小时 K 线。
 
-**自己试试：** 打开 1 小时图，在指标设置里把 “Time zone for all windows” 从 `America/New_York` 依次改成 `America/Los_Angeles`、`Asia/Tokyo`、`Asia/Dubai`，对应上图每个品种从左到右的三根灰柱。换城市只改时间，不换市场。每次都看你图表上那张表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。有些时段的行情波动也较小。这只是快速对照，不是证明。
+**自己试试：** 把指标加到 1 小时图上，打开设置，在 “Time zone for all windows” 里依次输入上表的时区，写法要完全一样。换时区只改时间，不换市场。每次都看指标自己的表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。东京和迪拜没有夏令时，所以纽约夏令时期间，这两个时段会晚一小时：13:00–16:00 和 18:00–21:00。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。这只是快速对照，不是证明。
 
-**你图上的这个比例，会不会只是碰巧？** [用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，浏览器里就能跑，不用安装。网页开头讲的是订单块，导入文件后往下翻就有 Killzone：伦敦盘只扫亚盘一边之后收回区间的比例，在你的 K 线上是多少，在只靠运气的随机行情里又是多少。需要 1 小时图或更小周期的 CSV：MT5 可以免费导出，TradingView 要 Plus 及以上套餐，网页里有步骤。用 MT5 文件的话，还要在网页里选时区，Killzone 的结果才会出来。手上没有文件？先点随机生成的图表，看看结果长什么样。文件只留在你的设备上。
+**你图上的这个比例，会不会只是碰巧？** [用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，浏览器里就能跑，不用安装。网页开头讲的是订单块，导入文件后往下翻就有 Killzone：伦敦盘只扫了亚盘区间的其中一边之后，收回区间内的比例，在你的 K 线上是多少，在只靠运气的随机行情里又是多少。需要 1 小时图或更小周期的 CSV：MT5 可以免费导出，TradingView 要 Plus 及以上套餐，网页里有步骤。用 MT5 文件的话，还要在网页里选这个文件用的是哪个时区，Killzone 的结果才会出来。手上没有文件？先点随机生成的图表，看看结果长什么样。文件只留在你的设备上。
 
 ### Previous Day and Week High-Low Outcome Record（昨日、上周高低点记录）
 
@@ -152,7 +159,7 @@ Charts by TradingView。其余 23 个包括 FVG、开盘缺口、威科夫 Sprin
 
 - **中文教程：** [ICT 交易是什么（附 Killzone 北京时间）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [FVG 与订单块的区别](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [威科夫吸筹：A 至 E 阶段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [斐波那契回撤：画法与实测结果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
 - **网页工具，无需注册：** [每日 K 线小游戏](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [交易模拟器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [手数计算器](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [全部工具](https://fibalgo.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)。英文界面：[黄金手数计算器](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [COT 持仓报告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)（[数据与 Python 代码](https://github.com/FibAlgo/cot-index/blob/main/README.zh-CN.md)）。繁体界面：[股票均价计算器](https://fibalgo.com/zh/tools/stock-average-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [台股当冲计算器](https://fibalgo.com/zh/tools/taiwan-day-trade-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
-- **Python：** [ICT / SMC 回测](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md)：用 TradingView 或 MetaTrader 5 导出的 CSV，把订单块、流动性扫荡、突破块和 OTE 与抛硬币对比。测 SMT 背离需要两个品种的文件。
+- **Python：** [ICT / SMC 回测](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md)：用 TradingView 或 MetaTrader 5 导出的 CSV，把订单块、FVG、流动性扫荡、突破块和 OTE 与抛硬币对比。测 SMT 背离需要两个品种的文件。
 - **Python：** [技术分析 vs 抛硬币](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以来的汇率统计 RSI、MACD、K 线形态和图表形态的准确率，并与抛硬币对比，也可以检验你自己的规则。
 - **更多开源代码：** [TradingView 警报推送到 Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts/blob/main/README.zh-CN.md)：无需服务器，粘贴现成的 JSON，或部署一个 Cloudflare Worker · [仓位计算器（手数计算器）](https://github.com/FibAlgo/position-size-calculator/blob/main/README.zh-CN.md)：按单笔风险计算黄金、外汇、比特币和指数的手数，只有一个 HTML 文件，可离线使用，另有 Python 版 · [Prop Firm 考核模拟器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md)：用一个 Python 文件算出你通过 44 个考核的概率 · [Pine Script 更新检查](https://github.com/FibAlgo/pine-script-update-check/blob/main/README.zh-CN.md)：脚本更新后，用户的哪些设置会被重置，附 Python 检查工具
 
