@@ -20,36 +20,30 @@ A tabela conta esses casos no histórico do seu gráfico. Também compara Nova Y
 
 [Abrir no TradingView](https://br.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**A killzone é especial ou acontece o mesmo em outros horários?** Deslocamos juntos os três períodos (Ásia, Londres e Nova York) no mesmo gráfico do ouro. Na coluna Asia > London, os resultados foram 42%, 47% e 42%. A killzone teve a menor porcentagem, mas uma diferença assim pode ser obra do acaso.
+**A killzone é especial ou acontece o mesmo em outros horários?** O gráfico de 1 hora carrega mais histórico, então contamos nele: ouro, EURUSD e GBPUSD, cerca de 1.030 dias de negociação cada, até 24 de dezembro de 2026. Depois deslocamos juntos os três períodos (Ásia, Londres e Nova York) para outros três momentos do dia. A tabela mostra com que frequência o segundo período terminou com o preço de volta à faixa do primeiro depois de varrer um único lado.
 
-| Horários no mesmo gráfico | Asia > London | London > NY |
-|---|---:|---:|
-| **Nova York: horário da killzone** | **38%** (173) | **36%** (183) |
-| Los Angeles: 3 horas depois | 42% (182) | 31% (190) |
-| Dubai: 8 ou 9 horas antes | 47% (137) | 25% (192) |
-| Tóquio: 13 ou 14 horas antes | 42% (135) | 42% (138) |
+| Asia > London, gráfico de 1 hora | Ouro | EURUSD | GBPUSD |
+|---|---:|---:|---:|
+| **Nova York: horário da killzone** | **38%** (805) | **36%** (745) | **28%** (712) |
+| Los Angeles: 3 horas depois | 39% (819) | 28% (878) | 32% (863) |
+| Dubai: 8 ou 9 horas antes | 48% (507) | 42% (459) | 46% (467) |
+| Tóquio: 13 ou 14 horas antes | 38% (616) | 37% (649) | 35% (675) |
 
-Cada coluna mostra com que frequência o segundo período fechou dentro da faixa do primeiro depois de varrer um único lado. Entre parênteses está o número de varreduras. Mudar a cidade muda a hora, não o mercado. A diferença depende do horário de verão de Nova York.
+**A killzone não teve a maior porcentagem em nenhum dos três mercados.** Em London > NY também não: 32%, 35% e 35% na killzone, e entre 24% e 45% nos outros horários. Entre parênteses está o número de varreduras contadas. Não são taxas de acerto. Mudar a cidade muda a hora, não o mercado; a diferença de fuso depende do horário de verão de Nova York.
 
-**Teste no seu gráfico:** em “Time zone for all windows”, troque `America/New_York` por `America/Los_Angeles`, `Asia/Dubai` ou `Asia/Tokyo`. Em 24 de dezembro de 2026 contamos 232 sessões no horário de Nova York. O plano gratuito carrega cerca de 55 no gráfico de 15 minutos, então os números podem variar mais. O ouro também se move menos em certos horários. É uma verificação rápida, não uma prova.
+**Teste no seu gráfico:** abra um gráfico de 1 hora e, em “Time zone for all windows”, troque `America/New_York` por `America/Los_Angeles`, `Asia/Dubai` ou `Asia/Tokyo`. Depois veja, na tabela do seu gráfico, a linha “Asia > London”, coluna “One side, closed back in”. O plano gratuito carrega cerca de 210 dias de negociação no gráfico de 1 hora e cerca de 55 no de 15 minutos, então os seus números não serão iguais aos nossos. Além disso, os mercados se movem menos em certos horários. É uma verificação rápida, não uma prova.
 
 ### Previous Day and Week High-Low Outcome Record (máximas e mínimas anteriores)
 
 O preço ultrapassa a máxima ou a mínima de ontem. No fechamento do dia, já voltou para dentro ou continua fora? O painel conta os dois casos no seu gráfico e faz o mesmo com a máxima e a mínima da semana passada no fechamento da semana.
 
-Ouro (OANDA), gráfico de 15 minutos, os últimos 200 dias fechados: de 15 de março a 24 de dezembro de 2026. A coluna da direita é um cara ou coroa: jogue uma moeda 87 vezes e o normal é dar cara entre 35 e 52 vezes.
+Ouro (OANDA), gráfico de 15 minutos, de 1º de junho de 2025 a 24 de dezembro de 2026: o preço superou 203 vezes a máxima do dia anterior. **Em 100 desses 203 dias, fechou de novo abaixo dela.** Jogue uma moeda 203 vezes e o normal é dar cara entre 88 e 115 vezes.
 
-| Linha | Fechou dentro ou na linha | Cara ou coroa |
-|---|---:|---:|
-| Máxima de ontem | 54 de 87 | de 35 a 52 |
-| Mínima de ontem | 52 de 111 | de 45 a 66 |
-| Máxima da semana passada | 13 de 18 | de 5 a 13 |
-| Mínima da semana passada | 8 de 21 | de 6 a 15 |
-| **As quatro** | **127 de 237** | **de 104 a 133** |
+<a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-high-gold-coin-flip.png' alt='Ouro (OANDA), gráfico de 15 minutos, fechamentos diários, 399 dias de negociação de 1º de junho de 2025 a 24 de dezembro de 2026. O ouro superou 203 vezes a máxima do dia anterior e em 100 desses dias fechou de novo abaixo dela ou na linha. Em 203 lançamentos de uma moeda, costuma dar cara entre 88 e 115 vezes. Enquanto o ouro subia de 3.303 para 5.021: 46 de 116, caras: de 48 a 68. Enquanto caía de 5.015 para 3.626: 54 de 87, caras: de 35 a 52. Só depois dá para saber em que período você estava, então isto não é um sinal.' width='720'></a>
 
-“Dentro” quer dizer que o dia ou a semana fechou de novo abaixo da máxima ou acima da mínima. As quatro linhas juntas dão um resultado parecido com o de um cara ou coroa. A máxima de ontem se destaca um pouco, mas não dizemos que ela dê vantagem. O ouro caiu nesses meses. Em mercados simulados ao acaso com a mesma queda, o dia fechou de novo abaixo da máxima de ontem em cerca de 54% das vezes, em vez de 50%, e em mais ou menos um de cada três mercados pelo menos uma das quatro linhas se destacou por puro acaso.
+As duas metades pendem para lados opostos. Enquanto o ouro subia de 3.303 para 5.021, fechou de novo abaixo em 46 de 116 casos (caras: de 48 a 68). Enquanto caía de 5.015 para 3.626, em 54 de 87 (caras: de 35 a 52). Só depois dá para saber em que período você estava, então isto não é um sinal.
 
-<a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Ouro, gráfico de 15 minutos, de 15 de março a 24 de dezembro de 2026. Quantas vezes o dia ou a semana fechou de novo dentro depois que o ouro ultrapassou uma linha, ao lado de quantas vezes costuma dar cara no mesmo número de lançamentos de cara ou coroa. As quatro linhas: 127 de 237, caras: de 104 a 133. Máxima de ontem: 54 de 87, caras: de 35 a 52, um pouco fora. Máxima da semana passada: 13 de 18, caras: de 5 a 13. Mínima de ontem: 52 de 111, caras: de 45 a 66. Mínima da semana passada: 8 de 21, caras: de 6 a 15. O ouro caiu nesses meses. Isso pode explicar uma parte, e com quatro linhas não é raro que uma se destaque por acaso.' width='720'></a>
+Somando a mínima de ontem e a máxima e a mínima da semana passada, o preço fechou de novo dentro **234 de 469 vezes**, quase exatamente a metade. “Dentro” quer dizer de novo abaixo de uma máxima, acima de uma mínima ou exatamente na linha. O painel não abrange tanto histórico de uma só vez, então fizemos duas leituras: uma com dados até 13 de março de 2026 e outra até 24 de dezembro de 2026. São 399 dias de negociação no total.
 
 <p><a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 
@@ -95,7 +89,7 @@ Charts by TradingView
 
 - **Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)** ([Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): escolha um de três eventos, por exemplo o RSI voltar a ficar acima de 30. A tabela mostra o que o preço fez `h` candles depois (você define `h`), ao lado da média de todos os candles, e avisa quando a diferença pode ser obra do acaso. Inclui o candle aberto, então os números mais recentes podem mudar até ele fechar. É estatística, não um sinal nem uma previsão.
 
-  Ouro, 15 minutos, até 24 de dezembro de 2026: dez candles depois de o RSI voltar a cruzar o nível 30 para cima, o preço estava mais alto em 42% de 237 casos, contra 48% para todos os candles. A queda média foi de 0,40 ATR, contra 0,08 ATR. O painel indica que a diferença entre os movimentos médios ficou fora do intervalo de 95%, não a diferença entre os percentuais de alta. Os outros dois eventos não se destacaram. Em três testes, um pode se destacar por acaso.
+  Ouro, 15 minutos, até 24 de dezembro de 2026: dez candles depois de o RSI voltar a cruzar o nível 30 para cima, o preço estava mais alto em 42% de 237 casos, contra 48% para todos os candles. A queda média foi de 0,40 ATR, contra 0,08 ATR em todos os candles. O painel indica que a diferença entre os movimentos médios ficou fora do intervalo de 95%, não a diferença entre os percentuais de alta. Os outros dois eventos não se destacaram. Em três testes, um pode se destacar por acaso.
 
 - **ClosedBarFib (biblioteca Pine)** ([Abrir no TradingView](https://br.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Código](libraries/closedbarfib.pine)): funções para trabalhar com Fibonacci em candles fechados: preço de cada nível, razão de retração, zona Inside ou Beyond e atualização do swing com pivôs alternados.
 
@@ -144,7 +138,7 @@ Charts by TradingView. Os outros 23 incluem fair value gaps, opening gaps, Wycko
 - **Guias em português:** [Smart Money Concepts: order blocks, FVG e liquidez](https://fibalgo.com/pt/education/smart-money-concepts-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Fibonacci no trading](https://fibalgo.com/pt/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [15 indicadores do TradingView, grátis e pagos](https://fibalgo.com/pt/education/best-tradingview-indicators-2025?utm_source=github&utm_medium=referral&utm_campaign=readme_pt)
 - **Para praticar, sem cadastro:** [Simulador de trading](https://fibalgo.com/pt/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Qual é o gráfico verdadeiro?](https://fibalgo.com/pt/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_pt)
 - **Em inglês, sem cadastro:** [Calculadora de lote e tamanho da posição](https://fibalgo.com/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) (contas em dólar) · [Lote de ouro, XAUUSD](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Valor do pip](https://fibalgo.com/tools/pip-value-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_pt) · [Relatório COT](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_pt), com [dados e código em Python](https://github.com/FibAlgo/cot-index)
-- **Python, em inglês:** [Backtest de ICT / SMC](https://github.com/FibAlgo/smart-money-concepts-backtest): compare blocos de ordens, varreduras de liquidez, blocos de rompimento e OTE com um cara ou coroa. Use seu CSV do TradingView ou MetaTrader 5. Para a divergência SMT, use dois gráficos.
+- **Python, em inglês:** [Backtest de ICT / SMC](https://github.com/FibAlgo/smart-money-concepts-backtest): compare order blocks, varreduras de liquidez, breaker blocks e OTE com um cara ou coroa. Use seu CSV do TradingView ou MetaTrader 5. Para a divergência SMT, use dois gráficos.
 - **Python, em inglês:** [Análise técnica contra cara ou coroa](https://github.com/FibAlgo/technical-analysis-vs-coin-flip): quantas vezes o RSI, o MACD, os padrões de candles e as figuras gráficas acertaram em taxas de câmbio desde 1974. Você também pode testar a sua própria regra.
 - **Código aberto, em inglês:** [Calculadora de lote](https://github.com/FibAlgo/position-size-calculator): um único arquivo HTML que funciona offline, com versão em Python · [Simulador de desafios de prop firms](https://github.com/FibAlgo/prop-firm-simulator): a sua chance de passar em 44 desafios, em um único arquivo Python · [Alertas do TradingView no Telegram](https://github.com/FibAlgo/tradingview-telegram-alerts): cole o JSON ou use um Cloudflare Worker, sem servidor próprio · [Verificador de atualizações do Pine Script](https://github.com/FibAlgo/pine-script-update-check): quais configurações dos seus usuários voltam ao padrão quando você atualiza o seu script, medido no TradingView
 

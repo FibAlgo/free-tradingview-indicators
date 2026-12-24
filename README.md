@@ -20,36 +20,30 @@ The table counts those closes on your chart. It also compares New York with Lond
 
 [Open on TradingView](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Code](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
-**Is the killzone special, or would other hours do the same?** We shifted the Asia, London and New York windows together on the same gold chart. The Asia > London count at three other times was 42%, 47% and 42%. The killzone came out lowest, but a difference like this can be luck.
+**Is the killzone special, or would other hours do the same?** A 1-hour chart loads more history, so we counted there: gold, EURUSD and GBPUSD, about 1,030 trading days each, up to December 24, 2026. Then we moved the Asia, London and New York windows together to three other times of the day. The table shows how often the second window ended with price back inside the first window’s range after sweeping just one side of it.
 
-| Windows on the same chart | Asia > London | London > NY |
-|---|---:|---:|
-| **New York: killzone hours** | **38%** (173) | **36%** (183) |
-| Los Angeles: 3 hours later | 42% (182) | 31% (190) |
-| Dubai: 8 or 9 hours earlier | 47% (137) | 25% (192) |
-| Tokyo: 13 or 14 hours earlier | 42% (135) | 42% (138) |
+| Asia > London, 1-hour chart | Gold | EURUSD | GBPUSD |
+|---|---:|---:|---:|
+| **New York: killzone hours** | **38%** (805) | **36%** (745) | **28%** (712) |
+| Los Angeles: 3 hours later | 39% (819) | 28% (878) | 32% (863) |
+| Dubai: 8 or 9 hours earlier | 48% (507) | 42% (459) | 46% (467) |
+| Tokyo: 13 or 14 hours earlier | 38% (616) | 37% (649) | 35% (675) |
 
-Each column shows how often the second window closed inside the first window’s range after sweeping just one side. The number in brackets is the sweep count. The cities change the clock, not the market. The shift depends on daylight saving time in New York.
+**The killzone wasn’t the highest in any of the three markets.** It wasn’t for London > NY either: 32%, 35% and 35% in the killzone, 24% to 45% at the other hours. The number in brackets is how many sweeps we counted. These are not win rates. The cities change the clock, not the market. The shift depends on daylight saving time in New York.
 
-**Try it:** change “Time zone for all windows” from `America/New_York` to `America/Los_Angeles`, `Asia/Dubai` or `Asia/Tokyo`. On December 24, 2026 we had 232 sessions at the New York setting. The free plan loads about 55 on a 15-minute chart, so the numbers can vary more. Gold also moves less at some hours. This is a quick check, not proof.
+**Try it:** open a 1-hour chart and change “Time zone for all windows” from `America/New_York` to `America/Los_Angeles`, `Asia/Dubai` or `Asia/Tokyo`. Then look at the table on your chart: row “Asia > London”, column “One side, closed back in”. The free plan loads about 210 trading days on a 1-hour chart and about 55 on a 15-minute chart, so your numbers will differ from ours. Markets also move less at some hours. This is a quick check, not proof.
 
 ### Previous Day and Week High-Low Outcome Record
 
 Price goes past yesterday’s high or low. When the day ends, is it back inside or still beyond? The panel counts both on your chart. It does the same for last week’s high and low at the end of the week.
 
-Gold (OANDA), 15-minute chart, the last 200 closed days: March 15 to December 24, 2026. The right column is a coin: flip it 87 times and you usually get 35 to 52 heads.
+On 15-minute gold (OANDA), from June 1, 2025 to December 24, 2026, price went above the previous day’s high 203 times. **On 100 of those 203 days it closed back below.** Flip a coin 203 times and you usually get 88 to 115 heads.
 
-| Line | Closed back inside | A coin |
-|---|---:|---:|
-| Yesterday’s high | 54 of 87 | 35 to 52 |
-| Yesterday’s low | 52 of 111 | 45 to 66 |
-| Last week’s high | 13 of 18 | 5 to 13 |
-| Last week’s low | 8 of 21 | 6 to 15 |
-| **All four** | **127 of 237** | **104 to 133** |
+<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-high-gold-coin-flip.png' alt='Gold (OANDA), 15-minute chart, daily closes, 399 trading days from 1 June 2025 to 24 December 2026. Gold went above the previous day’s high 203 times and closed back at or below it on 100 of those days. A fair coin usually gives 88 to 115 heads in 203 flips. While gold rose from 3,303 to 5,021: 46 of 116, coin 48 to 68. While gold fell from 5,015 to 3,626: 54 of 87, coin 35 to 52. Which period you are in is only clear afterwards, so this is not a signal.' width='720'></a>
 
-Back inside means back below a high, back above a low, or exactly on the line. All four together look like a coin flip. Yesterday’s high stands out a little, but we don’t call it an edge. Gold fell over these months. In made-up markets with the same fall, yesterday’s high closed back below about 54% of the time instead of 50%, and in about one market out of three at least one of the four lines stood out by luck alone.
+The two halves lean opposite ways. While gold rose from 3,303 to 5,021, 46 of 116 closed back below; a coin gives 48 to 68. While it fell from 5,015 to 3,626, it was 54 of 87; a coin gives 35 to 52. You only know which period you were in afterwards, so this is not a signal.
 
-<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Gold, 15-minute chart, 15 March to 24 December 2026. How often the daily or weekly candle closed back after gold passed a line, next to the heads a fair coin usually gives in as many flips. All four lines: 127 of 237, coin 104 to 133. Yesterday’s high: 54 of 87, coin 35 to 52, just outside. Last week’s high: 13 of 18, coin 5 to 13. Yesterday’s low: 52 of 111, coin 45 to 66. Last week’s low: 8 of 21, coin 6 to 15. Gold fell over these months. That can explain part of it, and with four lines, one standing out by luck isn’t rare.' width='720'></a>
+With yesterday’s low and last week’s high and low added, price closed back inside **234 of 469 times**, almost exactly half. Back inside means back below a high, back above a low, or exactly on the line. The panel doesn’t reach back this far in one go, so we read it twice: once with data up to March 13, 2026 and once up to December 24, 2026. That is 399 trading days in all.
 
 <p><a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Open on TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Code</a></p>
 
