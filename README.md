@@ -62,7 +62,40 @@ Charts by TradingView
 
 ## More free indicators and tools
 
-**29 more free indicators, closed source:** market structure, order blocks, fair value gaps, liquidity sweeps, Wyckoff phases and others. A [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=free-tradingview-indicators) opens them from [our library](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme).
+**29 more free indicators, closed source.** A [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=free-tradingview-indicators) opens them from [our library](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme). Six of them:
+
+<table>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-killzones-sessions'><img src='https://fibalgo.com/images/showcase/v2/ict-killzones-sessions-card-960.webp' alt='ICT Killzones and Sessions on a chart: boxes around the Asian, London and New York morning killzones' width='100%'></a>
+<p><a href='https://fibalgo.com/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-killzones-sessions'><b>ICT Killzones &amp; Sessions</b></a><br>Boxes the ICT killzones in New York time: Asian 20:00–00:00, London 02:00–05:00, NY AM 08:30–11:00 and NY PM 13:30–16:00.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-midnight-open'><img src='https://fibalgo.com/images/showcase/v2/ict-midnight-open-card-960.webp' alt='ICT Midnight Open and True Day on a chart: the Midnight Open line at 00:00 and the Globex Open line at 18:00' width='100%'></a>
+<p><a href='https://fibalgo.com/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-midnight-open'><b>ICT Midnight Open &amp; True Day</b></a><br>Marks the Midnight Open at 00:00 New York time, usually called the True Day Open in ICT, and the 18:00 Globex Open.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-liquidity-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels on a chart: a buyside line, a sellside line and two equal lows' width='100%'></a>
+<p><a href='https://fibalgo.com/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-liquidity-levels'><b>ICT Liquidity Levels</b></a><br>Maps buy side and sell side liquidity, equal highs and lows, and liquidity sweeps, also from higher timeframes.</p>
+</td>
+</tr>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-order-blocks'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks on a chart: a bearish order block, and a broken one that became a breaker block' width='100%'></a>
+<p><a href='https://fibalgo.com/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-order-blocks'><b>ICT Order Blocks</b></a><br>Detects order blocks, turns failed ones into breaker blocks, tracks mitigation and rates the strength of each block.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-market-structure'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure on a chart: CHoCH, MSS and BOS lines, with swing points marked LL, HL and HH' width='100%'></a>
+<p><a href='https://fibalgo.com/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-market-structure'><b>ICT Market Structure</b></a><br>Marks break of structure (BOS), change of character (CHoCH) and market structure shift (MSS), with HH, HL, LH and LL swings.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wyckoff-vsa'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-vsa-card-960.webp' alt='Wyckoff Volume Spread Analysis on a chart: bars marked as Supply, Demand and No Demand, with their volume' width='100%'></a>
+<p><a href='https://fibalgo.com/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wyckoff-vsa'><b>Wyckoff Volume Spread Analysis</b></a><br>Weighs volume (effort) against spread (result) and labels demand, supply, no demand and no supply bars.</p>
+</td>
+</tr>
+</table>
+
+Charts by TradingView. The other 23 cover fair value gaps, opening gaps, Wyckoff accumulation and more.
 
 **Calculators in your browser, no account needed:**
 

@@ -64,7 +64,41 @@ Charts by TradingView
 
 ## 更多免费内容
 
-- **另有 29 个免费指标，代码不公开：** ICT 市场结构、订单块、FVG、流动性扫荡、威科夫吸筹与派发等。[注册免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh)后可从[网站的指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)打开，每个指标都有中文说明。
+**另有 29 个免费指标，代码不公开。** [注册免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh)后可从[网站的指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)打开，每个指标都有中文说明。其中六个：
+
+<table>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-killzones-sessions'><img src='https://fibalgo.com/images/showcase/v2/ict-killzones-sessions-card-960.webp' alt='ICT Killzones and Sessions：亚盘、伦敦盘和纽约盘上午的 Killzone 方框' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-killzones-sessions'><b>ICT Killzones &amp; Sessions（Killzone 时段）</b></a><br>按纽约时间框出亚盘、伦敦盘、纽约盘上午和下午四个 Killzone，并延伸各时段的高低点。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-order-blocks'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks：一个看跌订单块，以及被跌破后转成的突破块' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-order-blocks'><b>ICT Order Blocks（订单块）</b></a><br>识别订单块，把失效的转为突破块（Breaker Block），追踪缓解状态，并为每个订单块的强度评级。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-market-structure'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure：CHoCH、MSS 和 BOS 线，以及标为 LL、HL、HH 的摆动点' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-market-structure'><b>ICT Market Structure（市场结构）</b></a><br>标出结构突破（BOS）、特性转变（CHoCH）和市场结构转换（MSS），并标注 HH、HL、LH、LL 摆动点。</p>
+</td>
+</tr>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-liquidity-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels：买方流动性、卖方流动性和两个等低点' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-liquidity-levels'><b>ICT Liquidity Levels（流动性水平）</b></a><br>标出买方与卖方流动性、等高点与等低点以及流动性扫荡，也可显示更高周期的水平。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=wyckoff-accumulation-distribution'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-accumulation-distribution-card-960.webp' alt='Wyckoff Accumulation and Distribution：抛售高潮之后的吸筹区间' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=wyckoff-accumulation-distribution'><b>Wyckoff Accumulation &amp; Distribution（威科夫吸筹与派发）</b></a><br>识别吸筹与派发结构，标注 SC、AR、ST、Spring、SOS 等事件，并追踪 A 至 E 阶段。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=wyckoff-vsa'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-vsa-card-960.webp' alt='Wyckoff Volume Spread Analysis：标为 Supply、Demand 和 No Demand 的 K 线及其成交量' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=wyckoff-vsa'><b>Wyckoff Volume Spread Analysis（VSA 量价分析）</b></a><br>比较成交量（努力）与价差（结果），标出需求、供应、无需求和无供应 K 线。</p>
+</td>
+</tr>
+</table>
+
+Charts by TradingView。其余 23 个包括 FVG、开盘缺口、威科夫 Spring 与上冲等。
+
 - **中文教程：** [ICT 交易是什么（附 Killzone 北京时间）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [FVG 与订单块的区别](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [威科夫吸筹：A 至 E 阶段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [斐波那契回撤：画法与实测结果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
 - **网页工具，无需注册：** [每日 K 线小游戏](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [交易模拟器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [手数计算器](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [全部工具](https://fibalgo.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)。英文界面：[黄金手数计算器](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [COT 持仓报告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)（[数据与 Python 代码](https://github.com/FibAlgo/cot-index/blob/main/README.zh-CN.md)）。繁体界面：[股票均价计算器](https://fibalgo.com/zh/tools/stock-average-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [台股当冲计算器](https://fibalgo.com/zh/tools/taiwan-day-trade-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
 - **Python：** [技术分析 vs 抛硬币](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)：用 1974 年以来的汇率统计 RSI、MACD、K 线形态和图表形态的准确率，并与抛硬币对比，也可以检验你自己的规则。

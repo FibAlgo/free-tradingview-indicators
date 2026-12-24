@@ -64,7 +64,40 @@ Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的�
 
 ## 更多免費指標
 
-**另外還有 29 個免費指標，原始碼不公開：** ICT 市場結構、訂單塊（Order Block）、FVG、流動性掃蕩、威科夫吸籌與派發等。[註冊免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw)後，就能從[網站的指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)開啟。網站的中文目前以簡體為主，下面的台股計算機是繁體。
+**另外還有 29 個免費指標，原始碼不公開。** [註冊免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw)後，就能從[網站的指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)開啟。其中六個：
+
+<table>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-killzones-sessions'><img src='https://fibalgo.com/images/showcase/v2/ict-killzones-sessions-card-960.webp' alt='ICT Killzones and Sessions：亞洲盤、倫敦盤和紐約盤上午的 Killzone 方框' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-killzones-sessions'><b>ICT Killzones &amp; Sessions（Killzone 時段）</b></a><br>依紐約時間框出亞洲盤、倫敦盤、紐約盤上午和下午四個 Killzone，並延伸各時段的高低點。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-order-blocks'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks：一個看跌訂單塊，以及被跌破後轉成的 Breaker Block' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-order-blocks'><b>ICT Order Blocks（訂單塊）</b></a><br>找出訂單塊，把失效的轉為 Breaker Block，追蹤緩解（Mitigation）狀態，並評估每個訂單塊的強度。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-market-structure'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure：CHoCH、MSS 和 BOS 線，以及標為 LL、HL、HH 的波段高低點' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-market-structure'><b>ICT Market Structure（市場結構）</b></a><br>標出結構突破（BOS）、特性轉變（CHoCH）和市場結構轉換（MSS），並標示 HH、HL、LH、LL 波段高低點。</p>
+</td>
+</tr>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-liquidity-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels：買方流動性、賣方流動性和兩個等低點' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-liquidity-levels'><b>ICT Liquidity Levels（流動性價位）</b></a><br>標出買方與賣方流動性、等高點與等低點，以及流動性掃蕩，也能顯示更高週期的價位。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=wyckoff-accumulation-distribution'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-accumulation-distribution-card-960.webp' alt='Wyckoff Accumulation and Distribution：賣壓高潮之後的吸籌區間' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=wyckoff-accumulation-distribution'><b>Wyckoff Accumulation &amp; Distribution（威科夫吸籌與派發）</b></a><br>找出吸籌與派發結構，標示 SC、AR、ST、Spring、SOS 等事件，並追蹤 A 到 E 階段。</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/zh/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=wyckoff-vsa'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-vsa-card-960.webp' alt='Wyckoff Volume Spread Analysis：標為 Supply、Demand 和 No Demand 的 K 棒和成交量' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=wyckoff-vsa'><b>Wyckoff Volume Spread Analysis（VSA 量價分析）</b></a><br>比較成交量（努力）和價差（結果），標出需求、供應、無需求和無供應的 K 棒。</p>
+</td>
+</tr>
+</table>
+
+Charts by TradingView。其餘 23 個包括 FVG、開盤缺口、威科夫 Spring 與上衝等。網站的中文目前以簡體為主，下面的台股計算機是繁體。
 
 ## 台股計算機（繁體中文，免費、免註冊）
 
