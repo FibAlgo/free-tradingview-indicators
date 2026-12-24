@@ -75,7 +75,7 @@ Charts by TradingView
 | [Fibonacci Retracement Calculator](https://fibalgo.com/tools/fibonacci-retracement-calculator) | Retracement levels and extension targets from a swing high and low. |
 | [Prop Firm Drawdown Calculator](https://fibalgo.com/tools/prop-firm-drawdown-calculator) | Daily loss and maximum drawdown limits in dollars, and how many full-risk losses fit inside them. |
 | [Trading Sessions & Killzones](https://fibalgo.com/tools/trading-sessions-killzones) | Trading sessions and ICT killzones in your local time, and which ones are open now. |
-| [COT Report](https://fibalgo.com/tools/cot-report) | Net positions and the 52-week COT index for 40 futures markets, from the CFTC's weekly report. |
+| [COT Report](https://fibalgo.com/tools/cot-report) | Net positions and the 52-week COT index for 40 futures markets, from the CFTC's twice-weekly report. Data and Python code: [cot-index](https://github.com/FibAlgo/cot-index). |
 
 The position size, risk/reward, Fibonacci, drawdown and session tools are also in German, Spanish, French, Italian, Polish, Romanian, Turkish, Arabic, Vietnamese and Indonesian. To put the position size or risk/reward calculator on your own website, open it and use its **Embed** button.
 
