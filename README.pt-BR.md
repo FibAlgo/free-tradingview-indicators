@@ -46,6 +46,20 @@ O painel guarda no máximo cerca de 200 dias, então os números acima somam doi
 
 <p><a href='https://br.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir no TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/pt/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_pt'>Explicação em português</a></p>
 
+### Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)
+
+O RSI volta a ficar acima de 30. O que o preço faz depois? Escolha esse evento, ou um dos outros dois, e a tabela no seu gráfico mostra o que o preço fez `h` candles depois (você define `h`), ao lado da média de todos os candles. Ela também avisa quando a diferença pode ser obra do acaso.
+
+**No gráfico de 1 hora, depois desse evento o preço ficou mais alto com um pouco mais de frequência, mas em média não subiu mais do que o normal.** Lemos a tabela dez vezes: ouro, EURUSD, GBPUSD, NAS100 e Bitcoin, dois períodos em cada um, cerca de oito anos por mercado (seis no Bitcoin). Dez candles depois de o RSI voltar a ficar acima de 30, o preço estava mais alto em cerca de 54% de 2.632 casos, contra 51% para todos os candles. O movimento médio foi de +0,01 ATR, contra +0,04 ATR em todos os candles.
+
+<a href='https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.png' alt='O RSI (14) volta a ficar acima de 30 em gráficos de 1 hora de ouro, EURUSD, GBPUSD, NAS100 e Bitcoin, 2.632 vezes no total. Dez horas depois, o preço estava mais alto em cerca de 54% dos casos, contra cerca de 51% para qualquer hora. O movimento médio foi de +0,01 ATR, contra +0,04 ATR para qualquer hora. O preço subiu com um pouco mais de frequência, mas a queda média foi maior que a alta média, então altas e quedas quase se anularam. Cerca de oito anos de dados, seis no Bitcoin, até 24 de dezembro de 2026. É uma contagem do passado, não um sinal de compra.' width='720'></a>
+
+**Um único gráfico pode contar outra história.** Em nove das dez leituras, a tabela mostrou DIFFERENCE NOT SIGNIFICANT: o acaso pode explicar a diferença entre os movimentos médios. Na décima, EURUSD desde 2023, a tabela marcou a diferença como fora do intervalo de 95%: +0,34 ATR contra −0,03 ATR em todos os candles. Nos quatro anos anteriores, o mesmo mercado deu −0,17 ATR contra −0,05 ATR. No gráfico de 15 minutos do ouro, com dados até 24 de dezembro de 2026 (ali, dez candles são apenas duas horas e meia), os números do mesmo evento foram ruins: o preço estava mais alto em 42% de 237 casos, contra 48% para todos os candles, e o movimento médio foi de −0,40 ATR contra −0,08 ATR. A tabela também marcou essa diferença como fora do intervalo de 95%. Ali testamos os três eventos, e a tabela só marcou este. Quanto mais gráficos e eventos você testar, mais fácil é encontrar um assim por puro acaso.
+
+**Teste você mesmo:** abra um gráfico de 1 hora e escolha `RSI crosses up through 30` em “Event”. O plano gratuito carrega ali cerca de 210 dias de negociação, então seus números serão diferentes dos nossos e vão oscilar mais. O candle aberto também entra na conta, por isso os números mais recentes podem mudar até ele fechar. É estatística do passado, não um sinal de compra ou venda.
+
+[Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
@@ -84,13 +98,7 @@ O painel guarda no máximo cerca de 200 dias, então os números acima somam doi
 
 Charts by TradingView
 
-### Mais scripts de código aberto
-
-- **Event Stats: Up-Rate After Events vs Base Rate (estatística de eventos)** ([Abrir no TradingView](https://br.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): escolha um de três eventos, por exemplo o RSI voltar a ficar acima de 30. A tabela mostra o que o preço fez `h` candles depois (você define `h`), ao lado da média de todos os candles, e avisa quando a diferença pode ser obra do acaso. Inclui o candle aberto, então os números mais recentes podem mudar até ele fechar. É estatística, não um sinal nem uma previsão.
-
-  Ouro, 15 minutos, até 24 de dezembro de 2026: dez candles depois de o RSI voltar a cruzar o nível 30 para cima, o preço estava mais alto em 42% de 237 casos, contra 48% para todos os candles. A queda média foi de 0,40 ATR, contra 0,08 ATR em todos os candles. O painel indica que a diferença entre os movimentos médios ficou fora do intervalo de 95%, não a diferença entre os percentuais de alta. Os outros dois eventos não se destacaram. Em três testes, um pode se destacar por acaso.
-
-  No gráfico de 1 hora o resultado é outro. Nele lemos o painel dez vezes com o mesmo evento: em ouro, EURUSD, GBPUSD, NAS100 e Bitcoin, dois períodos em cada um, cerca de oito anos por mercado (seis no Bitcoin). Dez candles depois, o preço estava mais alto em cerca de 54% de 2.632 casos, contra 51% para todos os candles. Mas o movimento médio não foi maior: +0,01 ATR, contra +0,04 ATR em todos os candles. O painel só destacou uma das dez leituras, a do EURUSD desde 2023: +0,34 ATR contra −0,03 ATR. Nos quatro anos anteriores, o EURUSD deu −0,17 ATR contra −0,05 ATR.
+### Biblioteca Pine
 
 - **ClosedBarFib (biblioteca Pine)** ([Abrir no TradingView](https://br.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Código](libraries/closedbarfib.pine)): funções para trabalhar com Fibonacci em candles fechados: preço de cada nível, razão de retração, zona Inside ou Beyond e atualização do swing com pivôs alternados.
 

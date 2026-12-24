@@ -46,6 +46,20 @@ El panel guarda como máximo unos 200 días, así que las cifras de arriba suman
 
 <p><a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir en TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/es/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
 
+### Event Stats: Up-Rate After Events vs Base Rate (estadística de eventos)
+
+El RSI vuelve a subir por encima de 30. ¿Qué hace el precio después? Elige ese evento, o uno de los otros dos, y la tabla de tu gráfico muestra qué hizo el precio `h` velas después (tú eliges `h`), junto al promedio de todas las velas. También avisa cuando la diferencia puede deberse al azar.
+
+**En el gráfico de 1 hora, después de ese evento el precio estuvo más alto con algo más de frecuencia, pero en promedio no subió más de lo habitual.** Leímos la tabla diez veces: oro, EURUSD, GBPUSD, NAS100 y Bitcoin, dos periodos en cada uno, unos ocho años por mercado (seis en Bitcoin). Diez velas después de que el RSI volviera a superar 30, el precio estaba más alto en cerca del 54 % de 2.632 casos, frente al 51 % para todas las velas. El movimiento medio fue de +0,01 ATR, frente a +0,04 ATR en todas las velas.
+
+<a href='https://es.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.png' alt='El RSI (14) vuelve a superar 30 en gráficos de 1 hora de oro, EURUSD, GBPUSD, NAS100 y Bitcoin, 2.632 veces en total. Diez horas después, el precio estaba más alto en cerca del 54 % de los casos, frente a cerca del 51 % para cualquier hora. El movimiento medio fue de +0,01 ATR, frente a +0,04 ATR para cualquier hora. El precio subió un poco más a menudo, pero la caída media fue mayor que la subida media, así que las subidas y las bajadas casi se compensaron. Unos ocho años de datos, seis en Bitcoin, hasta el 24 de diciembre de 2026. Es un recuento del pasado, no una señal de compra.' width='720'></a>
+
+**Un solo gráfico puede contar otra historia.** En nueve de las diez lecturas, la tabla mostró DIFFERENCE NOT SIGNIFICANT: el azar puede explicar la diferencia entre los movimientos medios. En la décima, EURUSD desde 2023, la tabla marcó la diferencia como fuera del intervalo del 95 %: +0,34 ATR frente a −0,03 ATR en todas las velas. En los cuatro años anteriores, el mismo mercado dio −0,17 ATR frente a −0,05 ATR. En el gráfico del oro de 15 minutos, con datos hasta el 24 de diciembre de 2026 (ahí diez velas son solo dos horas y media), las cifras del mismo evento fueron malas: el precio estaba más alto en el 42 % de 237 casos, frente al 48 % para todas las velas, y el movimiento medio fue de −0,40 ATR frente a −0,08 ATR. La tabla también marcó esa diferencia como fuera del intervalo del 95 %. Allí probamos los tres eventos y la tabla solo marcó este. Cuantos más gráficos y eventos pruebes, más fácil es que el azar te dé uno así.
+
+**Pruébalo:** abre un gráfico de 1 hora y elige `RSI crosses up through 30` en “Event”. El plan gratuito carga ahí unos 210 días de mercado, así que tus cifras serán distintas de las nuestras y variarán más. La vela abierta también cuenta, por lo que las cifras más recientes pueden cambiar hasta que cierre. Es estadística del pasado, no una señal de compra ni de venta.
+
+[Abrir en TradingView](https://es.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
@@ -84,13 +98,7 @@ El panel guarda como máximo unos 200 días, así que las cifras de arriba suman
 
 Charts by TradingView
 
-### Más scripts de código abierto
-
-- **Event Stats: Up-Rate After Events vs Base Rate (estadística de eventos)** ([Abrir en TradingView](https://es.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Código](indicators/event-stats-up-rate.pine)): elige uno de tres eventos, por ejemplo, que el RSI vuelva a subir por encima de 30. La tabla muestra qué hizo el precio `h` velas después (tú eliges `h`), junto a la media de todas las velas, y avisa cuando la diferencia puede deberse al azar. Incluye la vela abierta, así que las cifras más recientes pueden cambiar hasta que cierre. Es estadística, no una señal ni un pronóstico.
-
-  Oro, 15 minutos, hasta el 24 de diciembre de 2026: diez velas después de que el RSI volviera a superar 30, el precio estaba más alto en el 42 % de 237 casos, frente al 48 % para todas las velas. De media bajó 0,40 ATR, frente a 0,08 ATR en todas las velas. El panel señala que la diferencia entre los movimientos medios queda fuera del intervalo del 95 %, no la diferencia entre los porcentajes de subidas. Los otros dos eventos no destacaron. Con tres pruebas, una puede destacar por azar.
-
-  En el gráfico de 1 hora el resultado es otro. Ahí leímos el panel diez veces con el mismo evento: en oro, EURUSD, GBPUSD, NAS100 y Bitcoin, dos periodos en cada uno, unos ocho años por mercado (seis en Bitcoin). Diez velas después, el precio estaba más alto en cerca del 54 % de 2.632 casos, frente al 51 % para todas las velas. Pero el movimiento medio no fue mayor: +0,01 ATR, frente a +0,04 ATR en todas las velas. El panel solo destacó una de las diez lecturas, la de EURUSD desde 2023: +0,34 ATR frente a −0,03 ATR. En los cuatro años anteriores, EURUSD dio −0,17 ATR frente a −0,05 ATR.
+### Librería de Pine
 
 - **ClosedBarFib (librería de Pine)** ([Abrir en TradingView](https://es.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Código](libraries/closedbarfib.pine)): funciones para trabajar con Fibonacci en velas cerradas: precio de cada nivel, ratio de retroceso, zona Inside o Beyond y actualización del swing con pivotes alternos.
 

@@ -46,6 +46,20 @@
 
 <p><a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 
+### Event Stats: Up-Rate After Events vs Base Rate（事件統計）
+
+RSI 重新升破 30，接下來價格會怎麼走？在指標裡選這個事件（另外還有兩個可選），你圖上的表格就會統計之後第 `h` 根 K 棒（`h` 可以自己設定）時價格怎麼走，並和全部 K 棒的平均值放在一起。如果差別可能只是運氣，表格也會直接寫出來。
+
+**1 小時圖上，RSI 重新升破 30 之後，上漲的比例略高，平均卻沒多漲。** 我們在黃金、EURUSD、GBPUSD、NAS100 和比特幣上各統計了兩段歷史資料，總共十組，每個商品合計約八年（比特幣約六年）。RSI 重新升破 30 之後的第 10 根 K 棒，2,632 次裡，價格比升破時更高的約占 54%，全部 K 棒是 51%；平均漲跌幅是 +0.01 ATR，全部 K 棒是 +0.04 ATR。
+
+<a href='https://tw.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.zh-TW.png' alt='RSI (14) 重新升破 30 之後 10 小時的統計：黃金、EURUSD、GBPUSD、NAS100 和比特幣的 1 小時圖，合計 2,632 次。10 小時後，價格比升破時更高的約占 54%，全部 K 棒則約為 51%。平均漲跌幅為 +0.01 ATR，全部 K 棒為 +0.04 ATR。上漲次數略多，但跌的時候平均跌得更多，漲跌大致抵銷。資料約八年，比特幣約六年，截至 2026 年 12 月 24 日。這是歷史統計，不是買進訊號。' width='720'></a>
+
+**只看一張圖，結論可能完全不同。** 十組裡有九組，表格寫的都是 DIFFERENCE NOT SIGNIFICANT，也就是說，平均漲跌幅的差別可能只是運氣。剩下一組是 EURUSD 2023 年以來，表格標為超出 95% 範圍：+0.34 ATR，全部 K 棒是 −0.03 ATR。再往前四年，同一個商品卻是 −0.17 ATR，全部 K 棒是 −0.05 ATR。換到黃金 15 分鐘圖（到 2026 年 12 月 24 日，10 根 K 棒只有兩個半小時），同一個事件的數字卻不好看：237 次裡，價格更高的只占 42%，全部 K 棒是 48%；平均跌 0.40 ATR，全部 K 棒平均跌 0.08 ATR。這個差別，表格也標為超出 95% 範圍。在這張圖上，三個事件我們都試了，只有這一個被標出來。試的圖和事件越多，就越容易剛好遇到這樣一個。
+
+**自己試試看：** 打開 1 小時圖，把「Event」設為 `RSI crosses up through 30`。免費方案在 1 小時圖上大約能載入 210 個交易日，所以你的數字會和我們的不同，波動也更大。還沒收盤的 K 棒也會算進去，所以最新的數字在收盤前可能會變。這是歷史統計，不是買賣訊號。
+
+[在 TradingView 開啟](https://tw.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [程式碼](indicators/event-stats-up-rate.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
@@ -84,13 +98,7 @@
 
 Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的習慣相反。
 
-### 更多開源腳本
-
-- **Event Stats: Up-Rate After Events vs Base Rate（事件統計）**（[在 TradingView 開啟](https://tw.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [程式碼](indicators/event-stats-up-rate.pine)）：從三個事件裡選一個，例如 RSI 重新升破 30。表格顯示之後第 `h` 根 K 棒（`h` 可以自己設定）時價格怎麼走，並和全部 K 棒的平均值放在一起；如果差別可能只是運氣，它會直接寫出來。還沒收盤的 K 棒也會算進去，所以最新的數字在收盤前可能會變。這是歷史統計，不是買賣訊號。
-
-  黃金 15 分鐘圖，歷史資料到 2026 年 12 月 24 日，RSI 重新升破 30 之後的第 10 根 K 棒：237 次裡，價格比訊號出現時更高的占 42%，全部 K 棒則是 48%；平均跌 0.40 ATR，全部 K 棒平均跌 0.08 ATR。超出 95% 範圍的是平均漲跌幅之差，不是上漲的比例：在這張圖上，這個訊號之後的表現比平均水準更差，而不是更好。另外兩個事件和平均水準沒有明顯差別；總共試了三個，剛好有一個超出範圍也不奇怪。
-
-  換到 1 小時圖，結果又不一樣。同樣是 RSI 重新升破 30，我們在黃金、EURUSD、GBPUSD、NAS100 和比特幣上各統計了兩段歷史資料，總共十組，每個商品合計約八年（比特幣約六年）。訊號之後的第 10 根 K 棒，2,632 次裡，價格比訊號出現時更高的約占 54%，全部 K 棒是 51%；但平均下來並沒有漲得更多：+0.01 ATR，全部 K 棒是 +0.04 ATR。十組裡，表格只標出一組超出 95% 範圍：EURUSD 2023 年以來，+0.34 ATR，全部 K 棒是 −0.03 ATR。再往前四年，EURUSD 卻是 −0.17 ATR，全部 K 棒是 −0.05 ATR。
+### Pine 函式庫
 
 - **ClosedBarFib（Pine 函式庫）**（[在 TradingView 開啟](https://tw.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [程式碼](libraries/closedbarfib.pine)）：一組以已收盤 K 棒計算斐波那契的函式，可算出回撤價位和回撤比率、判斷 Inside / Beyond，以及更新高低交替的波段點。
 

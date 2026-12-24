@@ -46,6 +46,20 @@
 
 <p><a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 
+### Event Stats: Up-Rate After Events vs Base Rate（事件统计）
+
+RSI 重新升破 30，接下来价格会怎么走？在指标里选这个事件（另外还有两个可选），你图上的表格就会统计之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的平均值放在一起。如果差别可能只是运气，表格也会直接写出来。
+
+**1 小时图上，RSI 重新升破 30 之后，上涨的比例略高，平均却没多涨。** 我们在黄金、EURUSD、GBPUSD、NAS100 和比特币上各统计了两段历史数据，一共十组，每个品种合计约八年（比特币约六年）。RSI 重新升破 30 之后的第 10 根 K 线，2,632 次里，价格比升破时更高的约占 54%，全部 K 线是 51%；平均涨跌幅是 +0.01 ATR，全部 K 线是 +0.04 ATR。
+
+<a href='https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.zh-CN.png' alt='RSI (14) 重新升破 30 之后 10 小时的统计：黄金、EURUSD、GBPUSD、NAS100 和比特币的 1 小时图，合计 2,632 次。10 小时后，价格比升破时更高的约占 54%，全部 K 线则约为 51%。平均涨跌幅为 +0.01 ATR，全部 K 线为 +0.04 ATR。上涨次数略多，但跌的时候平均跌得更多，涨跌基本抵消。数据约八年，比特币约六年，截至 2026 年 12 月 24 日。这是历史统计，不是买入信号。' width='720'></a>
+
+**只看一张图，结论可能完全不同。** 十组里有九组，表格写的都是 DIFFERENCE NOT SIGNIFICANT，也就是说，平均涨跌幅的差别可能只是运气。剩下一组是 EURUSD 2023 年以来，表格标为超出 95% 范围：+0.34 ATR，全部 K 线是 −0.03 ATR。再往前四年，同一个品种却是 −0.17 ATR，全部 K 线是 −0.05 ATR。换到黄金 15 分钟图（截至 2026 年 12 月 24 日，10 根 K 线只有两个半小时），同一个事件的数字却不好看：237 次里，价格更高的只占 42%，全部 K 线是 48%；平均跌 0.40 ATR，全部 K 线平均跌 0.08 ATR。这个差别，表格也标为超出 95% 范围。在这张图上，三个事件我们都试了，只有这一个被标出来。试的图和事件越多，就越容易碰巧遇到这样一个。
+
+**自己试试：** 打开 1 小时图，把 “Event” 设为 `RSI crosses up through 30`。免费套餐在 1 小时图上大约能加载 210 个交易日，所以你的数字会和我们的不同，波动也更大。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。这是历史统计，不是买卖信号。
+
+[在 TradingView 上打开](https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [代码](indicators/event-stats-up-rate.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
@@ -84,13 +98,7 @@
 
 Charts by TradingView
 
-### 更多开源脚本
-
-- **Event Stats: Up-Rate After Events vs Base Rate（事件统计）**（[在 TradingView 上打开](https://cn.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [代码](indicators/event-stats-up-rate.pine)）：从三个事件里选一个，比如 RSI 重新升破 30。表格显示之后第 `h` 根 K 线（`h` 可设置）时价格怎么走，并与全部 K 线的平均值放在一起；如果差别可能只是运气，它会直接写出来。未收盘的 K 线也计算在内，最新的数字在收盘前可能变化。仅供统计，不是买卖信号。
-
-  黄金 15 分钟图，历史数据截至 2026 年 12 月 24 日，RSI 重新升破 30 之后的第 10 根 K 线：237 次里，价格比信号出现时更高的占 42%，全部 K 线则是 48%；平均跌 0.40 ATR，全部 K 线平均跌 0.08 ATR。超出 95% 范围的是平均涨跌幅之差，不是上涨的比例：在这张图上，这个信号之后的表现比平均水平更差，而不是更好。另外两个事件和平均水平没有明显差别；一共试了三个，碰巧有一个超出范围也不奇怪。
-
-  换到 1 小时图，结果又不一样。同样是 RSI 重新升破 30，我们在黄金、EURUSD、GBPUSD、NAS100 和比特币上各统计了两段历史数据，一共十组，每个品种合计约八年（比特币约六年）。信号之后的第 10 根 K 线，2,632 次里，价格比信号出现时更高的约占 54%，全部 K 线是 51%；但平均下来并没有涨得更多：+0.01 ATR，全部 K 线是 +0.04 ATR。十组里，表格只标出一组超出 95% 范围：EURUSD 2023 年以来，+0.34 ATR，全部 K 线是 −0.03 ATR。再往前四年，EURUSD 却是 −0.17 ATR，全部 K 线是 −0.05 ATR。
+### Pine 库
 
 - **ClosedBarFib（Pine 库）**（[在 TradingView 上打开](https://cn.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [代码](libraries/closedbarfib.pine)）：一组基于已收盘 K 线的斐波那契纯函数，用于计算回撤位价格和回撤比率、判断 Inside / Beyond、更新高低交替的摆动点。
 

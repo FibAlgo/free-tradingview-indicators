@@ -46,6 +46,20 @@ The panel holds about 200 days at most, so the counts above join two stretches: 
 
 <p><a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Open on TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Code</a></p>
 
+### Event Stats: Up-Rate After Events vs Base Rate
+
+RSI crosses back above 30. What does price do next? Choose that event, or one of two others, and the table on your chart shows what price did `h` bars later (you set `h`), next to the average of all candles. It also says when the difference could be luck.
+
+**On 1-hour charts, price was up a little more often after it, but on average it didn’t gain more.** We read the table ten times: gold, EURUSD, GBPUSD, NAS100 and Bitcoin, two periods each, about eight years per market (six for Bitcoin). Ten candles after RSI crossed back above 30, price was higher in about 54% of 2,632 cases, compared with 51% for all candles. The average move was +0.01 ATR, compared with +0.04 ATR for all candles.
+
+<a href='https://www.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/'><img src='assets/rsi-30-five-markets-ten-hours-later.png' alt='RSI (14) crossing back above 30 on 1-hour charts of gold, EURUSD, GBPUSD, NAS100 and Bitcoin, 2,632 times in total. Ten hours later price was higher in about 54% of cases, against about 51% for any hour. The average move was +0.01 ATR, against +0.04 ATR for any hour. Price rose a little more often, but the average fall was bigger than the average rise, so ups and downs nearly cancelled out. About eight years of data, six for Bitcoin, up to 24 December 2026. A count of the past, not a signal to buy.' width='720'></a>
+
+**A single chart can tell a different story.** In nine of the ten readings, the table said DIFFERENCE NOT SIGNIFICANT: luck could explain the gap in average moves. The tenth, EURUSD since 2023, was marked as outside the 95% range: +0.34 ATR against −0.03 ATR for all candles. In the four years before, the same market gave −0.17 ATR against −0.05 ATR. On 15-minute gold up to December 24, 2026, where ten candles are only two and a half hours, the same event looked bad: price was higher in 42% of 237 cases, compared with 48% for all candles, and the average move was −0.40 ATR against −0.08 ATR. The table marked that gap as outside the 95% range too. We tried all three events there, and only this one was marked. The more charts and events you try, the easier it is for luck to hand you one like that.
+
+**Try it:** open a 1-hour chart and set “Event” to `RSI crosses up through 30`. The free plan loads about 210 trading days there, so your numbers will differ from ours and jump around more. The open bar is included, so the newest figures can change until it closes. This counts the past; it is not a signal to buy or sell.
+
+[Open on TradingView](https://www.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Code](indicators/event-stats-up-rate.pine)
+
 <table>
 <tr>
 <td width='50%' valign='top'>
@@ -84,13 +98,7 @@ The panel holds about 200 days at most, so the counts above join two stretches: 
 
 Charts by TradingView
 
-### More scripts
-
-- **Event Stats: Up-Rate After Events vs Base Rate** ([Open on TradingView](https://www.tradingview.com/script/XTglp3NU-Event-Stats-Up-Rate-After-Events-vs-Base-Rate-History-Only/) · [Code](indicators/event-stats-up-rate.pine)): Pick one of three events, for example RSI crossing back above 30. The table shows what price did `h` bars later, next to the average of all candles, and says when the difference could be luck. The open bar is included, so the newest figures can change until it closes. Not a signal or forecast.
-
-  On 15-minute gold through December 24, 2026, ten candles after RSI crossed back above 30, price was higher in 42% of 237 cases, compared with 48% for all candles. The **average move** was down 0.40 ATR, compared with a drop of 0.08 ATR for all candles. The panel flags the difference in average moves, not the percentage, as outside the 95% range. The other two events didn’t stand out. With three tries, one flag can still be luck.
-
-  On 1-hour charts the result was different. We read the panel ten times with the same event: gold, EURUSD, GBPUSD, NAS100 and Bitcoin, two periods each, about eight years per market (six for Bitcoin). Ten candles after the signal, price was higher in about 54% of 2,632 cases, compared with 51% for all candles. But the **average move** was no bigger: +0.01 ATR, compared with +0.04 ATR for all candles. The panel flagged only one of the ten readings, EURUSD since 2023: +0.34 ATR, compared with −0.03 ATR. In the four years before, EURUSD gave −0.17 ATR, compared with −0.05 ATR.
+### Pine library
 
 - **ClosedBarFib**, library ([Open on TradingView](https://www.tradingview.com/script/q6l3c7Mr-ClosedBarFib/) · [Code](libraries/closedbarfib.pine)): Pure helper functions for closed-bar Fibonacci work: level price, retracement ratio, Inside/Beyond zone, alternating-pivot swing update.
 
