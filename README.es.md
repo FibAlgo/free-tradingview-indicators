@@ -11,8 +11,8 @@ Material educativo, no es asesoramiento financiero. No todos los scripts usan so
 <table>
 <tr>
 <td width='50%' valign='top'>
-<a href='https://es.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail en un gráfico: precio de referencia, stop en -1R y niveles 1R, 2R y 3R' width='100%'></a>
-<p><b>Risk &amp; Reward Guardrail (tamaño de posición y riesgo)</b><br>Calcula el tamaño de la posición con el saldo de tu cuenta, el riesgo por operación y la distancia al stop. Muestra un límite de pérdida diaria según el porcentaje que elijas y marca 1R, 2R y 3R con el ATR de velas cerradas. No lee tus operaciones reales ni da señales de compra o venta. Si tu cuenta o el símbolo no están en dólares, escribe el tipo de cambio en la configuración.</p>
+<a href='https://es.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail en un gráfico: precio de referencia, stop loss en -1R y take profit en 1R, 2R y 3R' width='100%'></a>
+<p><b>Risk &amp; Reward Guardrail (tamaño de posición y riesgo)</b><br>Calcula el tamaño de la posición con el saldo de tu cuenta, el riesgo por operación y la distancia al stop. Muestra un límite de pérdida diaria según el porcentaje que elijas. También marca el stop loss en -1R y los niveles de take profit en 1R, 2R y 3R, calculados con el ATR de velas cerradas. No lee tus operaciones reales ni da señales de compra o venta. Si tu cuenta o el símbolo no están en dólares, escribe el tipo de cambio en la configuración.</p>
 <p><a href='https://es.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>Abrir en TradingView</a> · <a href='indicators/risk-reward-guardrail.pine'>Código</a> · <a href='https://fibalgo.com/es/library/risk-reward-guardrail?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
 </td>
 <td width='50%' valign='top'>
@@ -62,7 +62,41 @@ Charts by TradingView
 
 ## Más contenido gratis
 
-- **29 indicadores gratis más, de código cerrado:** estructura de mercado, order blocks, FVG, barridos de liquidez, fases de Wyckoff y otros. [Crea una cuenta gratis en FibAlgo](https://fibalgo.com/es/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_es) y ábrelos desde [la biblioteca](https://fibalgo.com/es/library?utm_source=github&utm_medium=referral&utm_campaign=readme_es). Cada uno tiene su explicación en español.
+**29 indicadores gratis más, de código cerrado.** [Crea una cuenta gratis en FibAlgo](https://fibalgo.com/es/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_es) y ábrelos desde [la biblioteca](https://fibalgo.com/es/library?utm_source=github&utm_medium=referral&utm_campaign=readme_es); cada uno tiene su explicación en español. Seis de ellos:
+
+<table>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/es/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-killzones-sessions'><img src='https://fibalgo.com/images/showcase/v2/ict-killzones-sessions-card-960.webp' alt='ICT Killzones and Sessions en un gráfico: cajas de las killzones de Asia, Londres y Nueva York mañana' width='100%'></a>
+<p><a href='https://fibalgo.com/es/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-killzones-sessions'><b>ICT Killzones &amp; Sessions</b></a><br>Dibuja en hora de Nueva York las cuatro killzones ICT: Asia 20:00–00:00, Londres 02:00–05:00, NY AM 08:30–11:00 y NY PM 13:30–16:00.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/es/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-order-blocks'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks en un gráfico: un order block bajista y otro roto que pasó a ser breaker block' width='100%'></a>
+<p><a href='https://fibalgo.com/es/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-order-blocks'><b>ICT Order Blocks</b></a><br>Detecta order blocks ICT, convierte los fallidos en breaker blocks, sigue su mitigación y puntúa la fuerza de cada bloque.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/es/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-market-structure'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure en un gráfico: líneas de CHoCH, MSS y BOS, con puntos de giro marcados como LL, HL y HH' width='100%'></a>
+<p><a href='https://fibalgo.com/es/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-market-structure'><b>ICT Market Structure</b></a><br>Marca break of structure (BOS), change of character (CHoCH) y market structure shift (MSS), con puntos de giro HH, HL, LH y LL.</p>
+</td>
+</tr>
+<tr>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/es/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-midnight-open'><img src='https://fibalgo.com/images/showcase/v2/ict-midnight-open-card-960.webp' alt='ICT Midnight Open and True Day en un gráfico: la línea de Midnight Open a las 00:00 y la de Globex Open a las 18:00' width='100%'></a>
+<p><a href='https://fibalgo.com/es/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-midnight-open'><b>ICT Midnight Open &amp; True Day</b></a><br>Marca el Midnight Open de las 00:00 (hora de Nueva York), llamado habitualmente True Day Open en ICT, y el Globex Open de las 18:00.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/es/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-liquidity-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels en un gráfico: línea de buy side, línea de sell side y dos equal lows' width='100%'></a>
+<p><a href='https://fibalgo.com/es/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=ict-liquidity-levels'><b>ICT Liquidity Levels</b></a><br>Mapea la liquidez buy side y sell side, equal highs y equal lows, y los barridos de liquidez, también desde temporalidades mayores.</p>
+</td>
+<td width='33%' valign='top'>
+<a href='https://fibalgo.com/es/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=wyckoff-vsa'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-vsa-card-960.webp' alt='Wyckoff Volume Spread Analysis en un gráfico: barras marcadas como Supply, Demand y No Demand, con su volumen' width='100%'></a>
+<p><a href='https://fibalgo.com/es/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme_es&utm_content=wyckoff-vsa'><b>Wyckoff Volume Spread Analysis</b></a><br>Compara volumen (esfuerzo) y spread (resultado) y etiqueta barras de demanda, oferta, no demand y no supply.</p>
+</td>
+</tr>
+</table>
+
+Charts by TradingView. Los otros 23 cubren fair value gaps, opening gaps, acumulación de Wyckoff y más.
+
 - **Guías en español:** [Qué es un FVG y qué es un order block](https://fibalgo.com/es/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Liquidez: cómo reconocer un barrido](https://fibalgo.com/es/education/liquidity-sweep?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Método Wyckoff, fases A a E](https://fibalgo.com/es/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Fibonacci en trading](https://fibalgo.com/es/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [30 patrones de velas japonesas, con PDF gratis](https://fibalgo.com/es/education/candlestick-patterns-cheat-sheet?utm_source=github&utm_medium=referral&utm_campaign=readme_es)
 - **Calculadoras en el navegador, sin cuenta:** [Lotaje y tamaño de posición](https://fibalgo.com/es/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) (cuentas en dólares) · [Lotaje de oro, XAUUSD](https://fibalgo.com/es/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Valor del pip](https://fibalgo.com/es/tools/pip-value-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Riesgo/beneficio](https://fibalgo.com/es/tools/risk-reward-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Fibonacci](https://fibalgo.com/es/tools/fibonacci-retracement-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Drawdown para cuentas de fondeo](https://fibalgo.com/es/tools/prop-firm-drawdown-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Puntos pivote](https://fibalgo.com/es/tools/pivot-point-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [Horarios del mercado y killzones](https://fibalgo.com/es/tools/trading-sessions-killzones?utm_source=github&utm_medium=referral&utm_campaign=readme_es)
 - **Para practicar, sin cuenta:** [Simulador de trading](https://fibalgo.com/es/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_es) · [¿Cuál es el gráfico real?](https://fibalgo.com/es/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_es)
