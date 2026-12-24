@@ -2,11 +2,11 @@
 
 [English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · **简体中文** · [繁體中文](README.zh-TW.md)
 
-本仓库包含 8 个开源指标和 1 个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。
+本仓库收录免费的开源指标和一个 Pine 库，全部用 Pine Script v6 编写，由 [FibAlgo](https://cn.tradingview.com/u/FibAlgo/) 发布在 TradingView 上，采用 MPL-2.0 许可证。
 
 **其中 4 个指标自带对照组，看结果是不是比碰运气强。** 昨日和上周高低点：和抛硬币比。Measured Move：和随机画的区域比。威科夫因果法则：和反方向、同样距离的目标比。Event Stats：和全部 K 线的平均涨跌幅比。
 
-**本仓库里的指标全部免费，不用注册 FibAlgo 账号。** 另外还有 **29 个免费指标**，包括订单块、FVG 和市场结构，代码不公开，注册[免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)后从[指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)打开：填邮箱、收 6 位验证码，不用设密码。我们也卖付费指标。
+**本仓库里的指标全部免费，不用注册 FibAlgo 账号。** 另外还有**更多免费指标**，包括 Killzone、银弹和威科夫吸筹，代码不公开，注册[免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)后从[指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)打开：填邮箱、收 6 位验证码，不用设密码。我们也卖付费指标。
 
 仅供学习和分析，不构成投资建议。
 
@@ -38,6 +38,34 @@
 **自己试试：** 把指标加到 1 小时图上，打开设置，在 “Time zone for all windows” 里依次输入上表的时区，写法要完全一样。换时区只改时间，不换市场。每次都看指标自己的表格里 “Asia > London”（伦敦盘扫亚盘区间）这一行的 “One side, closed back in” 一列。东京和迪拜没有夏令时，所以纽约夏令时期间，这两个时段会晚一小时：13:00–16:00 和 18:00–21:00。免费套餐在 1 小时图上大约能加载 210 个交易日，15 分钟图上大约只有 55 个，所以你的数字会和我们的不同。这只是快速对照，不是证明。
 
 **你图上的这个比例，会不会只是碰巧？** [用你自己的 K 线测一测](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，浏览器里就能跑，不用安装。网页会统计：伦敦盘只扫了亚盘区间的其中一边之后，收回区间内的比例，在你的 K 线上是多少，在只靠运气的随机行情里又是多少。需要 1 小时图或更小周期的 CSV：MT5 可以免费导出，TradingView 要 Plus 及以上套餐，网页里有步骤。用 MT5 文件的话，还要在网页里选这个文件用的是哪个时区，Killzone 的结果才会出来。手上没有文件？先点随机生成的图表，看看结果长什么样。文件只留在你的设备上。
+
+### ICT Order Blocks（订单块）
+
+订单块是强势行情启动前的最后一根反向 K 线。这个指标按那根 K 线的实体（不含影线）画出方框，最多给五颗星。之后如果有 K 线收盘穿过方框的另一侧，方框会转为突破块（Breaker Block）。星级和下面的百分比，是给那根强势 K 线打分：实体多大、影线多短、有没有留下 FVG、成交量是否放大。**80% 是评分，不是有 80% 的概率守得住。**
+
+<a href='https://cn.tradingview.com/script/TTeQ7rTf-FibAlgo-ICT-Order-Blocks/'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks：一个看跌订单块，以及被跌破后转成的突破块' width='720'></a>
+
+[在 TradingView 上打开](https://cn.tradingview.com/script/TTeQ7rTf-FibAlgo-ICT-Order-Blocks/) · [代码](indicators/ict-order-blocks.pine) · [中文说明](https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=order-blocks)
+
+**方框什么时候才会出现？那根强势 K 线收盘之后。** 强势，是指实体大于 K 线的平均波幅（14 根 K 线的 ATR），而且收盘要越过订单块。方框从订单块那根 K 线画起，也就是往回数一到十根。所以看历史图时，方框好像一直都在，其实当时谁也看不到。星级要等下一根 K 线收盘才确定。在那之前，星星后面带一个 +：还可能升，但不会降。影线进入方框算触及，收盘穿过另一侧（看涨订单块是收在下方）才算突破。代码不会偷看后面的 K 线：每一步只用当时已收盘的 K 线，也不取其他周期的数据。**不要拿历史图判断订单块准不准：** 图上最多保留十个方框，更早的会消失；突破块再被收盘穿过，也会消失。图上还看得到的订单块，都是还没被突破的；下面的统计把被突破的也算在内。
+
+**订单块比别的区域更守得住吗？这两份统计里看不出明显差别。** Trading Edge Journal 在标普 500 期货（ES）的 5 分钟图上统计了 11,282 个订单块：首次触及时守住的占 69.1%，同样高度的随机区域是 68.8%。守住，是指在 K 线收盘穿过另一侧之前，价格先离开了一个订单块的高度。我们用的是另一种规则，数据是 1974 年以来的周线汇率：价格回到订单块 2,461 次，其中 30.4% 在跌破订单块之前先创了新高（看跌订单块则反过来）；只靠运气的随机行情是 27.9% 到 31.3%。这两份统计用的都不是这个指标的规则，这些数字也都不是胜率。每个数字只和自己的对照组比。[更多统计，大多是别人做的](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md) · [用你自己的图表测订单块](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)
+
+**看星级，能知道哪些订单块守得住吗？** 我们的统计里看不出来。我们把这个指标的规则用在七个美元货币对的周线上（美联储汇率，最早从 1974 年开始）。价格回到看涨订单块之后，有多少次在跌破之前先创了新高？看跌订单块反过来算。
+
+| 星级 | 次数 | 先创新高 | 纯靠运气通常是 |
+|---|---:|---:|---:|
+| 四星和五星 | 1,517 | 13.2% | 11.2% 到 14.9% |
+| 一到三星 | 118 | 15.3% | 7.5% 到 19.4% |
+| 相差 | | −2.1 个百分点 | −6.8 到 +5.8 个百分点 |
+
+“通常”是指：在每次涨跌都由抛硬币决定的随机行情里，100 次有 95 次落在这个范围。**这些不是胜率：** 前高离得远，订单块的另一边离得近。也不是星越少越好：换成欧洲央行 1999 年以来的汇率，差别的方向正好相反，同样没有超出运气的范围。
+
+**这份统计说明不了什么：** 几个百分点的差别，这里可能看不出来。汇率没有成交量，所以星级里的成交量部分没有测到。星级确定之前就被价格触及的订单块没有算进来，一到三星的 557 个里有 428 个是这样。黄金、股票和日内图表也不包括在内。不要和上面的 30.4% 比，两边的规则不同。
+
+**为什么 TradingView 上显示源代码受保护？** 脚本发布之后，TradingView 不允许再改这一项。这里的代码和那边的第 3 版一字不差。
+
+**相关指标，代码不公开，注册 [FibAlgo 免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=order-blocks)就能用：** [FVG](https://fibalgo.com/zh/library/ict-fair-value-gaps?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=order-blocks) · [流动性水平](https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=order-blocks) · [市场结构](https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=order-blocks)
 
 ### Previous Day and Week High-Low Outcome Record（昨日、上周高低点记录）
 
@@ -124,7 +152,7 @@ Charts by TradingView
 
 ## 更多免费内容
 
-**另有 29 个免费指标，代码不公开。** [注册免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh)后可从[网站的指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)打开，每个指标都有中文说明。其中六个：
+**另外还有更多免费指标，代码不公开。** [注册免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh)后可从[网站的指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)打开，每个指标都有中文说明。其中六个：
 
 <table>
 <tr>
@@ -133,18 +161,18 @@ Charts by TradingView
 <p><a href='https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-killzones-sessions'><b>ICT Killzones &amp; Sessions（Killzone 时段）</b></a><br>按纽约时间框出亚盘、伦敦盘、纽约盘上午和下午四个 Killzone，并延伸各时段的高低点。</p>
 </td>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-order-blocks'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks：一个看跌订单块，以及被跌破后转成的突破块' width='100%'></a>
-<p><a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-order-blocks'><b>ICT Order Blocks（订单块）</b></a><br>识别订单块，把失效的转为突破块（Breaker Block），追踪缓解状态，并为每个订单块的强度评级。</p>
+<a href='https://fibalgo.com/zh/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-midnight-open'><img src='https://fibalgo.com/images/showcase/v2/ict-midnight-open-card-960.webp' alt='ICT Midnight Open and True Day：00:00 的 Midnight Open 线和 18:00 的 Globex Open 线' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-midnight-open'><b>ICT Midnight Open &amp; True Day（午夜开盘价）</b></a><br>标出纽约时间 00:00 的 Midnight Open（ICT 里通常说的 True Day Open）和 18:00 的 Globex Open。</p>
 </td>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-market-structure'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure：CHoCH、MSS 和 BOS 线，以及标为 LL、HL、HH 的摆动点' width='100%'></a>
-<p><a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-market-structure'><b>ICT Market Structure（市场结构）</b></a><br>标出结构突破（BOS）、特性转变（CHoCH）和市场结构转换（MSS），并标注 HH、HL、LH、LL 摆动点。</p>
+<a href='https://fibalgo.com/zh/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-key-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-key-levels-card-960.webp' alt='ICT Key Levels：前一日高点和低点、周开盘价和 Midnight Open' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-key-levels'><b>ICT Key Levels（关键价位）</b></a><br>画出前一日、前一周和前一月的高低点，日、周、月开盘价，Midnight Open，以及各交易时段的高低点。</p>
 </td>
 </tr>
 <tr>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-liquidity-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels：买方流动性、卖方流动性和两个等低点' width='100%'></a>
-<p><a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-liquidity-levels'><b>ICT Liquidity Levels（流动性水平）</b></a><br>标出买方与卖方流动性、等高点与等低点以及流动性扫荡，也可显示更高周期的水平。</p>
+<a href='https://fibalgo.com/zh/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-silver-bullet'><img src='https://fibalgo.com/images/showcase/v2/ict-silver-bullet-card-960.webp' alt='ICT Silver Bullet：10:00 到 11:00 的窗口，里面有一个 FVG' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=ict-silver-bullet'><b>ICT Silver Bullet（银弹）</b></a><br>按纽约时间标出银弹的三个小时（分别从 03:00、10:00 和 14:00 开始），并标出其中形成的 FVG。</p>
 </td>
 <td width='33%' valign='top'>
 <a href='https://fibalgo.com/zh/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=wyckoff-accumulation-distribution'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-accumulation-distribution-card-960.webp' alt='Wyckoff Accumulation and Distribution：抛售高潮之后的吸筹区间' width='100%'></a>
@@ -157,7 +185,7 @@ Charts by TradingView
 </tr>
 </table>
 
-Charts by TradingView。其余 23 个包括 FVG、开盘缺口、威科夫 Spring 与上冲等。
+Charts by TradingView。其他指标包括开盘缺口、Power of 3、威科夫 Spring 与上冲等。
 
 - **中文教程：** [ICT 交易是什么（附 Killzone 北京时间）](https://fibalgo.com/zh/education/ict-trading?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [FVG 与订单块的区别](https://fibalgo.com/zh/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [威科夫吸筹：A 至 E 阶段](https://fibalgo.com/zh/education/wyckoff-accumulation-schematic?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [斐波那契回撤：画法与实测结果](https://fibalgo.com/zh/education/fibonacci-trading-strategy-complete-guide?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)
 - **网页工具，无需注册：** [每日 K 线小游戏](https://fibalgo.com/zh/tools/chart-game?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [交易模拟器](https://fibalgo.com/zh/tools/trading-simulator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [手数计算器](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [全部工具](https://fibalgo.com/zh/tools?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)。英文界面：[黄金手数计算器](https://fibalgo.com/tools/gold-lot-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [COT 持仓报告](https://fibalgo.com/tools/cot-report?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)（[数据与 Python 代码](https://github.com/FibAlgo/cot-index/blob/main/README.zh-CN.md)）。繁体界面：[股票均价计算器](https://fibalgo.com/zh/tools/stock-average-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh) · [台股当冲计算器](https://fibalgo.com/zh/tools/taiwan-day-trade-calculator?utm_source=github&utm_medium=referral&utm_campaign=readme_zh)

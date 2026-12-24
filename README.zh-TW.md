@@ -2,11 +2,11 @@
 
 [English](README.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · **繁體中文**
 
-這裡有 8 個開源指標和 1 個 Pine 函式庫，全部用 Pine Script v6 撰寫，由 [FibAlgo](https://tw.tradingview.com/u/FibAlgo/) 發布在 TradingView 上，採用 MPL-2.0 授權。
+這裡收錄免費的開源指標和一個 Pine 函式庫，全部用 Pine Script v6 撰寫，由 [FibAlgo](https://tw.tradingview.com/u/FibAlgo/) 發布在 TradingView 上，採用 MPL-2.0 授權。
 
 **其中 4 個指標自帶對照組，看結果是不是比碰運氣好。** 昨日和上週高低點：和擲硬幣比。Measured Move：和隨機畫出的區域比。威科夫因果法則：和反方向、同樣距離的目標比。Event Stats：和全部 K 棒的平均漲跌幅比。
 
-**這裡的指標全部免費，不用註冊 FibAlgo 帳號。** 另外還有 **29 個免費指標**，包括訂單塊、FVG 和市場結構，原始碼不公開，註冊[免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)後從[指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)開啟：填電子郵件、收 6 位數驗證碼，不用設密碼。我們也賣付費指標。
+**這裡的指標全部免費，不用註冊 FibAlgo 帳號。** 另外還有**更多免費指標**，包括 Killzone、銀彈和威科夫吸籌，原始碼不公開，註冊[免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)後從[指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)開啟：填電子郵件、收 6 位數驗證碼，不用設密碼。我們也賣付費指標。
 
 僅供學習與分析，不構成投資建議。
 
@@ -38,6 +38,34 @@
 **自己試試：** 把指標加到 1 小時圖上，打開設定，在「Time zone for all windows」裡依序輸入上表的時區，寫法要完全一樣。換時區只改時間，不換市場。每次都看指標自己的表格裡「Asia > London」（倫敦盤掃過亞洲盤區間）這一列的「One side, closed back in」欄。東京和杜拜沒有夏令時間，所以紐約夏令時間期間，這兩個時段會晚一小時：13:00–16:00 和 18:00–21:00。免費方案在 1 小時圖上大約能載入 210 個交易日，15 分鐘圖上大約只有 55 個，所以你的數字會和我們的不同。這只是快速對照，不是證明。
 
 **你圖上的這個比例，會不會只是碰巧？** [用你自己的 K 棒測測看（簡體中文）](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)，在瀏覽器裡就能跑，不用安裝。網頁會統計：倫敦盤只掃過亞洲盤區間一邊之後收回區間內的比例，在你的 K 棒上是多少，在只靠運氣的隨機行情裡又是多少。需要 1 小時圖或更短週期的 CSV：MT5 可以免費匯出，TradingView 要 Plus 以上的方案，網頁裡有步驟。用 MT5 檔案的話，還要在網頁裡選這個檔案用的是哪個時區，Killzone 的結果才會出來。手邊沒有檔案？先點隨機產生的圖表，看看結果長什麼樣子。檔案只留在你的裝置上。
+
+### ICT Order Blocks（訂單塊）
+
+訂單塊是強勢行情啟動前的最後一根反向 K 棒。這個指標依那根 K 棒的實體（不含影線）畫出方框，最多給五顆星。之後如果有 K 棒收盤穿過方框的另一側，方框會轉為 Breaker Block（突破區塊）。星級和下面的百分比，是幫那根強勢 K 棒打分數：實體多大、影線多短、有沒有留下 FVG、成交量有沒有放大。**80% 是評分，不是有 80% 的機率守得住。**
+
+<a href='https://tw.tradingview.com/script/TTeQ7rTf-FibAlgo-ICT-Order-Blocks/'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks：一個看跌訂單塊，以及被跌破後轉成的 Breaker Block' width='720'></a>
+
+[在 TradingView 開啟](https://tw.tradingview.com/script/TTeQ7rTf-FibAlgo-ICT-Order-Blocks/) · [程式碼](indicators/ict-order-blocks.pine) · [中文說明（簡體）](https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks)
+
+**方框什麼時候才會出現？那根強勢 K 棒收盤之後。** 強勢，是指實體大於 K 棒的平均波幅（14 根 K 棒的 ATR），而且收盤要越過訂單塊。方框從訂單塊那根 K 棒畫起，也就是往回數一到十根。所以看歷史圖時，方框好像一直都在，其實當時誰也看不到。星級要等下一根 K 棒收盤才確定。在那之前，星星後面會帶一個 +：還可能升，但不會降。影線進到方框裡算碰到，收盤穿過另一側（看漲訂單塊是收在下方）才算突破。程式碼不會偷看後面的 K 棒：每一步只用當時已收盤的 K 棒，也不抓其他週期的資料。**不要拿歷史圖判斷訂單塊準不準：** 圖上最多保留十個方框，更早的會消失；Breaker Block 再被收盤穿過，也會消失。圖上還看得到的訂單塊，都是還沒被突破的；下面的統計把被突破的也算在內。
+
+**訂單塊比別的區域更守得住嗎？這兩份統計裡看不出明顯差別。** Trading Edge Journal 在標普 500 期貨（ES）的 5 分鐘圖上統計了 11,282 個訂單塊：第一次碰到時守住的占 69.1%，同樣高度的隨機區域是 68.8%。守住，是指在 K 棒收盤穿過另一側之前，價格先離開了一個訂單塊的高度。我們用的是另一種規則，資料是 1974 年以來的週線匯率：價格回到訂單塊 2,461 次，其中 30.4% 在跌破訂單塊之前先創了新高（看跌訂單塊則反過來）；只靠運氣的隨機行情是 27.9% 到 31.3%。這兩份統計用的都不是這個指標的規則，這些數字也都不是勝率。每個數字只和自己的對照組比。[更多統計，大多是別人做的（簡體中文）](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.zh-CN.md) · [用你自己的圖表測試訂單塊（簡體中文）](https://fibalgo.github.io/smart-money-concepts-backtest/?lang=zh)
+
+**看星級，能知道哪些訂單塊守得住嗎？** 我們的統計裡看不出來。我們把這個指標的規則用在七個美元貨幣對的週線上（聯準會匯率，最早從 1974 年開始）。價格回到看漲訂單塊之後，有多少次在跌破之前先創了新高？看跌訂單塊反過來算。
+
+| 星級 | 次數 | 先創新高 | 純靠運氣通常是 |
+|---|---:|---:|---:|
+| 四星和五星 | 1,517 | 13.2% | 11.2% 到 14.9% |
+| 一到三星 | 118 | 15.3% | 7.5% 到 19.4% |
+| 相差 | | −2.1 個百分點 | −6.8 到 +5.8 個百分點 |
+
+「通常」是指：在每次漲跌都由擲硬幣決定的隨機行情裡，100 次有 95 次落在這個範圍。**這些不是勝率：** 前高離得遠，訂單塊的另一邊離得近。也不是星星越少越好：換成歐洲央行 1999 年以來的匯率，差別的方向剛好相反，同樣沒有超出運氣的範圍。
+
+**這份統計看不出什麼：** 幾個百分點的差別，這裡可能看不出來。匯率沒有成交量，所以星級裡的成交量部分沒有測到。星級確定之前就被價格碰到的訂單塊沒有算進來，一到三星的 557 個裡有 428 個是這樣。黃金、股票和分鐘、小時圖也不包括在內。不要和上面的 30.4% 比，兩邊的規則不同。
+
+**為什麼 TradingView 上顯示原始碼受保護？** 腳本發布之後，TradingView 不允許再改這一項。這裡的程式碼和那邊的第 3 版一字不差。
+
+**相關指標（簡體中文頁面），原始碼不公開，註冊 [FibAlgo 免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks)就能用：** [FVG](https://fibalgo.com/zh/library/ict-fair-value-gaps?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks) · [流動性價位](https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks) · [市場結構](https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=order-blocks)
 
 ### Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）
 
@@ -124,7 +152,7 @@ Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的�
 
 ## 更多免費指標
 
-**另外還有 29 個免費指標，原始碼不公開。** [註冊免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw)後，就能從[網站的指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)開啟。其中六個：
+**另外還有更多免費指標，原始碼不公開。** [註冊免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw)後，就能從[網站的指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw)開啟。其中六個：
 
 <table>
 <tr>
@@ -133,18 +161,18 @@ Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的�
 <p><a href='https://fibalgo.com/zh/library/ict-killzones-sessions?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-killzones-sessions'><b>ICT Killzones &amp; Sessions（Killzone 時段）</b></a><br>依紐約時間框出亞洲盤、倫敦盤、紐約盤上午和下午四個 Killzone，並延伸各時段的高低點。</p>
 </td>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-order-blocks'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks：一個看跌訂單塊，以及被跌破後轉成的 Breaker Block' width='100%'></a>
-<p><a href='https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-order-blocks'><b>ICT Order Blocks（訂單塊）</b></a><br>找出訂單塊，把失效的轉為 Breaker Block，追蹤緩解（Mitigation）狀態，並評估每個訂單塊的強度。</p>
+<a href='https://fibalgo.com/zh/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-midnight-open'><img src='https://fibalgo.com/images/showcase/v2/ict-midnight-open-card-960.webp' alt='ICT Midnight Open and True Day：00:00 的 Midnight Open 線和 18:00 的 Globex Open 線' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-midnight-open'><b>ICT Midnight Open &amp; True Day（午夜開盤價）</b></a><br>標出紐約時間 00:00 的 Midnight Open（ICT 通常說的 True Day Open）和 18:00 的 Globex Open。</p>
 </td>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-market-structure'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure：CHoCH、MSS 和 BOS 線，以及標為 LL、HL、HH 的波段高低點' width='100%'></a>
-<p><a href='https://fibalgo.com/zh/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-market-structure'><b>ICT Market Structure（市場結構）</b></a><br>標出結構突破（BOS）、特性轉變（CHoCH）和市場結構轉換（MSS），並標示 HH、HL、LH、LL 波段高低點。</p>
+<a href='https://fibalgo.com/zh/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-key-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-key-levels-card-960.webp' alt='ICT Key Levels：前一日高點和低點、週開盤價和 Midnight Open' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-key-levels'><b>ICT Key Levels（關鍵價位）</b></a><br>畫出前一日、前一週和前一月的高低點，日、週、月開盤價，Midnight Open，以及各交易時段的高低點。</p>
 </td>
 </tr>
 <tr>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-liquidity-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels：買方流動性、賣方流動性和兩個等低點' width='100%'></a>
-<p><a href='https://fibalgo.com/zh/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-liquidity-levels'><b>ICT Liquidity Levels（流動性價位）</b></a><br>標出買方與賣方流動性、等高點與等低點，以及流動性掃蕩，也能顯示更高週期的價位。</p>
+<a href='https://fibalgo.com/zh/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-silver-bullet'><img src='https://fibalgo.com/images/showcase/v2/ict-silver-bullet-card-960.webp' alt='ICT Silver Bullet：10:00 到 11:00 的時段，裡面有一個 FVG' width='100%'></a>
+<p><a href='https://fibalgo.com/zh/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=ict-silver-bullet'><b>ICT Silver Bullet（銀彈）</b></a><br>依紐約時間標出銀彈的三個小時（分別從 03:00、10:00 和 14:00 開始），並標出其中形成的 FVG。</p>
 </td>
 <td width='33%' valign='top'>
 <a href='https://fibalgo.com/zh/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=wyckoff-accumulation-distribution'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-accumulation-distribution-card-960.webp' alt='Wyckoff Accumulation and Distribution：賣壓高潮之後的吸籌區間' width='100%'></a>
@@ -157,7 +185,7 @@ Charts by TradingView。圖中綠色是上漲、紅色是下跌，和台股的�
 </tr>
 </table>
 
-Charts by TradingView。其餘 23 個包括 FVG、開盤缺口、威科夫 Spring 與上衝等。網站的中文目前以簡體為主，下面的台股計算機是繁體。
+Charts by TradingView。其他指標包括開盤缺口、Power of 3、威科夫 Spring 與上衝等。網站的中文目前以簡體為主，下面的台股計算機是繁體。
 
 ## 台股計算機（繁體中文，免費、免註冊）
 

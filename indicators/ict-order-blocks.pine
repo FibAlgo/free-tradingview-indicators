@@ -1,0 +1,512 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+
+//@version=6
+indicator("FibAlgo - ICT Order Blocks", "FibAlgo - ICT Order Blocks", overlay = true, max_boxes_count = 500, max_labels_count = 500, max_lines_count = 500)
+max_bars_back(time, 5000)
+max_bars_back(high, 101)
+max_bars_back(low, 101)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── TYPES ───────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+type OB
+    float  top
+    float  bottom
+    int    left
+    bool   isBull
+    bool   isBreaker
+    bool   isMitigated
+    box    bx
+    float  hi5
+    float  lo5
+    float  dbr
+    float  atrX
+    float  brr
+    bool   hasFVG
+    int    dispLen
+    bool   hasVol
+    bool   scored = false
+    bool   gone = false
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── INPUTS ──────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+grpDet       = "Detection"
+obLookback   = input.int(10, "Lookback Bars", minval = 1, maxval = 50, group = grpDet, display = display.none, tooltip = "How many bars to search backwards for the last opposite-color candle when displacement is detected.")
+atrPeriod    = input.int(14, "ATR Period", minval = 1, maxval = 100, group = grpDet, display = display.none, tooltip = "Period for the Average True Range used to measure displacement strength.")
+atrMult      = input.float(1.0, "Displacement Multiplier (ATR x)", minval = 0.1, maxval = 5.0, step = 0.1, group = grpDet, display = display.none, tooltip = "Candle body must exceed ATR multiplied by this value to qualify as institutional displacement.")
+useBody      = input.bool(true, "Use Candle Body", group = grpDet, tooltip = "Order Block zone covers the candle body (open-close). Disable to use the full candle range (high-low).")
+maxOBs       = input.int(10, "Max Order Blocks", minval = 1, maxval = 50, group = grpDet, display = display.none, tooltip = "Maximum number of active zones displayed on the chart. Oldest are removed first.")
+dispBars     = input.int(1, "Displacement Bars", minval = 1, maxval = 3, group = grpDet, display = display.none, tooltip = "Consecutive same-direction candles to qualify as displacement. 1 = single candle, 2-3 = multi-candle institutional move.")
+
+grpShow      = "Display"
+showBullOB   = input.bool(true, "Bullish Order Blocks", group = grpShow, tooltip = "Draws bullish order blocks: the last down candle before an up displacement. When off, none is created, so none can alert or become a bearish breaker.")
+showBearOB   = input.bool(true, "Bearish Order Blocks", group = grpShow, tooltip = "Draws bearish order blocks: the last up candle before a down displacement. When off, none is created, so none can alert or become a bullish breaker.")
+showBreaker  = input.bool(true, "Breaker Blocks", group = grpShow, tooltip = "When a candle closes beyond an order block, the zone becomes a breaker block of the opposite side. When off, the zone is deleted instead.")
+showLabels   = input.bool(true, "Labels", group = grpShow, tooltip = "Names each zone, OB for an order block and BRK for a breaker block: left of its origin candle, above or below the five candles that end there, and again after its right end. Where texts crowd after the ends, one that finds no free place is left out; its box and its name at the origin candle stay.")
+showStrength = input.bool(true, "Strength Rating", group = grpShow, tooltip = "Prints each order block's stars and percentage after its right end, where a place is free; hover over the text or the name for the breakdown. Factors: displacement magnitude, FVG creation, body-to-range ratio, multi-candle displacement, volume spike. A + after the stars and the percentage: the FVG factor is checked at the next close and can only raise them. Breaker blocks show no rating.")
+mitAction    = input.string("Fade", "On Mitigation", options = ["Fade", "Remove"], group = grpShow, display = display.none, tooltip = "At the close of the candle whose wick first reaches a zone: Fade dims the zone and turns the text after its end grey, Remove deletes it.")
+borderW      = input.int(1, "Border Width", minval = 0, maxval = 3, group = grpShow, display = display.none, tooltip = "Width of the zones' border lines; 0 draws no border.")
+
+grpCol       = "Colors"
+bullOBCol    = input.color(color.new(#089981, 80), "Bullish OB", inline = "c1", group = grpCol)
+bearOBCol    = input.color(color.new(#f23645, 80), "Bearish OB", inline = "c1", group = grpCol, tooltip = "Fill of bullish and bearish order blocks; border, text and CE line use the same colour, more opaque.")
+bullBrkCol   = input.color(color.new(#2962ff, 80), "Bullish Breaker", inline = "c2", group = grpCol)
+bearBrkCol   = input.color(color.new(#ff9800, 80), "Bearish Breaker", inline = "c2", group = grpCol, tooltip = "Fill of bullish and bearish breaker blocks; dashed border, text and CE line use the same colour, more opaque.")
+
+grpAlert     = "Alerts"
+enableAlerts = input.bool(true, "Enable Alerts", group = grpAlert, tooltip = "Master switch: when off, the script sends no alert.")
+alertNewOB   = input.bool(true, "New Order Block", group = grpAlert, tooltip = "Sends an alert at the close of the candle that creates an order block.")
+alertMit     = input.bool(true, "Mitigation", group = grpAlert, tooltip = "Sends an alert at the close of the candle whose wick first reaches a zone.")
+alertBrk     = input.bool(true, "New Breaker Block", group = grpAlert, tooltip = "Sends an alert at the close that turns an order block into a breaker block.")
+
+grpStr       = "Strength Factors"
+useDispFact  = input.bool(true, "Displacement Magnitude", inline = "sf1", group = grpStr, tooltip = "How much the displacement candle body exceeds the ATR threshold. The number beside it is this factor's weight in the rating.")
+wDisp        = input.int(30, "", minval = 0, maxval = 50, inline = "sf1", group = grpStr, display = display.none)
+useFvgFact   = input.bool(true, "FVG Creation", inline = "sf2", group = grpStr, tooltip = "Whether the displacement left a Fair Value Gap. The number beside it is this factor's weight in the rating.")
+wFvg         = input.int(25, "", minval = 0, maxval = 50, inline = "sf2", group = grpStr, display = display.none)
+useBodyFact  = input.bool(true, "Body / Range Ratio", inline = "sf3", group = grpStr, tooltip = "Candle body relative to total range — higher means less wick, more institutional. The number beside it is this factor's weight in the rating.")
+wBody        = input.int(20, "", minval = 0, maxval = 50, inline = "sf3", group = grpStr, display = display.none)
+useMultiFact = input.bool(true, "Multi-Candle Bonus", inline = "sf4", group = grpStr, tooltip = "Extra points for 2-3 consecutive displacement candles. The number beside it is this factor's weight in the rating.")
+wMulti       = input.int(15, "", minval = 0, maxval = 50, inline = "sf4", group = grpStr, display = display.none)
+useVolFact   = input.bool(true, "Volume Spike", inline = "sf5", group = grpStr, tooltip = "Volume exceeds 1.5x its 20-bar average. The number beside it is this factor's weight in the rating.")
+wVol         = input.int(10, "", minval = 0, maxval = 50, inline = "sf5", group = grpStr, display = display.none)
+// Declared last so the saved values of all existing inputs keep their positions
+txtSizeIn    = input.string("Normal", "Text Size", options = ["Tiny", "Small", "Normal"], group = grpShow, display = display.none, tooltip = "Size of the names and of the text after each zone. Tiny is drawn as Small.")
+// New inputs: declared after every existing one, for the same reason
+labelGap     = input.int(1, "Label Distance (bars)", minval = 1, maxval = 50, group = grpShow, display = display.none, tooltip = "Zones and their CE lines end this many bars right of the last candle, and each zone's text is printed just after that end, so candles never cover it.")
+showCE       = input.bool(false, "CE Midline", group = grpShow, tooltip = "Draws each zone's midpoint (50%, Consequent Encroachment; on an order block also called the mean threshold): dashed in an order block, dotted in a breaker block. It only marks the level: touches, alerts and the rating do not depend on it.")
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+getSz(string s) =>
+    switch s
+        "Tiny"   => size.small
+        "Small"  => size.small
+        "Normal" => size.normal
+        => size.normal
+
+txtSize = getSz(txtSizeIn)
+
+// Multi-candle bonus can only score when 2-3 displacement bars are allowed
+multiOn = useMultiFact and dispBars >= 2
+wTotal  = (useDispFact ? wDisp : 0) + (useFvgFact ? wFvg : 0) + (useBodyFact ? wBody : 0) + (multiOn ? wMulti : 0) + (useVolFact ? wVol : 0)
+showStr = showStrength and wTotal > 0
+
+alertMsg(event, lvlBot, lvlTop) =>
+    str.format("{0} at {1}-{2} on {3} {4}", event, str.tostring(lvlBot, format.mintick), str.tostring(lvlTop, format.mintick), syminfo.ticker, timeframe.period)
+
+calcOBStrength(float dispBodyRatio, float bodyRangeRatio, bool hasFVG, int dispLen, bool hasVolSpike) =>
+    if wTotal == 0
+        0
+    else
+        float s1 = useDispFact ? math.min(dispBodyRatio * (wDisp / 2.0), wDisp) : 0.0
+        float s2 = useFvgFact and hasFVG ? wFvg : 0.0
+        float s3 = useBodyFact ? math.min(bodyRangeRatio * wBody, wBody) : 0.0
+        float s4 = multiOn ? (dispLen >= 3 ? wMulti : dispLen >= 2 ? wMulti * 0.55 : 0.0) : 0.0
+        float s5 = useVolFact and hasVolSpike ? wVol : 0.0
+        float raw = s1 + s2 + s3 + s4 + s5
+        math.min(math.round(raw / wTotal * 100), 100)
+
+strengthStars(int score) =>
+    score >= 80 ? "★★★★★" : score >= 60 ? "★★★★" : score >= 40 ? "★★★" : score >= 20 ? "★★" : "★"
+
+strengthTip(float atrX, float brr, bool hasFVG, int dispLen, bool hasVol, int score, bool fvgFinal) =>
+    string r = "Strength: " + str.tostring(score) + "%"
+    if useDispFact
+        r := r + "\nDisplacement: " + str.tostring(atrX, "#.#") + "x ATR"
+    if useBodyFact
+        r := r + "\nBody Ratio: " + str.tostring(math.round(brr * 100)) + "%"
+    if useFvgFact
+        r := r + "\nFVG: " + (hasFVG ? "✓" : fvgFinal ? "✗" : "pending")
+    if multiOn
+        r := r + "\nDisp. Bars: " + str.tostring(dispLen)
+    if useVolFact
+        r := r + "\nVolume: " + (hasVol ? "Above Avg ✓" : "Normal")
+    r
+
+// A zone's own colour, and the colour of its text after the end (grey once touched)
+ownCol(OB ob) =>
+    ob.isBreaker ? (ob.isBull ? bullBrkCol : bearBrkCol) : (ob.isBull ? bullOBCol : bearOBCol)
+
+zoneCol(OB ob) =>
+    ob.isMitigated ? color.gray : ownCol(ob)
+
+// Texts are solid, and darker on a light chart
+bool lightBg = 0.299 * color.r(chart.bg_color) + 0.587 * color.g(chart.bg_color) + 0.114 * color.b(chart.bg_color) > 128
+
+inkCol(color c) =>
+    color solid = color.new(c, 0)
+    lightBg ? color.from_gradient(0.4, 0.0, 1.0, solid, chart.fg_color) : solid
+
+// Hover text: the rating's breakdown
+obTip(OB ob) =>
+    showStr ? strengthTip(ob.atrX, ob.brr, ob.hasFVG, ob.dispLen, ob.hasVol, calcOBStrength(ob.dbr, ob.brr, ob.hasFVG, ob.dispLen, ob.hasVol), ob.scored) : ""
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── DISPLACEMENT DETECTION ──────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+atr      = ta.atr(atrPeriod)
+bodyAbs  = math.abs(close - open)
+volSma   = ta.sma(volume, 20)
+
+int bullDispLen = 0
+int bearDispLen = 0
+
+if not na(atr)
+    // ── Bullish displacement: consecutive up-close candles ──
+    if close > open
+        float cumBody = bodyAbs
+        if cumBody > atr * atrMult
+            bullDispLen := 1
+        if dispBars >= 2 and close[1] > open[1]
+            float cumBody2 = cumBody + (close[1] - open[1])
+            if cumBody2 > atr * atrMult
+                bullDispLen := 2
+            if dispBars >= 3 and close[2] > open[2]
+                float cumBody3 = cumBody2 + (close[2] - open[2])
+                if cumBody3 > atr * atrMult
+                    bullDispLen := 3
+
+    // ── Bearish displacement: consecutive down-close candles ──
+    if close < open
+        float cumBody = bodyAbs
+        if cumBody > atr * atrMult
+            bearDispLen := 1
+        if dispBars >= 2 and close[1] < open[1]
+            float cumBody2 = cumBody + (open[1] - close[1])
+            if cumBody2 > atr * atrMult
+                bearDispLen := 2
+            if dispBars >= 3 and close[2] < open[2]
+                float cumBody3 = cumBody2 + (open[2] - close[2])
+                if cumBody3 > atr * atrMult
+                    bearDispLen := 3
+
+// Evaluated on the closed bar only, so zones never appear and vanish intrabar
+bullDisp = bullDispLen > 0 and barstate.isconfirmed
+bearDisp = bearDispLen > 0 and barstate.isconfirmed
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── ORDER BLOCK TRACKING ────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+var array<OB> obs = array.new<OB>()
+
+// Origin of the last zone created per direction (origins only move forward)
+var int lastBullLeft = -1
+var int lastBearLeft = -1
+
+// Right end of every zone and CE line, and the price range of the last 100 closed bars (last bar only)
+int   xEnd  = bar_index + labelGap
+float hiRef = na
+float loRef = na
+if barstate.islast
+    int fromOff = (barstate.isconfirmed or bar_index == 0) ? 0 : 1
+    int toOff   = math.min(fromOff + 99, bar_index)
+    hiRef := high[fromOff]
+    loRef := low[fromOff]
+    for i = fromOff to toOff
+        hiRef := math.max(hiRef, high[i])
+        loRef := math.min(loRef, low[i])
+// Zones turned into breakers or touched at this close; announced after the cap
+var array<OB> brkHit = array.new<OB>()
+var array<OB> mitHit = array.new<OB>()
+array.clear(brkHit)
+array.clear(mitHit)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── MANAGEMENT — Update existing zones ──────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if array.size(obs) > 0
+    for i = array.size(obs) - 1 to 0
+        ob = array.get(obs, i)
+
+        // Extend the box past the last candle (only the last bar's position is ever seen)
+        if barstate.islast
+            box.set_right(ob.bx, xEnd)
+
+        // Keep the left edge within 4999 bars of the current bar
+        if bar_index - ob.left > 4999
+            box.set_left(ob.bx, bar_index - 4999)
+
+        // State changes only on the closed bar (no intrabar repaint)
+        if not barstate.isconfirmed
+            continue
+
+        // --- Finalize the FVG factor: the last displacement candle is now bar[1] ---
+        if not ob.scored
+            ob.scored := true
+            ob.hasFVG := ob.hasFVG or (ob.isBull ? low > high[2] : high < low[2])
+
+        // --- Invalidation: price closes beyond the zone ---
+        bool inv = ob.isBull ? close < ob.bottom : close > ob.top
+
+        if inv
+            if not ob.isBreaker and showBreaker
+                // ── Convert to Breaker Block — flip direction ──
+                ob.isBull      := not ob.isBull
+                ob.isBreaker   := true
+                ob.isMitigated := false
+                baseCol = ob.isBull ? bullBrkCol : bearBrkCol
+                box.set_bgcolor(ob.bx, baseCol)
+                box.set_border_color(ob.bx, color.new(baseCol, 40))
+                box.set_border_style(ob.bx, line.style_dashed)
+                array.push(brkHit, ob)
+            else
+                // ── Delete the zone ──
+                box.delete(ob.bx)
+                array.remove(obs, i)
+            continue
+
+        // --- Mitigation: price enters the zone without breaking through ---
+        if not ob.isMitigated
+            bool mit = ob.isBull ? (low <= ob.top) : (high >= ob.bottom)
+            if mit
+                ob.isMitigated := true
+                // Announced after the cap, in Remove mode too
+                array.push(mitHit, ob)
+                if mitAction == "Fade"
+                    baseCol = ob.isBreaker ? (ob.isBull ? bullBrkCol : bearBrkCol) : (ob.isBull ? bullOBCol : bearOBCol)
+                    box.set_bgcolor(ob.bx, color.new(baseCol, 93))
+                    box.set_border_color(ob.bx, color.new(color.gray, 80))
+                else
+                    box.delete(ob.bx)
+                    array.remove(obs, i)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CREATION — Detect new Order Blocks ──────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// --- Bullish OB: last bearish candle before bullish displacement ---
+if bullDisp and showBullOB
+    int   obLeft = na
+    float obTop  = na
+    float obBot  = na
+    int   lbStart = bullDispLen
+    int   lbEnd   = bullDispLen + obLookback - 1
+    for i = lbStart to lbEnd
+        if close[i] <= open[i]
+            obLeft := bar_index - i
+            bodyHi = math.max(open[i], close[i])
+            bodyLo = math.min(open[i], close[i])
+            if useBody and (bodyHi - bodyLo) > syminfo.mintick
+                obTop := bodyHi
+                obBot := bodyLo
+            else
+                obTop := high[i]
+                obBot := low[i]
+            break
+
+    if not na(obLeft) and obLeft > lastBullLeft and close > obTop
+        // ── Strength scoring ──
+        float cumB = bodyAbs
+        float dHi  = high
+        float dLo  = low
+        if bullDispLen >= 2
+            cumB := cumB + math.abs(close[1] - open[1])
+            dHi  := math.max(dHi, high[1])
+            dLo  := math.min(dLo, low[1])
+        if bullDispLen >= 3
+            cumB := cumB + math.abs(close[2] - open[2])
+            dHi  := math.max(dHi, high[2])
+            dLo  := math.min(dLo, low[2])
+        float dRange = dHi - dLo
+        float dbr = cumB / (atr * atrMult)
+        float brr = dRange > 0 ? math.min(cumB / dRange, 1.0) : 0.5
+        // FVGs whose middle candle is an already-closed displacement candle (the last one is checked on the next bar)
+        bool  fvg = (bullDispLen >= 2 and low > high[2]) or (bullDispLen >= 3 and low[1] > high[3])
+        bool  vs  = not na(volume) and not na(volSma) and volume > volSma * 1.5
+
+        // Highest high and lowest low of the origin candle and the four before it: the name stands beyond them
+        int   oBack = bar_index - obLeft
+        float hi5   = high[oBack]
+        float lo5   = low[oBack]
+        for j = oBack + 1 to oBack + 4
+            hi5 := math.max(hi5, nz(high[j], hi5))
+            lo5 := math.min(lo5, nz(low[j], lo5))
+
+        lastBullLeft := obLeft
+        bx  = box.new(obLeft, obTop, xEnd, obBot, border_color = color.new(bullOBCol, 40), bgcolor = bullOBCol, border_width = borderW)
+        newOB = OB.new(obTop, obBot, obLeft, true, false, false, bx, hi5, lo5, dbr, cumB / atr, brr, fvg, bullDispLen, vs)
+        array.push(obs, newOB)
+        if enableAlerts and alertNewOB
+            alert(alertMsg("New Bullish OB", obBot, obTop), alert.freq_once_per_bar_close)
+
+// --- Bearish OB: last bullish candle before bearish displacement ---
+if bearDisp and showBearOB
+    int   obLeft = na
+    float obTop  = na
+    float obBot  = na
+    int   lbStart = bearDispLen
+    int   lbEnd   = bearDispLen + obLookback - 1
+    for i = lbStart to lbEnd
+        if close[i] >= open[i]
+            obLeft := bar_index - i
+            bodyHi = math.max(open[i], close[i])
+            bodyLo = math.min(open[i], close[i])
+            if useBody and (bodyHi - bodyLo) > syminfo.mintick
+                obTop := bodyHi
+                obBot := bodyLo
+            else
+                obTop := high[i]
+                obBot := low[i]
+            break
+
+    if not na(obLeft) and obLeft > lastBearLeft and close < obBot
+        // ── Strength scoring ──
+        float cumB = bodyAbs
+        float dHi  = high
+        float dLo  = low
+        if bearDispLen >= 2
+            cumB := cumB + math.abs(close[1] - open[1])
+            dHi  := math.max(dHi, high[1])
+            dLo  := math.min(dLo, low[1])
+        if bearDispLen >= 3
+            cumB := cumB + math.abs(close[2] - open[2])
+            dHi  := math.max(dHi, high[2])
+            dLo  := math.min(dLo, low[2])
+        float dRange = dHi - dLo
+        float dbr = cumB / (atr * atrMult)
+        float brr = dRange > 0 ? math.min(cumB / dRange, 1.0) : 0.5
+        // FVGs whose middle candle is an already-closed displacement candle (the last one is checked on the next bar)
+        bool  fvg = (bearDispLen >= 2 and high < low[2]) or (bearDispLen >= 3 and high[1] < low[3])
+        bool  vs  = not na(volume) and not na(volSma) and volume > volSma * 1.5
+
+        // Highest high and lowest low of the origin candle and the four before it: the name stands beyond them
+        int   oBack = bar_index - obLeft
+        float hi5   = high[oBack]
+        float lo5   = low[oBack]
+        for j = oBack + 1 to oBack + 4
+            hi5 := math.max(hi5, nz(high[j], hi5))
+            lo5 := math.min(lo5, nz(low[j], lo5))
+
+        lastBearLeft := obLeft
+        bx  = box.new(obLeft, obTop, xEnd, obBot, border_color = color.new(bearOBCol, 40), bgcolor = bearOBCol, border_width = borderW)
+        newOB = OB.new(obTop, obBot, obLeft, false, false, false, bx, hi5, lo5, dbr, cumB / atr, brr, fvg, bearDispLen, vs)
+        array.push(obs, newOB)
+        if enableAlerts and alertNewOB
+            alert(alertMsg("New Bearish OB", obBot, obTop), alert.freq_once_per_bar_close)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CAP ARRAY SIZE ──────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+while array.size(obs) > maxOBs
+    old = array.shift(obs)
+    old.gone := true
+    box.delete(old.bx)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── BREAKER AND MITIGATED ALERTS — sent after the cap ───────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+if barstate.isconfirmed and enableAlerts
+    if alertBrk
+        for ob in brkHit
+            if not ob.gone
+                dir = ob.isBull ? "Bullish" : "Bearish"
+                alert(alertMsg("New " + dir + " Breaker", ob.bottom, ob.top), alert.freq_once_per_bar_close)
+    if alertMit
+        for ob in mitHit
+            if not ob.gone
+                kind = ob.isBreaker ? "Breaker" : "OB"
+                dir  = ob.isBull ? "Bullish" : "Bearish"
+                alert(alertMsg(dir + " " + kind + " Mitigated", ob.bottom, ob.top), alert.freq_once_per_bar_close)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── TEXTS — names at the origin candles, ratings after the ends, CE lines ───
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Rebuilt on every run of the last bar, so no copies are left behind
+var array<label> texts   = array.new<label>()
+var array<line>  ceLines = array.new<line>()
+if barstate.islast
+    for l in texts
+        label.delete(l)
+    array.clear(texts)
+    for c in ceLines
+        line.delete(c)
+    array.clear(ceLines)
+    float refPx   = barstate.isconfirmed ? close : nz(close[1], close)
+    float spanTop = hiRef
+    float spanBot = loRef
+    int   newest  = -1 // the newest order block
+    for [i, ob] in obs
+        spanTop := math.max(spanTop, ob.top)
+        spanBot := math.min(spanBot, ob.bottom)
+        if not ob.isBreaker
+            newest := i
+    float span = math.max(spanTop - spanBot, syminfo.mintick)
+    float d    = span / (txtSizeIn == "Normal" ? 28 : 35)
+    array<OB>    lab = array.new<OB>()
+    array<float> key = array.new<float>()
+    array<int>   nX  = array.new<int>()
+    array<float> nY  = array.new<float>()
+    for [i, ob] in obs
+        float mid   = (ob.top + ob.bottom) / 2.0
+        bool  rated = showStr and not ob.isBreaker
+        int   x0    = math.max(ob.left, bar_index - 4999)
+        if showCE
+            array.push(ceLines, line.new(x0, mid, xEnd, mid, xloc = xloc.bar_index, color = color.new(zoneCol(ob), 20), style = ob.isBreaker ? line.style_dotted : line.style_dashed, width = 1))
+        if showLabels // the name at the origin candle (Change 5)
+            float upGap = ob.hi5 - ob.top
+            float dnGap = ob.bottom - ob.lo5
+            bool  up    = upGap < dnGap or (upGap == dnGap and ob.isBull != ob.isBreaker)
+            for r = 0 to 2 * array.size(obs)
+                float yN     = up ? ob.hi5 + r * d : ob.lo5 - r * d
+                float yC     = up ? yN + 0.6 * d : yN - 0.6 * d
+                bool  isFree = true
+                for [j, p] in nY
+                    if math.abs(x0 - array.get(nX, j)) < 5 and math.abs(yC - p) < d
+                        isFree := false
+                        break
+                if isFree
+                    array.push(texts, label.new(x0, yN, ob.isBreaker ? "BRK" : "OB", xloc = xloc.bar_index, style = up ? label.style_label_lower_right : label.style_label_upper_right, color = chart.bg_color, textcolor = inkCol(ownCol(ob)), size = txtSize, tooltip = obTip(ob)))
+                    array.push(nX, x0)
+                    array.push(nY, yC)
+                    break
+        if showLabels or rated
+            array.push(lab, ob)
+            array.push(key, i == newest ? -1.0 : math.abs(mid - refPx) + (rated ? 0.0 : 2.0 * span))
+    if array.size(lab) > 0
+        array<int>   idx  = array.sort_indices(key, order.ascending)
+        array<float> offs = array.from(0.0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0, -1.0, 1.25, -1.25, 1.5, -1.5, 1.75, -1.75, 2.0, -2.0, 2.25, -2.25, 2.5, -2.5, 2.75, -2.75, 3.0, -3.0)
+        array<float> pY   = array.new<float>()
+        array<float> pMid = array.new<float>()
+        array<float> pTwo = array.new<float>()
+        for k in idx
+            OB    ob    = array.get(lab, k)
+            bool  rated = showStr and not ob.isBreaker
+            float two   = rated ? 1.0 : 0.0
+            float mid   = (ob.top + ob.bottom) / 2.0
+            float yTxt  = na
+            for m in offs
+                float y = mid + m * d
+                if m == 0.0 or (y >= ob.bottom - 1.5 * d and y <= ob.top + 1.5 * d)
+                    bool isFree = true
+                    for [j, p] in pY
+                        float need = d * (1.0 + 0.25 * (two + array.get(pTwo, j)))
+                        if math.abs(y - p) < need or (y - p) * (mid - array.get(pMid, j)) < 0
+                            isFree := false
+                            break
+                    if isFree
+                        yTxt := y
+                        break
+            if not na(yTxt)
+                int    stg  = calcOBStrength(ob.dbr, ob.brr, ob.hasFVG, ob.dispLen, ob.hasVol)
+                bool   pend = useFvgFact and wFvg > 0 and not ob.hasFVG and not ob.scored
+                string plus = pend ? "+" : ""
+                string txt  = rated ? strengthStars(stg) + plus + "\n" + str.tostring(stg) + "%" + plus + (showLabels ? " OB" : "") : ob.isBreaker ? "BRK" : "OB"
+                array.push(texts, label.new(xEnd, yTxt, txt, xloc = xloc.bar_index, style = label.style_label_left, color = color.new(color.white, 100), textcolor = inkCol(zoneCol(ob)), size = txtSize, textalign = text.align_left, tooltip = obTip(ob)))
+                array.push(pY, yTxt)
+                array.push(pMid, mid)
+                array.push(pTwo, two)
+
+// ══════════════════════════════════════════════════════════════════════════════

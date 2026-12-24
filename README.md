@@ -2,11 +2,11 @@
 
 **English** · [Español](README.es.md) · [Português](README.pt-BR.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-Eight free, open-source TradingView indicators and one library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license.
+Free, open-source TradingView indicators and a library in Pine Script v6, published by [FibAlgo](https://www.tradingview.com/u/FibAlgo/) on TradingView under the MPL-2.0 license.
 
 **Four indicators show their own control group.** Previous Day and Week uses a coin flip, Measured Move a random zone, Wyckoff Cause and Effect a target the same distance in the opposite direction, and Event Stats the average of all candles.
 
-**Everything in this repository is free, no FibAlgo account needed.** We also have **29 more free indicators**, order blocks, fair value gaps and market structure among them. Their code is closed, and they open from [the indicator library on our website](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top) with a [free account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top): an email address and a 6-digit code, no password. We sell paid indicators too.
+**Everything in this repository is free, no FibAlgo account needed.** We also have **more free indicators**, killzones, Silver Bullet and Wyckoff accumulation among them. Their code is closed, and they open from [the indicator library on our website](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top) with a [free account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=readme-top): an email address and a 6-digit code, no password. We sell paid indicators too.
 
 Educational tools, not financial advice.
 
@@ -38,6 +38,34 @@ The indicator counts this on your chart and shows the result in a table. It also
 **Try it:** add the indicator to a 1-hour chart, open its settings and type a time zone from the table above into “Time zone for all windows”, exactly as it is written there. That changes the clock, not the market. For each time zone, look at the indicator’s own table: row “Asia > London” (London swept Asia’s range), column “One side, closed back in”. Tokyo and Dubai have no daylight saving time, so in the New York summer their windows fall an hour later: 13:00–16:00 and 18:00–21:00. The free plan loads about 210 trading days on a 1-hour chart and about 55 on a 15-minute chart, so your numbers will differ from ours. This is a quick check, not proof.
 
 **Is your percentage more than luck?** [Test it on your own candles in your browser](https://fibalgo.github.io/smart-money-concepts-backtest/), nothing to install. The page counts how often price closes back inside Asia’s range when London sweeps only one side of it: first on your candles, then on made-up markets where only luck decides. You need a CSV with candles of 1 hour or less: MetaTrader 5 exports one for free, TradingView on the Plus plan or higher, and the page shows how. With a MetaTrader file, also choose its time zone on the page; until you do, the killzone results don’t appear. No file yet? The made-up chart there shows what a result looks like. Your file stays on your device.
+
+### ICT Order Blocks
+
+An order block is the last candle against the move before a strong one. This indicator draws a box at the height of that candle’s body, without the wicks, and gives it up to five stars. If a later candle closes beyond the far side of the box, it turns into a breaker block. The stars and the percentage under them rate the strong candle: its size, how little wick it has, whether it left a fair value gap and whether its volume was high. **80% is a score, not an 80% chance that the block holds.**
+
+<a href='https://www.tradingview.com/script/TTeQ7rTf-FibAlgo-ICT-Order-Blocks/'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks on a chart: a bearish order block, and a broken one that became a breaker block' width='720'></a>
+
+[Open on TradingView](https://www.tradingview.com/script/TTeQ7rTf-FibAlgo-ICT-Order-Blocks/) · [Code](indicators/ict-order-blocks.pine)
+
+**When do you see the box? Only once the strong candle has closed.** Strong means that its body is larger than the average candle range (ATR, 14 candles). It also has to close beyond the order block. The box starts at the order block itself, one to ten candles further back. So on past candles it looks as if the box had been there all along, but at the time nobody could see it. The stars are final when the next candle closes. Until then a + follows them: they may still go up, but not down. A wick into the box counts as a touch, a close beyond the far side (below a bullish block) as a break. The code never looks ahead: each step uses only candles that have already closed, and no other timeframes. **Don’t judge the blocks by the past chart:** it shows ten boxes at most. Older ones disappear, and so does a breaker block once a candle closes through it. The order blocks you still see are the ones that haven’t been broken yet; the counts below include the broken ones.
+
+**Do order blocks hold more often than other zones? These two counts show no clear difference.** Trading Edge Journal counted 11,282 order blocks on 5-minute S&P 500 futures (ES): 69.1% held at the first touch, against 68.8% of random zones of the same height. Held means that price moved one block height away before a candle closed beyond the far side. We used another rule, on weekly exchange rates since 1974: price came back to order blocks 2,461 times, and in 30.4% of the cases it made a new high before it fell through the block (bearish blocks: the other way round). Made-up markets where only luck decides give 27.9% to 31.3%. Neither count uses this indicator’s exact rules, and none of these numbers is a win rate. Compare each one only with its own control group. [More counts, most of them by other people](https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/WHO-TESTED-ICT.md) · [Test order blocks on your own chart](https://fibalgo.github.io/smart-money-concepts-backtest/)
+
+**Do the stars tell you which blocks hold?** Not that we could measure. We applied this indicator’s rules to weekly candles of seven dollar exchange rates (Federal Reserve, the oldest since 1974). After price came back to a bullish block, how often did it make a new high before it fell below the block? Bearish blocks are counted in mirror image.
+
+| Stars | Cases | New high came first | Luck alone usually gives |
+|---|---:|---:|---:|
+| 4 or 5 | 1,517 | 13.2% | 11.2% to 14.9% |
+| 1 to 3 | 118 | 15.3% | 7.5% to 19.4% |
+| Difference | | −2.1 points | −6.8 to +5.8 points |
+
+“Usually” means in 95 of 100 made-up markets where a coin decides every move. **These aren’t win rates:** the old high is far away and the other side of the block is close. Fewer stars aren’t better either: on European Central Bank rates since 1999 the difference pointed the other way, also within luck.
+
+**What this count can’t tell you:** a difference of a few points could still hide in it. The rates carry no volume, so that part of the stars isn’t tested. Blocks that price touched before their stars were final are left out, among them 428 of the 557 with 1 to 3 stars. Gold, stocks and intraday charts aren’t covered. Don’t compare these numbers with the 30.4% above, because the rules differ.
+
+**Why does TradingView show the source as protected?** TradingView doesn’t let us change that once a script is published. The code here is the same as in version 3 there, letter for letter.
+
+**Related, closed source, free with a [FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks):** [Fair Value Gaps](https://fibalgo.com/library/ict-fair-value-gaps?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks) · [Liquidity Levels](https://fibalgo.com/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks) · [Market Structure](https://fibalgo.com/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=order-blocks)
 
 ### Previous Day and Week High-Low Outcome Record
 
@@ -122,7 +150,7 @@ If a script here and its TradingView version ever differ, the TradingView versio
 
 ## More free indicators and tools
 
-**29 more free indicators, closed source.** A [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=free-tradingview-indicators) opens them from [our library](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme). Six of them:
+**More free indicators, closed source.** A [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=free-tradingview-indicators) opens them from [our library](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=readme). Six of them:
 
 <table>
 <tr>
@@ -135,18 +163,18 @@ If a script here and its TradingView version ever differ, the TradingView versio
 <p><a href='https://fibalgo.com/library/ict-midnight-open?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-midnight-open'><b>ICT Midnight Open &amp; True Day</b></a><br>Marks the Midnight Open at 00:00 New York time, usually called the True Day Open in ICT, and the 18:00 Globex Open.</p>
 </td>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-liquidity-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-liquidity-levels-card-960.webp' alt='ICT Liquidity Levels on a chart: a buyside line, a sellside line and two equal lows' width='100%'></a>
-<p><a href='https://fibalgo.com/library/ict-liquidity-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-liquidity-levels'><b>ICT Liquidity Levels</b></a><br>Maps buy side and sell side liquidity, equal highs and lows, and liquidity sweeps, also from higher timeframes.</p>
+<a href='https://fibalgo.com/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-key-levels'><img src='https://fibalgo.com/images/showcase/v2/ict-key-levels-card-960.webp' alt='ICT Key Levels on a chart: the previous day’s high and low, the weekly open and the Midnight Open' width='100%'></a>
+<p><a href='https://fibalgo.com/library/ict-key-levels?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-key-levels'><b>ICT Key Levels</b></a><br>Draws the previous day, week and month highs and lows, the daily, weekly and monthly opens, the Midnight Open and the highs and lows of the sessions.</p>
 </td>
 </tr>
 <tr>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-order-blocks'><img src='https://fibalgo.com/images/showcase/v2/ict-order-blocks-card-960.webp' alt='ICT Order Blocks on a chart: a bearish order block, and a broken one that became a breaker block' width='100%'></a>
-<p><a href='https://fibalgo.com/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-order-blocks'><b>ICT Order Blocks</b></a><br>Detects order blocks, turns failed ones into breaker blocks, tracks mitigation and rates the strength of each block.</p>
+<a href='https://fibalgo.com/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-silver-bullet'><img src='https://fibalgo.com/images/showcase/v2/ict-silver-bullet-card-960.webp' alt='ICT Silver Bullet on a chart: the hour from 10:00 to 11:00 with a fair value gap inside it' width='100%'></a>
+<p><a href='https://fibalgo.com/library/ict-silver-bullet?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-silver-bullet'><b>ICT Silver Bullet</b></a><br>Shades the three Silver Bullet hours in New York time, starting at 03:00, 10:00 and 14:00, and marks the fair value gaps that form inside them.</p>
 </td>
 <td width='33%' valign='top'>
-<a href='https://fibalgo.com/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-market-structure'><img src='https://fibalgo.com/images/showcase/v2/ict-market-structure-card-960.webp' alt='ICT Market Structure on a chart: CHoCH, MSS and BOS lines, with swing points marked LL, HL and HH' width='100%'></a>
-<p><a href='https://fibalgo.com/library/ict-market-structure?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=ict-market-structure'><b>ICT Market Structure</b></a><br>Marks break of structure (BOS), change of character (CHoCH) and market structure shift (MSS), with HH, HL, LH and LL swings.</p>
+<a href='https://fibalgo.com/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wyckoff-accumulation-distribution'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-accumulation-distribution-card-960.webp' alt='Wyckoff Accumulation and Distribution on a chart: an accumulation range after a selling climax' width='100%'></a>
+<p><a href='https://fibalgo.com/library/wyckoff-accumulation-distribution?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wyckoff-accumulation-distribution'><b>Wyckoff Accumulation &amp; Distribution</b></a><br>Looks for accumulation and distribution ranges, labels events such as SC, AR, ST, spring and SOS, and follows phases A to E.</p>
 </td>
 <td width='33%' valign='top'>
 <a href='https://fibalgo.com/library/wyckoff-vsa?utm_source=github&utm_medium=referral&utm_campaign=readme&utm_content=wyckoff-vsa'><img src='https://fibalgo.com/images/showcase/v2/wyckoff-vsa-card-960.webp' alt='Wyckoff Volume Spread Analysis on a chart: bars marked as Supply, Demand and No Demand, with their volume' width='100%'></a>
@@ -155,7 +183,7 @@ If a script here and its TradingView version ever differ, the TradingView versio
 </tr>
 </table>
 
-Charts by TradingView. The other 23 cover fair value gaps, opening gaps, Wyckoff accumulation and more.
+Charts by TradingView. The others cover opening gaps, Power of 3, Wyckoff springs and more.
 
 **Calculators in your browser, no account needed:**
 
