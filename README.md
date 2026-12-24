@@ -11,8 +11,8 @@ Educational tools. Not financial advice. Several of them compute on closed bars 
 <table>
 <tr>
 <td width='50%' valign='top'>
-<a href='https://www.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail on a chart: a reference price, a stop at -1R and levels at 1R, 2R and 3R' width='100%'></a>
-<p><b>Risk &amp; Reward Guardrail</b><br>Hypothetical daily loss budget and position size, with an ATR-based risk ladder. No buy or sell signals. If your account or symbol is not in US dollars, enter the exchange rates in the settings.</p>
+<a href='https://www.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail on a chart: a reference price, a stop loss at -1R and take-profit levels at 1R, 2R and 3R' width='100%'></a>
+<p><b>Risk &amp; Reward Guardrail</b><br>Position size and risk/reward calculator. Shows your size in lots, contracts or units, and draws a stop loss at -1R and take-profit levels at 1R, 2R and 3R from the previous candle's close. The stop distance comes from the ATR, or you enter your own. A table adds your daily loss budget. It does not read your real trades or give buy or sell signals. If your account or symbol is not in US dollars, enter the exchange rates in the settings.</p>
 <p><a href='https://www.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>Open on TradingView</a> · <a href='indicators/risk-reward-guardrail.pine'>Code</a></p>
 </td>
 <td width='50%' valign='top'>
