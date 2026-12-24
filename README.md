@@ -18,13 +18,24 @@ The table counts those closes on your chart. It also compares New York with Lond
 
 [Open on TradingView](https://www.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Code](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
+**Is it the killzone, or just the clock?** We moved the same windows to other hours of the day and counted again, on December 24, 2026: 25% to 47%. The killzone’s 38% sits in the middle.
+
+| “Time zone for all windows” | Asia > London | London > NY |
+|---|---:|---:|
+| **America/New_York, the killzone hours** | **38%** (173) | **36%** (183) |
+| America/Los_Angeles | 42% (182) | 31% (190) |
+| Asia/Dubai | 47% (137) | 25% (192) |
+| Asia/Tokyo | 42% (135) | 42% (138) |
+
+The numbers say how often price closed back inside after a one-sided sweep; in brackets, how many sweeps there were. Try it on your own chart: change that one setting and read the table again. Price moves less at some of these hours, so this is a quick check, not a proof.
+
 ### Previous Day and Week High-Low Outcome Record
 
 Price goes past yesterday’s high. When the day closes, is price back inside or still beyond? The panel counts both on your chart, for the previous day’s and the previous week’s high and low.
 
-Gold (OANDA), 15-minute chart, since March 15, 2026: price went past one of these lines 237 times. **127 times the day or week closed back inside, 110 times beyond.** Flip a coin 237 times and you usually get 104 to 133 heads, so on this chart 127 can’t be told apart from luck.
+Gold (OANDA), 15-minute chart, March 15 to December 24, 2026: price went past one of these lines 237 times. **127 times the day or week closed back inside or on the line, 110 times beyond.** Flip a coin 237 times and you usually get 104 to 133 heads, so on this chart 127 can’t be told apart from luck.
 
-<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record on a chart: one day high marked as swept, one day low marked as broke' width='560'></a>
+<a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Gold: 237 times past the previous day’s or week’s high or low, 127 closes back inside or on the line, 110 beyond. 127 lies inside the 104 to 133 heads that are typical of 237 coin flips.' width='720'></a>
 
 <p><a href='https://www.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Open on TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Code</a></p>
 

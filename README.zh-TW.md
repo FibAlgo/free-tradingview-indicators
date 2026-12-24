@@ -18,13 +18,24 @@
 
 [在 TradingView 開啟](https://tw.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [程式碼](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
+**是 Killzone 起了作用，還是換個時間也一樣？** 我們把同樣的時段移到一天裡的其他時間，再統計一次（2026 年 12 月 24 日）：25% 到 47%。Killzone 的 38% 剛好在中間。
+
+| 「Time zone for all windows」設定 | Asia > London | London > NY |
+|---|---:|---:|
+| **America/New_York，Killzone 時段** | **38%** (173) | **36%** (183) |
+| America/Los_Angeles | 42% (182) | 31% (190) |
+| Asia/Dubai | 47% (137) | 25% (192) |
+| Asia/Tokyo | 42% (135) | 42% (138) |
+
+數字是單邊掃蕩之後收盤回到區間內的比例，括號裡是掃蕩次數。在你自己的圖上也可以試：改這一個設定，再看一次表格。有些時間黃金波動較小，所以這只是快速對照，不是證明。
+
 ### Previous Day and Week High-Low Outcome Record（昨高昨低、上週高低點紀錄）
 
 價格越過了前一天的高點。到當天收盤時，價格是回到裡面，還是留在外面？面板會在你的圖上統計這兩種情況，包括前一日和前一週的高點與低點。
 
-黃金（OANDA）15 分鐘圖，自 2026 年 3 月 15 日起：價格越過這些線 237 次，**其中 127 次在當日或當週收盤時回到裡面，110 次留在外面。** 擲 237 次硬幣，正面通常是 104 到 133 次，所以在這張圖上，127 次和運氣分不出來。
+黃金（OANDA）15 分鐘圖，2026 年 3 月 15 日至 12 月 24 日：價格越過這些線 237 次，**其中 127 次在當日或當週收盤時回到裡面或剛好在線上，110 次留在外面。** 擲 237 次硬幣，正面通常是 104 到 133 次，所以在這張圖上，127 次和運氣分不出來。
 
-<a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record：昨高被掃過後收回，昨低被跌破' width='560'></a>
+<a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='黃金：237 次越過前一日或前一週的高低點，127 次收回裡面或收在線上，110 次收在外面。擲 237 次硬幣，正面通常是 104 到 133 次，127 就在其中。' width='720'></a>
 
 <p><a href='https://tw.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 

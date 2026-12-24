@@ -18,13 +18,24 @@
 
 [在 TradingView 上打开](https://cn.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [代码](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
+**是 Killzone 起了作用，还是换个时间也一样？** 我们把同样的时段挪到一天里的其他时间，再统计一遍（2026 年 12 月 24 日）：25% 到 47%。Killzone 的 38% 正好在中间。
+
+| “Time zone for all windows” 设置 | Asia > London | London > NY |
+|---|---:|---:|
+| **America/New_York，Killzone 时段** | **38%** (173) | **36%** (183) |
+| America/Los_Angeles | 42% (182) | 31% (190) |
+| Asia/Dubai | 47% (137) | 25% (192) |
+| Asia/Tokyo | 42% (135) | 42% (138) |
+
+数字是单边扫荡之后收盘回到区间内的比例，括号里是扫荡次数。在你自己的图上也可以试：改这一个设置，再看一次表格。有些时间黄金波动较小，所以这只是快速对照，不是证明。
+
 ### Previous Day and Week High-Low Outcome Record（前日、前周高低点记录）
 
 价格越过了前一天的高点。到当天收盘时，价格是回到了里面，还是留在外面？面板会在你的图上统计这两种情况，包括前一日和前一周的高点和低点。
 
-黄金（OANDA）15 分钟图，自 2026 年 3 月 15 日起：价格越过这些线 237 次，**其中 127 次在当日或当周收盘时回到里面，110 次留在外面。** 抛 237 次硬币，正面通常是 104 到 133 次，所以在这张图上，127 次和运气分不出来。
+黄金（OANDA）15 分钟图，2026 年 3 月 15 日至 12 月 24 日：价格越过这些线 237 次，**其中 127 次在当日或当周收盘时回到里面或正好在线上，110 次留在外面。** 抛 237 次硬币，正面通常是 104 到 133 次，所以在这张图上，127 次和运气分不出来。
 
-<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record：前一日高点被扫荡，前一日低点被突破' width='560'></a>
+<a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='黄金：237 次越过前一日或前一周的高低点，127 次收回里面或收在线上，110 次收在外面。抛 237 次硬币，正面通常是 104 到 133 次，127 就在其中。' width='720'></a>
 
 <p><a href='https://cn.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 

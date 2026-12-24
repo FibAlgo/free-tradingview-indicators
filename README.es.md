@@ -18,13 +18,24 @@ La tabla lo cuenta en el historial del gráfico. También compara Nueva York con
 
 [Abrir en TradingView](https://es.tradingview.com/script/vfbJz2cM-ICT-Session-Killzones-Sweep-Outcome-Record-FibAlgo/) · [Código](indicators/ict-session-killzones-sweep-outcome-record.pine)
 
+**¿Es la killzone o solo la hora?** Movimos las mismas ventanas a otras horas del día y volvimos a contar, el 24 de diciembre de 2026: del 25 % al 47 %. El 38 % de la killzone queda en medio.
+
+| “Time zone for all windows” | Asia > London | London > NY |
+|---|---:|---:|
+| **America/New_York, horario de la killzone** | **38 %** (173) | **36 %** (183) |
+| America/Los_Angeles | 42 % (182) | 31 % (190) |
+| Asia/Dubai | 47 % (137) | 25 % (192) |
+| Asia/Tokyo | 42 % (135) | 42 % (138) |
+
+Los números dicen con qué frecuencia el precio cerró de nuevo dentro tras un barrido de un solo lado; entre paréntesis, cuántos barridos hubo. Pruébalo en tu gráfico: cambia ese único ajuste y vuelve a leer la tabla. A algunas de esas horas el precio se mueve menos, así que es una comprobación rápida, no una prueba.
+
 ### Previous Day and Week High-Low Outcome Record (máximos y mínimos anteriores)
 
 El precio pasa el máximo de ayer. Cuando cierra el día, ¿ha vuelto dentro o sigue fuera? El panel cuenta las dos cosas en tu gráfico, con el máximo y el mínimo del día y de la semana anteriores.
 
-Oro (OANDA), gráfico de 15 minutos, desde el 15 de marzo de 2026: el precio pasó una de estas líneas 237 veces. **En 127 el día o la semana cerró dentro y en 110, fuera.** Si lanzas una moneda 237 veces, lo normal es que salgan entre 104 y 133 caras, así que en este gráfico 127 no se distingue de la suerte.
+Oro (OANDA), gráfico de 15 minutos, del 15 de marzo al 24 de diciembre de 2026: el precio pasó una de estas líneas 237 veces. **En 127 el día o la semana cerró dentro o justo en la línea y en 110, fuera.** Si lanzas una moneda 237 veces, lo normal es que salgan entre 104 y 133 caras, así que en este gráfico 127 no se distingue de la suerte.
 
-<a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='https://fibalgo.com/images/showcase/v2/previous-day-and-week-high-low-outcome-record-card-960.webp' alt='Previous Day and Week High-Low Outcome Record en un gráfico: un máximo diario barrido y un mínimo diario roto' width='560'></a>
+<a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'><img src='assets/previous-day-week-gold-coin-flip.png' alt='Oro: 237 veces más allá del máximo o el mínimo del día o de la semana anteriores, 127 cierres dentro o en la línea y 110 fuera. 127 está entre las 104 y 133 caras típicas de 237 lanzamientos.' width='720'></a>
 
 <p><a href='https://es.tradingview.com/script/FYIHt6Ta-Previous-Day-and-Week-High-Low-Outcome-Record-FibAlgo/'>Abrir en TradingView</a> · <a href='indicators/previous-day-week-high-low-outcome-record.pine'>Código</a> · <a href='https://fibalgo.com/es/library/previous-day-and-week-high-low-outcome-record?utm_source=github&utm_medium=referral&utm_campaign=readme_es'>Explicación en español</a></p>
 
