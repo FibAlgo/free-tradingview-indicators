@@ -2,7 +2,7 @@
 // © FibAlgo
 
 //@version=6
-indicator("FibAlgo - ICT Liquidity Levels", "FibAlgo - ICT Liquidity Levels", overlay = true, max_lines_count = 500, max_labels_count = 500)
+indicator("FibAlgo - ICT Liquidity Levels", "FibAlgo - ICT Liquidity Levels", overlay = true, max_lines_count = 500, max_labels_count = 500, max_boxes_count = 400)
 
 // ══════════════════════════════════════════════════════════════════════════════
 // ─── TYPES ───────────────────────────────────────────────────────────────────
@@ -17,6 +17,14 @@ type LiqLevel
     line    ln
     label   lbl
     int     pool           // equal pool id: bar_index at which the pool's first level was created
+    float   vol = 0.0      // volume traded on the swing candle and its two neighbours
+    int     born = 0       // bar that confirmed the level
+    int     start = 0      // bar of the swing itself
+    int     far = 0        // how far from price it formed: group 0 to 4, see bucket()
+    int     x1 = 0         // line start (bar_index for LTF, timestamp for HTF)
+    int     endX = 0       // sweep x2 (bar_index for LTF, timestamp for HTF)
+    bool    hasLbl = false // holds the pool label when Nearest Levels Only is off
+    int     seq = 0        // creation sequence for exact tie-breaking
 
 // ══════════════════════════════════════════════════════════════════════════════
 // ─── INPUTS ──────────────────────────────────────────────════════════════════
@@ -25,7 +33,7 @@ type LiqLevel
 grpDet       = "Detection"
 swingLen     = input.int(5, "Swing Length", minval = 2, maxval = 50, group = grpDet, tooltip = "Number of bars to the left and right to confirm a swing high/low.")
 eqTolerance  = input.float(0.05, "Equal H/L Tolerance (%)", minval = 0.0, maxval = 1.0, step = 0.01, group = grpDet, tooltip = "Maximum percentage difference between two swing points to classify them as Equal Highs/Lows. 0.05 = 0.05%.")
-maxLevels    = input.int(20, "Max Levels (per type)", minval = 1, maxval = 50, group = grpDet, tooltip = "Maximum current-timeframe BSL and SSL levels shown. Applied separately to each side. Swept levels are removed first, then the oldest.")
+maxLevels    = input.int(20, "Max Levels (per type)", minval = 1, maxval = 50, group = grpDet, tooltip = "Maximum current-timeframe BSL and SSL levels tracked. Applied separately to each side. Swept levels are removed first, then the oldest.")
 
 grpShow      = "Display"
 showBSL      = input.bool(true, "Buy Side Liquidity (BSL)", group = grpShow, tooltip = "Show current-timeframe liquidity levels above swing highs — resting buy stop orders. HTF levels are controlled by Enable HTF Levels.")
@@ -33,23 +41,23 @@ showSSL      = input.bool(true, "Sell Side Liquidity (SSL)", group = grpShow, to
 showEQHL     = input.bool(true, "Equal Highs / Lows", group = grpShow, tooltip = "Highlight when two swing points form at approximately the same price — a concentrated liquidity pool.")
 showSweeps   = input.bool(true, "Liquidity Sweeps", group = grpShow, tooltip = "Mark when price sweeps a liquidity level (wick beyond) then closes back inside — a stop hunt / Turtle Soup pattern.")
 showLabels   = input.bool(true, "Labels", group = grpShow)
-lineStyle    = input.string("Dotted", "Line Style", options = ["Solid", "Dashed", "Dotted"], group = grpShow)
+lineStyle    = input.string("Dotted", "Line Style", options = ["Solid", "Dashed", "Dotted"], group = grpShow, tooltip = "Style of the current-timeframe lines. The edge of a band is always solid, HTF lines are always dashed.")
 lineWidth    = input.int(1, "Line Width", minval = 1, maxval = 3, group = grpShow)
 
 grpCol       = "Colors"
-bslCol       = input.color(color.new(#f23645, 30), "BSL", inline = "c1", group = grpCol)
-sslCol       = input.color(color.new(#089981, 30), "SSL", inline = "c1", group = grpCol)
-eqhCol       = input.color(color.new(#ff9800, 20), "Equal Highs", inline = "c2", group = grpCol)
-eqlCol       = input.color(color.new(#2962ff, 20), "Equal Lows", inline = "c2", group = grpCol)
-sweepCol     = input.color(color.new(#e040fb, 0), "Sweep Marker", group = grpCol)
+bslPick      = input.color(color.new(#f23645, 30), "BSL", inline = "c1", group = grpCol)
+sslPick      = input.color(color.new(#089981, 30), "SSL", inline = "c1", group = grpCol)
+eqhPick      = input.color(color.new(#ff9800, 20), "Equal Highs", inline = "c2", group = grpCol)
+eqlPick      = input.color(color.new(#2962ff, 20), "Equal Lows", inline = "c2", group = grpCol)
+sweepPick    = input.color(color.new(#e040fb, 0), "Sweep Marker", group = grpCol, tooltip = "Color of the dots at swept levels. If you leave the default, they are drawn in amber.")
 
 grpHTF       = "Higher Timeframe"
 showHTF      = input.bool(true, "Enable HTF Levels", group = grpHTF, tooltip = "Show liquidity levels from a higher timeframe for multi-timeframe confluence.")
 htfTF        = input.timeframe("60", "Timeframe", group = grpHTF, tooltip = "Must be greater than the chart timeframe.")
 htfSwingLen  = input.int(5, "HTF Swing Length", minval = 2, maxval = 50, group = grpHTF)
 htfMaxLevels = input.int(10, "HTF Max Levels (per type)", minval = 1, maxval = 20, group = grpHTF)
-htfBslCol    = input.color(color.new(#f23645, 0), "HTF BSL", inline = "htfc", group = grpHTF)
-htfSslCol    = input.color(color.new(#089981, 0), "HTF SSL", inline = "htfc", group = grpHTF)
+htfBslPick   = input.color(color.new(#f23645, 0), "HTF BSL", inline = "htfc", group = grpHTF)
+htfSslPick   = input.color(color.new(#089981, 0), "HTF SSL", inline = "htfc", group = grpHTF)
 
 grpAlert     = "Alerts"
 enableAlerts = input.bool(true, "Enable Alerts", group = grpAlert)
@@ -57,12 +65,90 @@ alertNewLvl  = input.bool(true, "New Liquidity Level", group = grpAlert)
 alertSweep   = input.bool(true, "Liquidity Sweep", group = grpAlert)
 alertEQHL    = input.bool(true, "New Equal H/L", group = grpAlert)
 
+// Kept last so saved Style settings survive the update
+nearestOnly  = input.bool(true, "Nearest Levels Only", group = grpShow, tooltip = "Shows the three nearest zones above price and the three below, plus the largest one on each side if it is close enough. Every level is still tracked, and alerts stay the same. Turn it off to see all levels.")
+showProfile  = input.bool(true, "Liquidity Profile", group = grpShow, tooltip = "Bars at the right edge. A longer bar means more volume was traded where the unswept swings at that price formed.")
+showTaken    = input.bool(true, "Taken Liquidity", group = grpShow, tooltip = "Grey zones: liquidity that price has already taken, from the swing to the candle that took it.")
+showKey      = input.bool(true, "Day, Week and Session Levels", group = grpShow, tooltip = "High and low of the previous day (PDH, PDL) and week (PWH, PWL). Up to the 1 hour chart also the last Asia (20:00-00:00), London (02:00-05:00) and New York (07:00-10:00) session, in New York time. A daily chart shows the previous week and month.")
+
+grpPanel     = "Panel"
+pSize        = input.string("Auto", "Panel size", options = ["Auto", "Full", "Small", "Off"], group = grpPanel, display = display.none, tooltip = "Auto shows the whole table on a computer and a short one on a phone or when you zoom in. Full and Small keep one size.")
+pSpot        = input.string("Auto", "Panel position", options = ["Auto", "Bottom left", "Middle left", "Bottom right", "Top right"], group = grpPanel, display = display.none, tooltip = "Auto keeps the table on the left, under the old candles or over them, wherever it leaves more room. With two FibAlgo indicators on one chart, give each one its own place.")
+pTone        = input.string("Auto", "Panel color", options = ["Auto", "Dark", "Light"], group = grpPanel, display = display.none, tooltip = "Auto follows your chart: light on a white chart, dark on a dark one.")
+
+// Default colors follow the chart background; a color you picked yourself stays as it is.
+// They sit in one object because Pine stores every global variable again on each bar
+type Palette
+    color bslCol
+    color sslCol
+    color eqhCol
+    color eqlCol
+    color sweepCol
+    color htfBslCol
+    color htfSslCol
+    color T_BG
+    color T_TL
+    color T_HD
+    color T_FR
+    color T_TX
+    color T_MU
+    color T_UP
+    color T_DN
+    color T_BL
+    color T_AM
+    color T_VI
+    bool  white
+    bool  lite
+themed(bool whiteBg, color pick, int r, int g, int b, color onDark, color onWhite) =>
+    bool same = math.round(color.r(pick)) == r and math.round(color.g(pick)) == g and math.round(color.b(pick)) == b
+    same ? color.new(whiteBg ? onWhite : onDark, color.t(pick)) : pick
+newPalette() =>
+    bool w = 0.299 * color.r(chart.bg_color) + 0.587 * color.g(chart.bg_color) + 0.114 * color.b(chart.bg_color) > 128
+    Palette p = Palette.new(white = w, lite = pTone == "Light" or pTone == "Auto" and w)
+    p.bslCol    := themed(w, bslPick, 242, 54, 69, #FB5C74, #E11D48)
+    p.sslCol    := themed(w, sslPick, 8, 153, 129, #2DD4BF, #0D9488)
+    p.eqhCol    := themed(w, eqhPick, 255, 152, 0, #FFB74D, #B26A00)
+    p.eqlCol    := themed(w, eqlPick, 41, 98, 255, #4FC3F7, #0277BD)
+    p.sweepCol  := themed(w, sweepPick, 224, 64, 251, #FFB74D, #B26A00)
+    p.htfBslCol := themed(w, htfBslPick, 242, 54, 69, #FB5C74, #E11D48)
+    p.htfSslCol := themed(w, htfSslPick, 8, 153, 129, #2DD4BF, #0D9488)
+    // Panel colors: up and down show the side only, blue is what is nearest now, violet counts the past, amber is a sweep
+    bool lite = p.lite
+    p.T_BG := lite ? #FFFFFF : #0E131F
+    p.T_TL := lite ? #F2F4F9 : #182033
+    p.T_HD := lite ? #F0F3FA : #1E222D
+    p.T_FR := lite ? #D9DCE4 : #2A2E39
+    p.T_TX := lite ? #131722 : #D1D4DC
+    p.T_MU := lite ? #787B86 : #868B98
+    p.T_UP := lite ? #0D9488 : #2DD4BF
+    p.T_DN := lite ? #E11D48 : #FB5C74
+    p.T_BL := lite ? #0277BD : #4FC3F7
+    p.T_AM := lite ? #B26A00 : #FFB74D
+    p.T_VI := lite ? #6D28D9 : #A78BFA
+    p
+var Palette pal = newPalette()
+tint(color c, float a) => color.from_gradient(a, 0.0, 1.0, pal.T_BG, c)
+
+// Name and colors of a level
+shortName(LiqLevel lv) =>
+    (lv.isHTF ? "HTF " : "") + (lv.isEqual ? (lv.isBSL ? "EQH" : "EQL") : lv.isBSL ? "BSL" : "SSL")
+levelCol(LiqLevel lv) =>
+    color.new(lv.isEqual ? (lv.isBSL ? pal.eqhCol : pal.eqlCol) : lv.isHTF ? (lv.isBSL ? pal.htfBslCol : pal.htfSslCol) : lv.isBSL ? pal.bslCol : pal.sslCol, 0)
+own(color pick, int r, int g, int b, color tone) =>
+    math.round(color.r(pick)) == r and math.round(color.g(pick)) == g and math.round(color.b(pick)) == b ? tone : color.new(pick, 0)
+tableInk(LiqLevel lv) =>
+    lv.isEqual ? (lv.isBSL ? own(eqhPick, 255, 152, 0, pal.T_AM) : own(eqlPick, 41, 98, 255, pal.T_BL)) : lv.isBSL ? own(lv.isHTF ? htfBslPick : bslPick, 242, 54, 69, pal.T_DN) : own(lv.isHTF ? htfSslPick : sslPick, 8, 153, 129, pal.T_UP)
+
 // ══════════════════════════════════════════════════════════════════════════════
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
 
 alertMsg(event, price) =>
-    str.format("{0} at {1} on {2} {3}", event, str.tostring(price, format.mintick), syminfo.ticker, timeframe.period)
+    barstate.isrealtime ? str.format("{0} at {1} on {2} {3}", event, str.tostring(price, format.mintick), syminfo.ticker, timeframe.period) : ""
+
+// Volume of a swing: its candle, off bars back, and the candle on each side
+swingVol(int off) =>
+    nz(volume[off - 1]) + nz(volume[off]) + nz(volume[off + 1])
 
 // All alert events of one bar are sent together in a single message
 addAlert(string txt, string msg) =>
@@ -74,46 +160,54 @@ getLineStyle() =>
         "Dotted" => line.style_dotted
         => line.style_dashed
 
-lnStyle = getLineStyle()
+var lnStyle = getLineStyle()
 
-// An equal pool is labelled once; before its labelled level is deleted, hand the label to a remaining member of the same pool
+// How often levels were reached within REACH candles, grouped by how far from price they formed (in ATR).
+// Counted only when a level is passed or removed, so quiet candles do no work
+const int REACH = 50
+float atrNow = ta.atr(14)
+var array<int> rHit = array.new<int>(5, 0)
+var array<int> rAll = array.new<int>(5, 0)
+
+bucket(float p) =>
+    float d = math.abs(p - close) / math.max(nz(atrNow, syminfo.mintick), syminfo.mintick)
+    d < 1 ? 0 : d < 2 ? 1 : d < 4 ? 2 : d < 8 ? 3 : 4
+
+tally(LiqLevel lv, bool hit) =>
+    int age = bar_index - lv.born
+    if hit or age > REACH
+        rAll.set(lv.far, rAll.get(lv.far) + 1)
+        if hit and age <= REACH
+            rHit.set(lv.far, rHit.get(lv.far) + 1)
+    true
+
+// An equal pool is labelled once; before its labelled level is deleted, hand the label flag to a remaining member of the same pool
 passLabel(array<LiqLevel> arr, LiqLevel lv) =>
-    if lv.isEqual and not na(lv.lbl)
+    if lv.isEqual and lv.hasLbl
         for nx in arr
-            if na(nx.lbl) and nx.isEqual and nx.pool == lv.pool and nx.isBSL == lv.isBSL and nx.isHTF == lv.isHTF
-                label.set_text(lv.lbl, (nx.isHTF ? "HTF " : "") + (nx.isBSL ? "EQH" : "EQL") + "  " + str.tostring(nx.price, format.mintick))
-                label.set_y(lv.lbl, nx.price)
-                label.set_textcolor(lv.lbl, nx.isSwept ? color.new(color.gray, 70) : nx.isBSL ? eqhCol : eqlCol)
-                nx.lbl := lv.lbl
-                lv.lbl := na
+            if not nx.hasLbl and nx.isEqual and nx.pool == lv.pool and nx.isBSL == lv.isBSL and nx.isHTF == lv.isHTF
+                nx.hasLbl := true
+                lv.hasLbl := false
                 break
     true
 
-method capLevels(array<LiqLevel> this, bool chkBSL, bool chkHTF, int maxLvl) =>
-    if array.size(this) > 0
-        int cnt = 0
-        for i = 0 to array.size(this) - 1
-            lv = array.get(this, i)
-            if lv.isBSL == chkBSL and lv.isHTF == chkHTF
-                cnt += 1
-        if cnt > maxLvl
-            int excess  = cnt - maxLvl
-            int removed = 0
-            // Swept levels are removed first, then the oldest
-            for pass = 0 to 1
-                int idx = 0
-                while idx < array.size(this) and removed < excess
-                    lv = array.get(this, idx)
-                    if lv.isBSL == chkBSL and lv.isHTF == chkHTF and (pass == 1 or lv.isSwept)
-                        passLabel(this, lv)
-                        line.delete(lv.ln)
-                        if not na(lv.lbl)
-                            label.delete(lv.lbl)
-                        array.remove(this, idx)
-                        removed += 1
-                    else
-                        idx += 1
-    true
+capSide(array<LiqLevel> arr, bool chkHTF, int maxLvl, int cnt) =>
+    int excess  = cnt - maxLvl
+    int removed = 0
+    // Swept levels are removed first, then the oldest
+    for pass = 0 to 1
+        int idx = 0
+        while idx < array.size(arr) and removed < excess
+            lv = array.get(arr, idx)
+            if lv.isHTF == chkHTF and (pass == 1 or lv.isSwept)
+                passLabel(arr, lv)
+                if not lv.isSwept
+                    tally(lv, false)
+                array.remove(arr, idx)
+                removed += 1
+            else
+                idx += 1
+    removed
 
 // ══════════════════════════════════════════════════════════════════════════════
 // ─── SWING DETECTION ─────────────────────────────────────────────────────────
@@ -123,9 +217,17 @@ swingHigh = ta.pivothigh(high, swingLen, swingLen)
 swingLow  = ta.pivotlow(low, swingLen, swingLen)
 
 // HTF swing detection: closed HTF bars only ([1] + lookahead_on, no repaint), one request, never a lower timeframe
-validHTF = showHTF and timeframe.in_seconds(htfTF) > timeframe.in_seconds(timeframe.period)
-htfReqTF = validHTF ? htfTF : timeframe.period
-[htfSH, htfSL, htfPivT] = request.security(syminfo.tickerid, htfReqTF, [ta.pivothigh(high, htfSwingLen, htfSwingLen)[1], ta.pivotlow(low, htfSwingLen, htfSwingLen)[1], time[htfSwingLen + 1]], lookahead = barmerge.lookahead_on)
+var bool validHTF = showHTF and timeframe.in_seconds(htfTF) > timeframe.in_seconds(timeframe.period)
+float htfSH   = na
+float htfSL   = na
+int   htfPivT = na
+float htfVol  = na
+if validHTF
+    [sh, sl, pt, vl] = request.security(syminfo.tickerid, htfTF, [ta.pivothigh(high, htfSwingLen, htfSwingLen)[1], ta.pivotlow(low, htfSwingLen, htfSwingLen)[1], time[htfSwingLen + 1], (nz(volume) + nz(volume[1]) + nz(volume[2]))[htfSwingLen]], lookahead = barmerge.lookahead_on)
+    htfSH   := sh
+    htfSL   := sl
+    htfPivT := pt
+    htfVol  := vl
 newHTFHi = validHTF and not na(htfSH) and (na(htfSH[1]) or htfSH != htfSH[1])
 newHTFLo = validHTF and not na(htfSL) and (na(htfSL[1]) or htfSL != htfSL[1])
 // HTF lines start at the HTF swing, clamped to at most 4999 chart bars back
@@ -135,10 +237,153 @@ max_bars_back(time, 5000)
 // ─── LEVEL TRACKING ──────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
 
+var array<LiqLevel> bslLv  = array.new<LiqLevel>()
+var array<LiqLevel> sslLv  = array.new<LiqLevel>()
 var array<LiqLevel> levels = array.new<LiqLevel>()
-// Sweep markers are capped so the label limit never deletes the labels of active levels
-var array<label> sweepMarks = array.new<label>()
+var int cntLtfB = 0
+var int cntHtfB = 0
+var int cntLtfS = 0
+var int cntHtfS = 0
+var int nextSeq = 0
+var float loUB  = na
+var float loSB  = na
+var float hiUS  = na
+var float hiSS  = na
+
+// Sweep markers are kept in a 300-slot ring buffer and drawn on the last bar only
+type SweepDot
+    int   x
+    float y
+    float price
+    bool  isBSL
+    bool  isEqual
+    bool  isHTF
+
+type RingState
+    int swHead     = 0
+    int swTotal    = 0
+    int swBuilt    = -1
+    int passedHead = 0
+    int passedHeld = 0
+    int takenHead  = 0
+
+var RingState       rs         = RingState.new()
+var array<SweepDot> swDots     = array.new<SweepDot>()
+var array<label>    sweepMarks = array.new<label>()
+var array<line>     prevLn     = array.new<line>()
+var array<label>    prevLbl    = array.new<label>()
 string alertTxt = ""
+
+pushSweepDot(int x, float y, LiqLevel lv) =>
+    if swDots.size() < 300
+        swDots.push(SweepDot.new(x, y, lv.price, lv.isBSL, lv.isEqual, lv.isHTF))
+    else
+        SweepDot d = swDots.get(rs.swHead)
+        d.x       := x
+        d.y       := y
+        d.price   := lv.price
+        d.isBSL   := lv.isBSL
+        d.isEqual := lv.isEqual
+        d.isHTF   := lv.isHTF
+        rs.swHead := (rs.swHead + 1) % 300
+    rs.swTotal += 1
+    true
+
+// For the panel: the last sweep, and how price first passed each of the last 100 levels (true = swept, false = closed through)
+type LastSweep
+    int    bar
+    float  px
+    string name = ""
+var LastSweep   swp    = LastSweep.new()
+var array<bool> passed = array.new<bool>()
+
+pushPassed(bool s) =>
+    if passed.size() < 100
+        passed.push(s)
+    else
+        if passed.get(rs.passedHead)
+            rs.passedHeld -= 1
+        passed.set(rs.passedHead, s)
+        rs.passedHead := (rs.passedHead + 1) % 100
+    if s
+        rs.passedHeld += 1
+    true
+
+// Liquidity that was already taken: the chart keeps the last 14 as grey zones
+type Taken
+    int   x1
+    int   x2
+    float price
+    bool  isBSL
+    bool  swept
+    bool  isHTF
+var array<Taken> takenAll = array.new<Taken>()
+
+keepTaken(LiqLevel lv, bool swept) =>
+    if takenAll.size() < 14
+        takenAll.push(Taken.new(lv.x1, bar_index, lv.price, lv.isBSL, swept, lv.isHTF))
+    else
+        Taken t = takenAll.get(rs.takenHead)
+        t.x1       := lv.x1
+        t.x2       := bar_index
+        t.price    := lv.price
+        t.isBSL    := lv.isBSL
+        t.swept    := swept
+        t.isHTF    := lv.isHTF
+        rs.takenHead := (rs.takenHead + 1) % 14
+    true
+
+// High and low of the previous day and week (on a daily chart: week and month), and the bar that took them
+type Period
+    float hi   = na
+    float lo   = na
+    int   hiB  = na
+    int   loB  = na
+    float pHi  = na
+    float pLo  = na
+    int   pHiB = na
+    int   pLoB = na
+    int   hiT  = na
+    int   loT  = na
+    int   id   = na // opening time of the period
+    bool  full  = false // the chart has this period from its first candle on
+    bool  pFull = false // the same for the previous period; a period that is only partly loaded is not shown
+
+method step(Period this, int id) =>
+    bool seen  = not na(this.id)
+    bool fresh = not seen or id != this.id
+    this.id := id
+    if fresh
+        this.pHi  := this.hi
+        this.pLo  := this.lo
+        this.pHiB := this.hiB
+        this.pLoB := this.loB
+        this.pFull := this.full
+        this.full  := seen
+        this.hiT  := na
+        this.loT  := na
+    if fresh or na(this.hi) or high > this.hi
+        this.hi  := high
+        this.hiB := bar_index
+    if fresh or na(this.lo) or low < this.lo
+        this.lo  := low
+        this.loB := bar_index
+    if na(this.hiT) and high > this.pHi
+        this.hiT := bar_index
+    if na(this.loT) and low < this.pLo
+        this.loT := bar_index
+    true
+
+var bool   keyOn  = showKey and (timeframe.isintraday or timeframe.isdaily)
+var string tf1    = timeframe.isdaily ? "1W" : "1D"
+var string tf2    = timeframe.isdaily ? "1M" : "1W"
+var int    keyCut = last_bar_time - (timeframe.isdaily ? 75 : 21) * 86400000
+var Period per1   = Period.new()
+var Period per2   = Period.new()
+// Only the last candles are needed: two full weeks, or two full months on a daily chart. Older bars do no work for it
+if keyOn and time >= keyCut
+    per1.step(time(tf1))
+    per2.step(time(tf2))
 // Creation runs before MANAGEMENT: its checks ignore levels this bar touches, which are swept or removed below
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -153,10 +398,10 @@ if not na(swingHigh) and showBSL and barstate.isconfirmed
     bool  htfExists = false
 
     // Skip if HTF level already exists at same price
-    if array.size(levels) > 0
-        for j = array.size(levels) - 1 to 0
-            lv = array.get(levels, j)
-            if lv.isHTF and lv.isBSL and not lv.isSwept and high <= lv.price
+    if cntHtfB > 0
+        for j = bslLv.size() - 1 to 0
+            lv = bslLv.get(j)
+            if lv.isHTF and not lv.isSwept and high <= lv.price
                 float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
                 if diff <= eqTolerance
                     htfExists := true
@@ -164,39 +409,27 @@ if not na(swingHigh) and showBSL and barstate.isconfirmed
 
     if not htfExists
         // Check for Equal Highs
-        if showEQHL and array.size(levels) > 0
-            for j = array.size(levels) - 1 to 0
-                lv = array.get(levels, j)
-                if lv.isBSL and not lv.isSwept and not lv.isHTF and high <= lv.price
+        if showEQHL and cntLtfB > 0
+            for j = bslLv.size() - 1 to 0
+                lv = bslLv.get(j)
+                if not lv.isSwept and not lv.isHTF and high <= lv.price
                     float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
                     if diff <= eqTolerance
-                        isEQ := true
+                        isEQ   := true
                         poolId := lv.pool
-                        // Upgrade existing level to Equal
                         if not lv.isEqual
                             lv.isEqual := true
-                            line.set_color(lv.ln, eqhCol)
-                            line.set_width(lv.ln, lineWidth + 1)
-                            if not na(lv.lbl)
-                                label.set_text(lv.lbl, "EQH  " + str.tostring(lv.price, format.mintick))
-                                label.set_textcolor(lv.lbl, eqhCol)
-                        if enableAlerts and alertEQHL
+                        if enableAlerts and alertEQHL and barstate.isrealtime
                             alertTxt := addAlert(alertTxt, alertMsg("New Equal Highs (EQH)", lv.price))
                         break
 
-        // Create level (an equal pool keeps its single label on the older level)
-        lineCol = isEQ ? eqhCol : bslCol
-        lw      = isEQ ? lineWidth + 1 : lineWidth
-        ln      = line.new(shBar, shPrice, bar_index, shPrice, color = lineCol, style = lnStyle, width = lw)
-        label lbl = na
-        if showLabels and not isEQ
-            lblTxt = "BSL  " + str.tostring(shPrice, format.mintick)
-            lbl    := label.new(bar_index, shPrice, lblTxt, color = color.new(color.white, 100), textcolor = bslCol, style = label.style_label_left, size = size.normal)
+        newLv = LiqLevel.new(shPrice, true, isEQ, false, false, na, na, poolId, swingVol(swingLen), bar_index, shBar, bucket(shPrice), shBar, 0, showLabels and not isEQ, nextSeq)
+        nextSeq += 1
+        bslLv.push(newLv)
+        cntLtfB += 1
+        loUB    := math.min(nz(loUB, shPrice), shPrice)
 
-        newLv = LiqLevel.new(shPrice, true, isEQ, false, false, ln, lbl, poolId)
-        array.push(levels, newLv)
-
-        if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+        if enableAlerts and alertNewLvl and barstate.isrealtime and not (isEQ and alertEQHL)
             alertTxt := addAlert(alertTxt, alertMsg("New BSL Level", shPrice))
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -211,10 +444,10 @@ if not na(swingLow) and showSSL and barstate.isconfirmed
     bool  htfExists = false
 
     // Skip if HTF level already exists at same price
-    if array.size(levels) > 0
-        for j = array.size(levels) - 1 to 0
-            lv = array.get(levels, j)
-            if lv.isHTF and not lv.isBSL and not lv.isSwept and low >= lv.price
+    if cntHtfS > 0
+        for j = sslLv.size() - 1 to 0
+            lv = sslLv.get(j)
+            if lv.isHTF and not lv.isSwept and low >= lv.price
                 float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
                 if diff <= eqTolerance
                     htfExists := true
@@ -222,38 +455,27 @@ if not na(swingLow) and showSSL and barstate.isconfirmed
 
     if not htfExists
         // Check for Equal Lows
-        if showEQHL and array.size(levels) > 0
-            for j = array.size(levels) - 1 to 0
-                lv = array.get(levels, j)
-                if not lv.isBSL and not lv.isSwept and not lv.isHTF and low >= lv.price
+        if showEQHL and cntLtfS > 0
+            for j = sslLv.size() - 1 to 0
+                lv = sslLv.get(j)
+                if not lv.isSwept and not lv.isHTF and low >= lv.price
                     float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
                     if diff <= eqTolerance
-                        isEQ := true
+                        isEQ   := true
                         poolId := lv.pool
                         if not lv.isEqual
                             lv.isEqual := true
-                            line.set_color(lv.ln, eqlCol)
-                            line.set_width(lv.ln, lineWidth + 1)
-                            if not na(lv.lbl)
-                                label.set_text(lv.lbl, "EQL  " + str.tostring(lv.price, format.mintick))
-                                label.set_textcolor(lv.lbl, eqlCol)
-                        if enableAlerts and alertEQHL
+                        if enableAlerts and alertEQHL and barstate.isrealtime
                             alertTxt := addAlert(alertTxt, alertMsg("New Equal Lows (EQL)", lv.price))
                         break
 
-        // Create level (an equal pool keeps its single label on the older level)
-        lineCol = isEQ ? eqlCol : sslCol
-        lw      = isEQ ? lineWidth + 1 : lineWidth
-        ln      = line.new(slBar, slPrice, bar_index, slPrice, color = lineCol, style = lnStyle, width = lw)
-        label lbl = na
-        if showLabels and not isEQ
-            lblTxt = "SSL  " + str.tostring(slPrice, format.mintick)
-            lbl    := label.new(bar_index, slPrice, lblTxt, color = color.new(color.white, 100), textcolor = sslCol, style = label.style_label_left, size = size.normal)
+        newLv = LiqLevel.new(slPrice, false, isEQ, false, false, na, na, poolId, swingVol(swingLen), bar_index, slBar, bucket(slPrice), slBar, 0, showLabels and not isEQ, nextSeq)
+        nextSeq += 1
+        sslLv.push(newLv)
+        cntLtfS += 1
+        hiUS    := math.max(nz(hiUS, slPrice), slPrice)
 
-        newLv = LiqLevel.new(slPrice, false, isEQ, false, false, ln, lbl, poolId)
-        array.push(levels, newLv)
-
-        if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+        if enableAlerts and alertNewLvl and barstate.isrealtime and not (isEQ and alertEQHL)
             alertTxt := addAlert(alertTxt, alertMsg("New SSL Level", slPrice))
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -266,49 +488,39 @@ if newHTFHi and barstate.isconfirmed
     int   poolId  = bar_index
 
     // Remove overlapping LTF levels at same price
-    if array.size(levels) > 0
-        for j = array.size(levels) - 1 to 0
-            lv = array.get(levels, j)
-            if not lv.isHTF and lv.isBSL and not lv.isSwept and high <= lv.price
+    if cntLtfB > 0
+        for j = bslLv.size() - 1 to 0
+            lv = bslLv.get(j)
+            if not lv.isHTF and not lv.isSwept and high <= lv.price
                 float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
                 if diff <= eqTolerance
-                    passLabel(levels, lv)
-                    line.delete(lv.ln)
-                    if not na(lv.lbl)
-                        label.delete(lv.lbl)
-                    array.remove(levels, j)
+                    passLabel(bslLv, lv)
+                    tally(lv, false)
+                    bslLv.remove(j)
+                    cntLtfB -= 1
 
-    if showEQHL and array.size(levels) > 0
-        for j = array.size(levels) - 1 to 0
-            lv = array.get(levels, j)
-            if lv.isHTF and lv.isBSL and not lv.isSwept and high <= lv.price
+    if showEQHL and cntHtfB > 0
+        for j = bslLv.size() - 1 to 0
+            lv = bslLv.get(j)
+            if lv.isHTF and not lv.isSwept and high <= lv.price
                 float diff = math.abs(shPrice - lv.price) / math.abs(lv.price) * 100
                 if diff <= eqTolerance
-                    isEQ := true
+                    isEQ   := true
                     poolId := lv.pool
                     if not lv.isEqual
                         lv.isEqual := true
-                        line.set_color(lv.ln, eqhCol)
-                        line.set_width(lv.ln, 3)
-                        if not na(lv.lbl)
-                            label.set_text(lv.lbl, "HTF EQH  " + str.tostring(lv.price, format.mintick))
-                            label.set_textcolor(lv.lbl, eqhCol)
-                    if enableAlerts and alertEQHL
+                    if enableAlerts and alertEQHL and barstate.isrealtime
                         alertTxt := addAlert(alertTxt, alertMsg("New HTF Equal Highs (EQH)", lv.price))
                     break
 
-    lineCol = isEQ ? eqhCol : htfBslCol
-    lw      = isEQ ? 3 : 2
-    ln      = line.new(math.max(htfPivT, time[math.min(bar_index, 4999)]), shPrice, time, shPrice, xloc = xloc.bar_time, color = lineCol, style = line.style_dashed, width = lw)
-    label lbl = na
-    if showLabels and not isEQ
-        lblTxt = "HTF BSL  " + str.tostring(shPrice, format.mintick)
-        lbl    := label.new(bar_index, shPrice, lblTxt, color = color.new(color.white, 100), textcolor = htfBslCol, style = label.style_label_left, size = size.normal)
+    int htfX1 = math.max(htfPivT, time[math.min(bar_index, 4999)])
+    newLv = LiqLevel.new(shPrice, true, isEQ, false, true, na, na, poolId, nz(htfVol), bar_index, bar_index, bucket(shPrice), htfX1, 0, showLabels and not isEQ, nextSeq)
+    nextSeq += 1
+    bslLv.push(newLv)
+    cntHtfB += 1
+    loUB    := math.min(nz(loUB, shPrice), shPrice)
 
-    newLv = LiqLevel.new(shPrice, true, isEQ, false, true, ln, lbl, poolId)
-    array.push(levels, newLv)
-
-    if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+    if enableAlerts and alertNewLvl and barstate.isrealtime and not (isEQ and alertEQHL)
         alertTxt := addAlert(alertTxt, alertMsg("New HTF BSL Level", shPrice))
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -321,119 +533,797 @@ if newHTFLo and barstate.isconfirmed
     int   poolId  = bar_index
 
     // Remove overlapping LTF levels at same price
-    if array.size(levels) > 0
-        for j = array.size(levels) - 1 to 0
-            lv = array.get(levels, j)
-            if not lv.isHTF and not lv.isBSL and not lv.isSwept and low >= lv.price
+    if cntLtfS > 0
+        for j = sslLv.size() - 1 to 0
+            lv = sslLv.get(j)
+            if not lv.isHTF and not lv.isSwept and low >= lv.price
                 float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
                 if diff <= eqTolerance
-                    passLabel(levels, lv)
-                    line.delete(lv.ln)
-                    if not na(lv.lbl)
-                        label.delete(lv.lbl)
-                    array.remove(levels, j)
+                    passLabel(sslLv, lv)
+                    tally(lv, false)
+                    sslLv.remove(j)
+                    cntLtfS -= 1
 
-    if showEQHL and array.size(levels) > 0
-        for j = array.size(levels) - 1 to 0
-            lv = array.get(levels, j)
-            if lv.isHTF and not lv.isBSL and not lv.isSwept and low >= lv.price
+    if showEQHL and cntHtfS > 0
+        for j = sslLv.size() - 1 to 0
+            lv = sslLv.get(j)
+            if lv.isHTF and not lv.isSwept and low >= lv.price
                 float diff = math.abs(slPrice - lv.price) / math.abs(lv.price) * 100
                 if diff <= eqTolerance
-                    isEQ := true
+                    isEQ   := true
                     poolId := lv.pool
                     if not lv.isEqual
                         lv.isEqual := true
-                        line.set_color(lv.ln, eqlCol)
-                        line.set_width(lv.ln, 3)
-                        if not na(lv.lbl)
-                            label.set_text(lv.lbl, "HTF EQL  " + str.tostring(lv.price, format.mintick))
-                            label.set_textcolor(lv.lbl, eqlCol)
-                    if enableAlerts and alertEQHL
+                    if enableAlerts and alertEQHL and barstate.isrealtime
                         alertTxt := addAlert(alertTxt, alertMsg("New HTF Equal Lows (EQL)", lv.price))
                     break
 
-    lineCol = isEQ ? eqlCol : htfSslCol
-    lw      = isEQ ? 3 : 2
-    ln      = line.new(math.max(htfPivT, time[math.min(bar_index, 4999)]), slPrice, time, slPrice, xloc = xloc.bar_time, color = lineCol, style = line.style_dashed, width = lw)
-    label lbl = na
-    if showLabels and not isEQ
-        lblTxt = "HTF SSL  " + str.tostring(slPrice, format.mintick)
-        lbl    := label.new(bar_index, slPrice, lblTxt, color = color.new(color.white, 100), textcolor = htfSslCol, style = label.style_label_left, size = size.normal)
+    int htfX1 = math.max(htfPivT, time[math.min(bar_index, 4999)])
+    newLv = LiqLevel.new(slPrice, false, isEQ, false, true, na, na, poolId, nz(htfVol), bar_index, bar_index, bucket(slPrice), htfX1, 0, showLabels and not isEQ, nextSeq)
+    nextSeq += 1
+    sslLv.push(newLv)
+    cntHtfS += 1
+    hiUS    := math.max(nz(hiUS, slPrice), slPrice)
 
-    newLv = LiqLevel.new(slPrice, false, isEQ, false, true, ln, lbl, poolId)
-    array.push(levels, newLv)
-
-    if enableAlerts and alertNewLvl and not (isEQ and alertEQHL)
+    if enableAlerts and alertNewLvl and barstate.isrealtime and not (isEQ and alertEQHL)
         alertTxt := addAlert(alertTxt, alertMsg("New HTF SSL Level", slPrice))
 
 // ══════════════════════════════════════════════════════════════════════════════
-// ─── MANAGEMENT — Extend lines & check sweeps ────────────────────────────────
+// ─── MANAGEMENT — Check sweeps & invalidation ────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
+// Runs after creation so a new HTF level is also checked on the bar that creates it.
+// Four tight bounds (unswept/swept per side) skip quiet bars and untouched sides.
 
-// Runs after creation so a new HTF level is also checked on the bar that creates it
-if array.size(levels) > 0
-    for i = array.size(levels) - 1 to 0
-        lv = array.get(levels, i)
+onSweep(LiqLevel lv, string aTxt) =>
+    lv.isSwept := true
+    lv.endX    := lv.isHTF ? time : bar_index
+    swp.bar    := bar_index
+    swp.px     := lv.price
+    swp.name   := shortName(lv)
+    pushPassed(true)
+    tally(lv, true)
+    keepTaken(lv, true)
+    if showSweeps
+        pushSweepDot(time, lv.isBSL ? high : low, lv)
+    string out = aTxt
+    if enableAlerts and alertSweep and barstate.isrealtime
+        htfPfx = lv.isHTF ? "HTF " : ""
+        dir    = lv.isBSL ? "BSL" : "SSL"
+        eq     = lv.isEqual ? " (Equal " + (lv.isBSL ? "Highs" : "Lows") + ")" : ""
+        out   := addAlert(out, alertMsg(htfPfx + dir + " Swept" + eq, lv.price))
+    out
 
-        // Extend line & move label to right edge
-        line.set_x2(lv.ln, lv.isHTF ? time : bar_index)
-        if not na(lv.lbl)
-            label.set_x(lv.lbl, bar_index)
+if barstate.isconfirmed
+    bool hitB = bslLv.size() > 0 and (math.max(high, close) > loUB or close > loSB)
+    bool hitS = sslLv.size() > 0 and (math.min(low, close) < hiUS or close < hiSS)
 
-        // Sweeps and invalidation are decided on the closed bar only
-        if not barstate.isconfirmed
-            continue
-
-        // Close beyond level (breakout or post-sweep continuation)
-        bool closeBeyond = lv.isBSL ? close > lv.price : close < lv.price
-
-        // --- Liquidity Sweep Detection (always detect, visual conditional) ---
-        if not lv.isSwept
-            bool swept = false
-            if lv.isBSL
-                // BSL sweep: wick goes above level but close does not
-                swept := high > lv.price and close <= lv.price
+    if hitB and not hitS
+        loUB := na
+        loSB := na
+        for i = bslLv.size() - 1 to 0
+            lv = bslLv.get(i)
+            float p = lv.price
+            if close > p
+                if not lv.isSwept
+                    pushPassed(false)
+                    tally(lv, true)
+                    keepTaken(lv, false)
+                passLabel(bslLv, lv)
+                if lv.isHTF
+                    cntHtfB -= 1
+                else
+                    cntLtfB -= 1
+                bslLv.remove(i)
+                continue
+            if not lv.isSwept
+                if high > p
+                    alertTxt := onSweep(lv, alertTxt)
+                    loSB := math.min(nz(loSB, p), p)
+                else
+                    loUB := math.min(nz(loUB, p), p)
             else
-                // SSL sweep: wick goes below level but close does not
-                swept := low < lv.price and close >= lv.price
+                loSB := math.min(nz(loSB, p), p)
+    else if hitS and not hitB
+        hiUS := na
+        hiSS := na
+        for i = sslLv.size() - 1 to 0
+            lv = sslLv.get(i)
+            float p = lv.price
+            if close < p
+                if not lv.isSwept
+                    pushPassed(false)
+                    tally(lv, true)
+                    keepTaken(lv, false)
+                passLabel(sslLv, lv)
+                if lv.isHTF
+                    cntHtfS -= 1
+                else
+                    cntLtfS -= 1
+                sslLv.remove(i)
+                continue
+            if not lv.isSwept
+                if low < p
+                    alertTxt := onSweep(lv, alertTxt)
+                    hiSS := math.max(nz(hiSS, p), p)
+                else
+                    hiUS := math.max(nz(hiUS, p), p)
+            else
+                hiSS := math.max(nz(hiSS, p), p)
+    else if hitB and hitS
+        loUB := na
+        loSB := na
+        hiUS := na
+        hiSS := na
+        int bi = bslLv.size() - 1
+        int si = sslLv.size() - 1
+        while bi >= 0 or si >= 0
+            bool takeB = bi >= 0 and (si < 0 or bslLv.get(bi).seq > sslLv.get(si).seq)
+            if takeB
+                lv = bslLv.get(bi)
+                float p = lv.price
+                if close > p
+                    if not lv.isSwept
+                        pushPassed(false)
+                        tally(lv, true)
+                        keepTaken(lv, false)
+                    passLabel(bslLv, lv)
+                    if lv.isHTF
+                        cntHtfB -= 1
+                    else
+                        cntLtfB -= 1
+                    bslLv.remove(bi)
+                else if not lv.isSwept
+                    if high > p
+                        alertTxt := onSweep(lv, alertTxt)
+                        loSB := math.min(nz(loSB, p), p)
+                    else
+                        loUB := math.min(nz(loUB, p), p)
+                else
+                    loSB := math.min(nz(loSB, p), p)
+                bi -= 1
+            else
+                lv = sslLv.get(si)
+                float p = lv.price
+                if close < p
+                    if not lv.isSwept
+                        pushPassed(false)
+                        tally(lv, true)
+                        keepTaken(lv, false)
+                    passLabel(sslLv, lv)
+                    if lv.isHTF
+                        cntHtfS -= 1
+                    else
+                        cntLtfS -= 1
+                    sslLv.remove(si)
+                else if not lv.isSwept
+                    if low < p
+                        alertTxt := onSweep(lv, alertTxt)
+                        hiSS := math.max(nz(hiSS, p), p)
+                    else
+                        hiUS := math.max(nz(hiUS, p), p)
+                else
+                    hiSS := math.max(nz(hiSS, p), p)
+                si -= 1
 
-            if swept
-                lv.isSwept := true
-                if showSweeps
-                    // Mark sweep
-                    sweepY     = lv.isBSL ? high : low
-                    array.push(sweepMarks, label.new(bar_index, sweepY, "𝘅", color = color.new(color.white, 100), textcolor = sweepCol, style = label.style_none, size = size.normal))
-                    if array.size(sweepMarks) > 300
-                        label.delete(array.shift(sweepMarks))
-                // Fade the line
-                line.set_color(lv.ln, color.new(color.gray, 70))
-                line.set_style(lv.ln, line.style_dotted)
-                line.set_width(lv.ln, 1)
-                if not na(lv.lbl)
-                    label.set_textcolor(lv.lbl, color.new(color.gray, 70))
-                if enableAlerts and alertSweep
-                    htfPfx = lv.isHTF ? "HTF " : ""
-                    dir = lv.isBSL ? "BSL" : "SSL"
-                    eq  = lv.isEqual ? " (Equal " + (lv.isBSL ? "Highs" : "Lows") + ")" : ""
-                    alertTxt := addAlert(alertTxt, alertMsg(htfPfx + dir + " Swept" + eq, lv.price))
+    // ─── CAP PER TYPE ────────────────────────────────────────────────────────
+    if cntLtfB > maxLevels
+        cntLtfB -= capSide(bslLv, false, maxLevels, cntLtfB)
+    if cntLtfS > maxLevels
+        cntLtfS -= capSide(sslLv, false, maxLevels, cntLtfS)
+    if cntHtfB > htfMaxLevels
+        cntHtfB -= capSide(bslLv, true, htfMaxLevels, cntHtfB)
+    if cntHtfS > htfMaxLevels
+        cntHtfS -= capSide(sslLv, true, htfMaxLevels, cntHtfS)
 
-        // --- Invalidation: close beyond level (sweep or direct breakout) ---
-        if closeBeyond
-            passLabel(levels, lv)
-            line.delete(lv.ln)
-            if not na(lv.lbl)
-                label.delete(lv.lbl)
-            array.remove(levels, i)
-            continue
+buildLast() =>
+    levels.clear()
+    int nb = bslLv.size()
+    int ns = sslLv.size()
+    int bi = 0
+    int si = 0
+    while bi < nb or si < ns
+        if bi < nb and (si >= ns or bslLv.get(bi).seq < sslLv.get(si).seq)
+            levels.push(bslLv.get(bi))
+            bi += 1
+        else
+            levels.push(sslLv.get(si))
+            si += 1
+    if showSweeps and rs.swTotal != rs.swBuilt
+        while sweepMarks.size() > 0
+            label.delete(sweepMarks.pop())
+        int nSw = swDots.size()
+        if nSw > 0
+            int st = nSw == 300 ? rs.swHead : 0
+            for k = 0 to nSw - 1
+                SweepDot d = swDots.get((st + k) % nSw)
+                string nm = (d.isHTF ? "HTF " : "") + (d.isEqual ? (d.isBSL ? "EQH" : "EQL") : d.isBSL ? "BSL" : "SSL")
+                sweepMarks.push(label.new(d.x, d.y, "", xloc = xloc.bar_time, yloc = d.isBSL ? yloc.abovebar : yloc.belowbar, color = pal.sweepCol, style = label.style_circle, size = 2, tooltip = nm + " " + str.tostring(d.price, format.mintick) + " swept: the wick went past it and the candle closed back inside."))
+        rs.swBuilt := rs.swTotal
+    while prevLn.size() > 0
+        line.delete(prevLn.pop())
+    while prevLbl.size() > 0
+        label.delete(prevLbl.pop())
+    if not nearestOnly
+        for lv in levels
+            color  lc = lv.isSwept ? color.new(color.gray, 70) : lv.isEqual ? (lv.isBSL ? pal.eqhCol : pal.eqlCol) : lv.isHTF ? (lv.isBSL ? pal.htfBslCol : pal.htfSslCol) : (lv.isBSL ? pal.bslCol : pal.sslCol)
+            string ls = lv.isSwept ? line.style_dotted : lv.isHTF ? line.style_dashed : lnStyle
+            int    lw = lv.isSwept ? 1 : lv.isHTF ? (lv.isEqual ? 3 : 2) : (lv.isEqual ? lineWidth + 1 : lineWidth)
+            int    x2 = lv.isHTF ? time : bar_index
+            lv.ln := line.new(lv.isHTF ? lv.x1 : math.max(lv.x1, bar_index - 9000), lv.price, x2, lv.price, xloc = lv.isHTF ? xloc.bar_time : xloc.bar_index, color = lc, style = ls, width = lw)
+            prevLn.push(lv.ln)
+            if lv.hasLbl
+                string txt = shortName(lv) + "  " + str.tostring(lv.price, format.mintick)
+                lv.lbl := label.new(bar_index, lv.price, txt, color = color.new(color.white, 100), textcolor = lc, style = label.style_label_left, size = size.normal)
+                prevLbl.push(lv.lbl)
+            else
+                lv.lbl := na
+    true
 
 // ══════════════════════════════════════════════════════════════════════════════
-// ─── CAP PER TYPE ────────────────────────────────────────────────────────────
+// ─── NEAREST VIEW ────────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════════════════════════════
 
-levels.capLevels(true, false, maxLevels)
-levels.capLevels(false, false, maxLevels)
-levels.capLevels(true, true, htfMaxLevels)
-levels.capLevels(false, true, htfMaxLevels)
+// Swings at almost the same price are one pool
+poolKey(LiqLevel a) => 4 * a.pool + (a.isHTF ? 2 : 0) + (a.isBSL ? 1 : 0)
+poolVol(LiqLevel a) =>
+    float sum = 0.0
+    for b in levels
+        if b.pool == a.pool and b.isBSL == a.isBSL and b.isHTF == a.isHTF and not b.isSwept
+            sum += b.vol
+    sum
+
+// Unswept pools on one side, from the nearest to the farthest
+nearestPools(bool above) =>
+    array<int> ids = array.new<int>()
+    for [k, lv] in levels
+        if lv.isBSL == above and not lv.isSwept
+            ids.push(k)
+            int at = ids.size() - 1
+            while at > 0 // moves forward past every level that is farther away
+                int   j = ids.get(at - 1)
+                float q = levels.get(j).price
+                if above ? q <= lv.price : q >= lv.price
+                    break
+                ids.set(at, j)
+                ids.set(at - 1, k)
+                at -= 1
+    array<int> out  = array.new<int>()
+    array<int> seen = array.new<int>()
+    for k in ids
+        int key = poolKey(levels.get(k))
+        if not seen.includes(key)
+            seen.push(key)
+            out.push(k)
+    out
+
+// Bar where a level starts; a higher timeframe level stores a time, so its bar is looked up
+startBar(int rawX, bool isHTF) =>
+    int x0 = rawX
+    if isHTF
+        int from = 0
+        int last = math.min(bar_index, 4000)
+        while from < last
+            int half = int((from + last + 1) / 2)
+            if time[half] >= x0
+                from := half
+            else
+                last := half - 1
+        x0 := bar_index - from
+    math.max(0, math.max(x0, bar_index - 4000))
+
+startOf(LiqLevel lv) =>
+    startBar(lv.x1, lv.isHTF)
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ─── CHART AND PANEL ───────────────────────────────────────────────────────────
+// ══════════════════════════════════════════════════════════════════════════════
+
+// Everything below only draws. Levels, sweeps and alerts are decided above
+
+// Price with a comma every three digits
+priceTxt(float p) =>
+    string raw = str.tostring(p, format.mintick)
+    array<string> part = str.split(raw, ".")
+    float whole = p >= 1000 ? str.tonumber(part.first()) : na
+    na(whole) ? raw : str.tostring(whole, "#,##0") + (part.size() > 1 ? "." + part.get(1) : "")
+
+pctTxt(float p) =>
+    float v = (p - close) / math.max(math.abs(close), syminfo.mintick) * 100
+    (v < 0 ? "−" : "+") + str.tostring(math.abs(v), "0.00") + "%"
+
+candleTxt(int count) => count >= 4000 ? "4,000+ candles" : str.tostring(count, "#,##0") + (count == 1 ? " candle" : " candles") // starts are looked up at most 4,000 candles back
+
+volTxt(float v) =>
+    float  a    = v >= 1e9 ? v / 1e9 : v >= 1e6 ? v / 1e6 : v >= 1e3 ? v / 1e3 : v
+    string unit = v >= 1e9 ? "B" : v >= 1e6 ? "M" : v >= 1e3 ? "K" : ""
+    str.tostring(a, a >= 100 ? "0" : a >= 1 ? "0.#" : "0.###") + unit
+
+// What the last bar draws, kept so the next update can replace it
+type Look
+    table tb   = na
+    bool  over = false // the table stands over the old candles instead of under them
+    int   edge = 0     // last candle a text may use
+    array<box>   lookBx
+    array<line>  lookLn
+    array<int>   wordX // first and last candle of each text on the chart
+    array<float> wordB // its lower price
+    array<float> wordT // its upper price
+    array<float> scrHi // highs and lows of the candles on the screen, from left to right
+    array<float> scrLo
+    int          scrFrom = na
+
+var Look look = Look.new(lookBx = array.new<box>(), lookLn = array.new<line>(), wordX = array.new<int>(), wordB = array.new<float>(), wordT = array.new<float>(), scrHi = array.new<float>(), scrLo = array.new<float>())
+
+// A zone on the chart: one level, or a few that stand close together
+type Zone
+    LiqLevel lv
+    int      x0
+    float    vol
+    int      count
+    float    heat // 0 to 1: volume against the largest level of the same timeframe
+
+// A day, week, month or session high or low
+type Key
+    string name
+    float  price
+    int    x0
+    int    taken
+
+// Highs and lows of the candles on the screen. Read on the last bar only, so earlier bars do no work for it
+max_bars_back(high, 5000)
+max_bars_back(low, 5000)
+readScreen() =>
+    look.scrHi.clear()
+    look.scrLo.clear()
+    look.scrFrom := na
+    for i = 0 to math.min(bar_index, 4999)
+        if time[i] < chart.left_visible_bar_time
+            break
+        if time[i] <= chart.right_visible_bar_time
+            look.scrHi.push(high[i])
+            look.scrLo.push(low[i])
+            look.scrFrom := bar_index - i
+    look.scrHi.reverse()
+    look.scrLo.reverse()
+    true
+
+// Previous day and week, and the last finished session of each kind; a high and its low always come as a pair
+readKeys() =>
+    array<Key> ks = array.new<Key>()
+    if keyOn and per1.pFull
+        string p = timeframe.isintraday ? "PD" : "PW"
+        ks.push(Key.new(p + "H", per1.pHi, per1.pHiB, per1.hiT))
+        ks.push(Key.new(p + "L", per1.pLo, per1.pLoB, per1.loT))
+    if keyOn and per2.pFull
+        string p = timeframe.isintraday ? "PW" : "PM"
+        ks.push(Key.new(p + "H", per2.pHi, per2.pHiB, per2.hiT))
+        ks.push(Key.new(p + "L", per2.pLo, per2.pLoB, per2.loT))
+    if keyOn and timeframe.isintraday and timeframe.in_seconds() <= 3600
+        array<float> hi     = array.new<float>(3, na)
+        array<float> lo     = array.new<float>(3, na)
+        array<int>   hiB    = array.new<int>(3, na)
+        array<int>   loB    = array.new<int>(3, na)
+        array<int>   ended  = array.new<int>(3, na)
+        array<int>   firstM = array.new<int>(3, na)
+        array<int>   stage  = array.new<int>(3, 0) // 0 not found yet, 1 inside it, 2 complete
+        int live   = -1 // a session that is still open is left out
+        int done   = 0
+        int i      = 0
+        int lim    = math.min(bar_index, 4999)
+        int cutoff = time - 7 * 86400000
+        while i <= lim and done < 3 and time[i] >= cutoff
+            int m = hour(time[i], "America/New_York") * 60 + minute(time[i], "America/New_York")
+            int s = m >= 1200 ? 0 : m >= 120 and m < 300 ? 1 : m >= 420 and m < 600 ? 2 : -1
+            if i == 0
+                live := s
+            else if s != live
+                live := -1
+            for q = 0 to 2
+                if q == s and q != live and stage.get(q) < 2
+                    if stage.get(q) == 0
+                        stage.set(q, 1)
+                        ended.set(q, bar_index - i)
+                    firstM.set(q, m)
+                    if na(hi.get(q)) or high[i] > hi.get(q)
+                        hi.set(q, high[i])
+                        hiB.set(q, bar_index - i)
+                    if na(lo.get(q)) or low[i] < lo.get(q)
+                        lo.set(q, low[i])
+                        loB.set(q, bar_index - i)
+                else if q != s and stage.get(q) == 1
+                    stage.set(q, 2)
+                    done += 1
+            i += 1
+        int openTol = math.max(60, int(timeframe.in_seconds() / 60))
+        for [q, name] in array.from("Asia", "London", "New York")
+            int openM = q == 0 ? 1200 : q == 1 ? 120 : 420
+            if stage.get(q) == 2 and firstM.get(q) < openM + openTol
+                int hiT = na
+                int loT = na
+                int x   = ended.get(q) + 1
+                while x <= bar_index and (na(hiT) or na(loT))
+                    if na(hiT) and high[bar_index - x] > hi.get(q)
+                        hiT := x
+                    if na(loT) and low[bar_index - x] < lo.get(q)
+                        loT := x
+                    x += 1
+                ks.push(Key.new(name + " high", hi.get(q), hiB.get(q), hiT))
+                ks.push(Key.new(name + " low", lo.get(q), loB.get(q), loT))
+    ks
+
+// Writes a text between two prices, as far right as no candle and no other text stands. False if there is no room
+say(string s, float lo, float hi, float perBar, color ink, int size, int far) =>
+    int  n    = look.scrHi.size()
+    int  from = nz(look.scrFrom, bar_index)
+    int  w    = int(math.ceil(str.length(s) * perBar * size / 10)) + 2
+    int  x    = look.edge
+    int  stop = math.max(far, from)
+    int  run  = 0
+    bool done = false
+    while x > stop and not done
+        int  i    = x - from
+        bool free = true
+        if i >= 0 and i < n
+            free := look.scrHi.get(i) <= lo or look.scrLo.get(i) >= hi
+        if free
+            for [j, b] in look.wordB
+                if b < hi and look.wordT.get(j) > lo and x >= look.wordX.get(2 * j) and x <= look.wordX.get(2 * j + 1)
+                    free := false
+                    break
+        run := free ? run + 1 : 0
+        if run == w
+            look.lookBx.push(box.new(x, hi, x + w, lo, border_color = #00000000, bgcolor = #00000000, text = s, text_size = size, text_color = ink, text_halign = text.align_right, text_valign = text.align_center))
+            look.wordX.push(x)
+            look.wordX.push(x + w)
+            look.wordB.push(lo)
+            look.wordT.push(hi)
+            done := true
+        x -= 1
+    done
+
+// A glowing zone beyond a level: layers around a core that is brighter the more volume the level has
+glow(int x0, int x1, float y, float h, float heat, color c, int layers) =>
+    int   lean = math.max(1, int(look.scrHi.size() * 0.007))
+    color core = color.from_gradient(pal.white ? 0.25 : 0.10 + 0.45 * heat, 0, 1, color.new(c, 0), pal.white ? #000000 : #FFE2B0)
+    for j = 0 to layers - 1
+        float f   = j / layers
+        float a   = y + h * f / 2
+        float b   = y + h * (1 - f / 2)
+        color k   = color.from_gradient(f, 0, 1, color.new(c, 0), core)
+        float vis = (7 + 20 * heat) * (0.6 + 0.8 * f) // how much each layer covers, in percent
+        look.lookBx.push(box.new(math.min(x0 + j * lean, x1 - 1), math.max(a, b), x1, math.min(a, b), border_color = #00000000, bgcolor = color.new(k, 100 - vis)))
+    true
+
+// One cell of the table. Its height is a share of the chart, so the table takes the same room in every window
+cell(int c, int r, string s, color ink, color bg, int size, string align, bool bold, string tip, float tall, bool big) =>
+    table.cell(look.tb, c, r, (size > 12 ? "" : " ") + s + " ", height = 2.3 * tall, text_color = ink, text_size = big ? size + 1 : size, bgcolor = bg, text_halign = align, text_formatting = bold ? text.format_bold : text.format_none, tooltip = tip)
+    true
+
+// A big figure with its caption above and its detail below, over the columns c to d
+figure(int c, int d, string cap, string val, string sub, color ink, string tip, bool slim, bool big) =>
+    if d > c
+        table.merge_cells(look.tb, c, 2, d, 2)
+        table.merge_cells(look.tb, c, 3, d, 3)
+        table.merge_cells(look.tb, c, 4, d, 4)
+    cell(c, 2, cap, pal.T_MU, pal.T_BG, 10, text.align_left, false, tip, 1.0, big)
+    cell(c, 3, val, ink, pal.T_BG, slim ? 15 : 19, text.align_left, true, tip, 1.5, big)
+    cell(c, 4, sub, pal.T_MU, pal.T_BG, 10, text.align_left, false, tip, 1.0, big)
+    true
+
+// Draws the zones and the table. A function called on the last bar only, so earlier bars do no work for it
+drawLook() =>
+    while look.lookBx.size() > 0
+        box.delete(look.lookBx.pop())
+    while look.lookLn.size() > 0
+        line.delete(look.lookLn.pop())
+    table.delete(look.tb)
+    look.wordX.clear()
+    look.wordB.clear()
+    look.wordT.clear()
+    readScreen()
+    int   n     = look.scrHi.size()
+    int   from  = nz(look.scrFrom, bar_index)
+    look.edge  := n > 0 and from + n - 1 < bar_index ? from + n - 1 : bar_index + 9
+    bool  slim  = pSize == "Small" or pSize == "Auto" and n > 0 and n < 70
+    bool  big   = not slim and n >= 330
+    float sHi   = n > 0 ? look.scrHi.max() : high
+    float sLo   = n > 0 ? look.scrLo.min() : low
+    float span  = math.max(sHi - sLo, syminfo.mintick)
+    float reach = 0.35 * span // a level further away than this is only in the table, so the candles stay large
+
+    // 1. Volume of the unswept levels
+    float topOwn = 0.0 // the largest pool of the chart's own swings, and of the higher timeframe
+    float topHtf = 0.0
+    float topUp  = 0.0
+    float topDn  = 0.0
+    int   bigUp  = -1
+    int   bigDn  = -1
+    int   above  = 0
+    int   below  = 0
+    array<int> all = rAll.copy() // levels that are still open after REACH candles count as not reached
+    for [k, lv] in levels
+        if not lv.isSwept
+            float v = poolVol(lv)
+            if lv.isHTF
+                topHtf := math.max(topHtf, v)
+            else
+                topOwn := math.max(topOwn, v)
+            if lv.isBSL
+                above += 1
+                if v > topUp
+                    topUp := v
+                    bigUp := k
+            else
+                below += 1
+                if v > topDn
+                    topDn := v
+                    bigDn := k
+            if bar_index - lv.born > REACH
+                all.set(lv.far, all.get(lv.far) + 1)
+    bool  hasVol = math.max(topUp, topDn) > 0
+    float sumUp  = 0.0 // each level weighs its share of the largest one of its timeframe
+    float sumDn  = 0.0
+    for lv in levels
+        if not lv.isSwept
+            float g = hasVol ? lv.vol / math.max(lv.isHTF ? topHtf : topOwn, 1e-10) : 1.0
+            if lv.isBSL
+                sumUp += g
+            else
+                sumDn += g
+
+    // 2. The zones: the nearest ones on each side and the largest; levels close together share one zone
+    array<int>  ups   = nearestPools(true)
+    array<int>  dns   = nearestPools(false)
+    array<Zone> zones = array.new<Zone>()
+    for side = 0 to 1
+        int made = 0
+        for k in (side == 0 ? ups : dns)
+            LiqLevel lv = levels.get(k)
+            if lv.price <= sHi + reach and lv.price >= sLo - reach
+                float v    = poolVol(lv)
+                float heat = v > 0 ? math.sqrt(v / math.max(lv.isHTF ? topHtf : topOwn, 1e-10)) : lv.isEqual ? 1.0 : 0.5
+                bool  join = false
+                for z in zones
+                    if z.lv.isBSL == lv.isBSL and math.abs(z.lv.price - lv.price) < 0.075 * span
+                        z.vol   := math.max(z.vol, v)
+                        z.count += 1
+                        z.heat  := math.max(z.heat, heat)
+                        join    := true
+                        break
+                if not join and (made < (nearestOnly ? 3 : 8) or k == (side == 0 ? bigUp : bigDn))
+                    zones.push(Zone.new(lv, startOf(lv), v, 1, heat))
+                    made += 1
+    float dTop  = sHi // highest and lowest price drawn
+    float dLow  = sLo
+    int   dFrom = bar_index
+    for z in zones
+        float e = z.lv.price + (z.lv.isBSL ? 1 : -1) * span * (0.05 + 0.03 * z.heat)
+        dTop := math.max(dTop, e)
+        dLow := math.min(dLow, e)
+        if z.lv.price < sLo + 0.3 * span
+            dFrom := math.min(dFrom, z.x0)
+    if not nearestOnly
+        for lv in levels
+            if not lv.isSwept
+                dTop  := math.max(dTop, lv.price)
+                dLow  := math.min(dLow, lv.price)
+                dFrom := 0
+    array<Key> keys = readKeys()
+    int kRows = int(keys.size() / 2)
+
+    // 3. Where the table stands, and the empty room it needs
+    int    rows   = slim ? 5 : 10 + kRows
+    float  share  = pSize == "Off" ? 0.0 : 2.3 * (rows + 0.95) / 100 + 0.055 // part of the chart's height
+    float  part   = share == 0 or pSpot == "Top right" ? 0.0 : (share - 0.08) / 0.82 // the same on the price scale, which leaves 8% free below the candles and 10% above
+    float  plotPx = n < 70 ? 320.0 : n > 450 ? 1150.0 : math.max(1150.0, n * 4.6)
+    int    behind = math.min(n, int(n * math.min(1.0, (slim ? 300 : big ? 860 : 780) / plotPx)) + 3)
+    float  loL    = sLo
+    float  loR    = sLo
+    float  hiL    = sHi
+    if n > 0
+        loL := look.scrLo.slice(0, behind).min()
+        loR := look.scrLo.slice(math.max(0, math.min(n - 1, n - behind + 9)), n).min()
+        hiL := look.scrHi.slice(0, behind).max()
+    bool   back   = dFrom < bar_index - n + behind // a zone passes behind the table
+    float  need   = pSpot == "Bottom right" ? math.min(loR, dLow) : back ? math.min(loL, dLow) : loL
+    float  sink   = (need - part * dTop) / (1 - part)
+    float  lift   = dLow + (math.max(hiL, back ? dTop : hiL) - dLow) / math.max(0.1, (0.4 - 0.5 * share) / 0.82)
+    bool   zero   = need > 0 and sink < 0.02 * need // no price is below zero, so no room can be made there
+    if pSpot == "Auto" and not slim
+        float asLow  = dTop - math.min(dLow, sink)
+        float asHigh = math.max(dTop, lift) - dLow
+        look.over := zero ? asHigh < 1.6 * (dTop - dLow) : asHigh < (look.over ? 0.95 : 0.8) * asLow
+    bool   mid    = pSpot == "Middle left" or pSpot == "Auto" and look.over and not slim
+    string where  = pSpot == "Top right" ? position.top_right : pSpot == "Bottom right" ? position.bottom_right : mid ? position.middle_left : position.bottom_left
+    float  room   = part == 0 ? na : mid ? lift : math.max(sink, need > 0 ? 0.02 * need : need - 1e9)
+    float  yFloor = mid ? dLow : math.min(dLow, nz(room, dLow))
+    float  yRoof  = mid ? math.max(dTop, lift) : dTop
+    float  gap    = 0.030 * (yRoof - yFloor) // height of one line of text
+    float  perBar = 5.4 * (n + 10) / plotPx  // candles one letter takes
+    if n > 0 and not na(room) // this clear line makes the room
+        look.lookLn.push(line.new(chart.left_visible_bar_time, room, chart.right_visible_bar_time, room, xloc = xloc.bar_time, color = #00000000))
+
+    // 4. The chart: taken liquidity in grey, then the zones, the profile, the key levels and the names
+    if showTaken and takenAll.size() > 0
+        int nTk = takenAll.size()
+        int stT = nTk == 14 ? rs.takenHead : 0
+        int minX2 = math.max(from, bar_index - 4000)
+        for ti = 0 to nTk - 1
+            Taken t = takenAll.get((stT + ti) % nTk)
+            if t.x2 > minX2 and t.price <= sHi and t.price >= sLo
+                int   x1 = startBar(t.x1, t.isHTF)
+                float h  = (t.isBSL ? 1 : -1) * 0.028 * span
+                glow(x1, math.max(t.x2, x1 + 1), t.price, h, 0.25, pal.T_MU, 4)
+                look.lookLn.push(line.new(x1, t.price, t.x2, t.price, color = color.new(pal.T_MU, 25)))
+    for z in zones
+        color c   = color.new(levelCol(z.lv), 0)
+        float y   = z.lv.price
+        float dir = z.lv.isBSL ? 1.0 : -1.0
+        glow(z.x0, bar_index + 499, y, dir * span * (0.05 + 0.03 * z.heat), z.heat, c, 9)
+        look.lookLn.push(line.new(z.x0, y, bar_index + 9, y, extend = extend.right, color = c, width = math.max(2, lineWidth)))
+    int barsMax = math.max(6, int(120 * (n + 10) / plotPx))
+    if showProfile
+        int   count = 44
+        float tall  = (dTop - dLow) / count
+        array<float> sum = array.new<float>(count, 0.0)
+        for lv in levels
+            if not lv.isSwept and lv.price < dTop and lv.price > dLow and tall > 0
+                int   b = math.min(count - 1, int((lv.price - dLow) / tall))
+                float g = hasVol ? math.sqrt(lv.vol / math.max(lv.isHTF ? topHtf : topOwn, 1e-10)) : 1.0
+                for o = -2 to 2 // spread over the neighbours, so near levels build one hill
+                    if b + o >= 0 and b + o < count and (dLow + (b + o + 0.5) * tall > close) == lv.isBSL
+                        sum.set(b + o, sum.get(b + o) + g * (1 - math.abs(o) * 0.3))
+        float top = sum.max()
+        for [b, v] in sum
+            if v > 0 and top > 0
+                float y0  = dLow + b * tall
+                color c   = y0 + tall / 2 > close ? pal.T_DN : pal.T_UP
+                float f   = v / top
+                look.lookBx.push(box.new(look.edge + 1 - math.max(1, int(math.round(barsMax * f))), y0 + 0.88 * tall, look.edge + 1, y0 + 0.12 * tall, border_color = #00000000, bgcolor = color.new(c, 70 - 45 * f)))
+        look.edge -= barsMax // texts stay clear of the bars
+    for z in zones
+        float y   = z.lv.price
+        float dir = z.lv.isBSL ? 1.0 : -1.0
+        float h   = dir * span * (0.05 + 0.03 * z.heat)
+        float b   = y + (math.abs(h) < gap ? dir * gap : h)
+        string s  = shortName(z.lv)
+        for key in keys // a day, week or session level at the same price joins the name
+            if na(key.taken) and math.abs(key.price - y) < 0.004 * span
+                s += " + " + key.name
+        string p  = s + "  " + priceTxt(y)
+        string q  = p + (z.count > 1 ? "  x" + str.tostring(z.count) : "") + (z.vol > 0 ? "  vol " + volTxt(z.vol) : "")
+        color ink = pal.white ? #131722 : #FFFFFF
+        if showLabels
+            if not say(q, math.min(y, b), math.max(y, b), perBar, ink, 11, z.x0)
+                if not say(p, math.min(y, b), math.max(y, b), perBar, ink, 11, z.x0 - int(0.25 * n))
+                    say(shortName(z.lv) + "  " + priceTxt(y), math.min(y, b), math.max(y, b), perBar, ink, 11, z.x0 - int(0.25 * n))
+    for key in keys
+        if na(key.taken) and key.price <= dTop and key.price >= dLow
+            bool same = false
+            for z in zones
+                same := same or math.abs(key.price - z.lv.price) < 0.004 * span
+            if not same
+                look.lookLn.push(line.new(math.max(key.x0, bar_index - 4000), key.price, bar_index + 9, key.price, extend = extend.right, color = color.new(pal.T_BL, 30), style = line.style_dashed))
+                if showLabels
+                    if not say(key.name, key.price, key.price + gap, perBar, pal.T_BL, 10, key.x0)
+                        say(key.name, key.price - gap, key.price, perBar, pal.T_BL, 10, key.x0)
+    if showTaken and showLabels and takenAll.size() > 0
+        int nTk = takenAll.size()
+        int stT = nTk == 14 ? rs.takenHead : 0
+        int minX2 = math.max(from, bar_index - 4000)
+        for ti = 0 to nTk - 1
+            Taken t = takenAll.get((stT + ti) % nTk)
+            if t.x2 > minX2 and t.price <= sHi and t.price >= sLo
+                int    x1   = startBar(t.x1, t.isHTF)
+                string s    = (t.isBSL ? "BSL" : "SSL") + (t.swept ? " swept" : " broken")
+                int    w    = int(math.ceil(str.length(s) * perBar)) + 2
+                float  a    = t.price + (t.isBSL ? gap : 0)
+                bool   free = t.x2 - math.max(x1, from) > w
+                for [j, b] in look.wordB // no text on top of another
+                    if b < a and look.wordT.get(j) > a - gap and t.x2 - w <= look.wordX.get(2 * j + 1) and t.x2 >= look.wordX.get(2 * j)
+                        free := false
+                if free
+                    look.lookBx.push(box.new(t.x2 - w, a, t.x2, a - gap, border_color = #00000000, bgcolor = #00000000, text = s, text_size = 10, text_color = pal.T_MU, text_halign = text.align_right, text_valign = text.align_center))
+                    look.wordX.push(t.x2 - w)
+                    look.wordX.push(t.x2)
+                    look.wordB.push(a - gap)
+                    look.wordT.push(a)
+
+    // 5. The table: the balance, big figures, the nearest levels of both sides and the day, week and session levels
+    if pSize != "Off"
+        look.tb := table.new(where, slim ? 3 : 10, rows, bgcolor = pal.T_BG, border_color = pal.T_BG, border_width = 1, frame_color = pal.T_FR, frame_width = 1)
+        string volTip = "Volume traded on the candles where a swing formed. It shows how active each level was. It is not order book data. Higher timeframe (HTF) candles are longer, so their volume is larger."
+        float  whole  = sumUp + sumDn
+        float  partUp = whole > 0 ? sumUp / whole : 0.5
+        int    upPct  = int(math.round(100 * partUp))
+        string balTip = "How the volume of all unswept levels splits between the two sides of price. " + (hasVol ? volTip : "This symbol has no volume, so every level counts as one.")
+        if slim
+            table.merge_cells(look.tb, 0, 0, 2, 0)
+            table.merge_cells(look.tb, 0, 1, 2, 1)
+            cell(0, 0, "FibAlgo ICT Liquidity Levels", pal.T_TX, pal.T_HD, 12, text.align_left, true, "", 1.15, big)
+            cell(0, 1, "Liquidity " + str.tostring(upPct) + "% above, " + str.tostring(100 - upPct) + "% below", pal.T_TX, pal.T_TL, 10, text.align_left, true, balTip, 1.0, big)
+        else
+            table.merge_cells(look.tb, 0, 0, 4, 0)
+            table.merge_cells(look.tb, 5, 0, 7, 0)
+            table.merge_cells(look.tb, 8, 0, 9, 0)
+            table.merge_cells(look.tb, 0, 1, 4, 1)
+            table.merge_cells(look.tb, 5, 1, 9, 1)
+            string many = "Unswept levels the indicator tracks on this side, up to the limits in the settings."
+            cell(0, 0, "FibAlgo ICT Liquidity Levels", pal.T_TX, pal.T_HD, 12, text.align_left, true, "", 1.15, big)
+            cell(5, 0, str.tostring(above) + (above == 1 ? " level above" : " levels above"), pal.T_DN, tint(pal.T_DN, pal.lite ? 0.12 : 0.22), 12, text.align_center, true, many, 1.15, big)
+            cell(8, 0, str.tostring(below) + (below == 1 ? " level below" : " levels below"), pal.T_UP, tint(pal.T_UP, pal.lite ? 0.12 : 0.22), 12, text.align_center, true, many, 1.15, big)
+            int blocks = int(math.round(40 * partUp))
+            cell(0, 1, str.tostring(upPct) + "% above  " + str.repeat("█", blocks), pal.T_DN, pal.T_TL, 10, text.align_right, true, balTip, 1.0, big)
+            cell(5, 1, str.repeat("█", 40 - blocks) + "  " + str.tostring(100 - upPct) + "% below", pal.T_UP, pal.T_TL, 10, text.align_left, true, balTip, 1.0, big)
+        for side = 0 to 1
+            array<int> src = side == 0 ? ups : dns
+            int    c   = slim ? side : 5 * side
+            string cap = side == 0 ? "Next above" : "Next below"
+            if src.size() == 0
+                figure(c, slim ? c : c + 1, cap, "–", "none tracked", pal.T_MU, "Every tracked level on this side has been swept or passed. A new one appears after the next confirmed swing.", slim, big)
+            else
+                LiqLevel lv = levels.get(src.first())
+                figure(c, slim ? c : c + 1, cap, (side == 0 ? lv.price < close : lv.price > close) ? "past now" : pctTxt(lv.price), shortName(lv) + " " + priceTxt(lv.price), tableInk(lv), "Distance from the current price to the nearest unswept level. It is a price to watch, not a forecast.", slim, big)
+            if not slim or side == 0
+                int    k    = slim ? (topUp >= topDn ? bigUp : bigDn) : side == 0 ? bigUp : bigDn
+                string cap2 = slim ? "Largest pool" : side == 0 ? "Largest above" : "Largest below"
+                int    c2   = slim ? 2 : c + 2
+                if k < 0
+                    figure(c2, slim ? c2 : c2 + 2, cap2, "–", hasVol or (above == 0 and below == 0) ? "none tracked" : "no volume data", pal.T_MU, volTip, slim, big)
+                else
+                    LiqLevel lv = levels.get(k)
+                    figure(c2, slim ? c2 : c2 + 2, cap2, volTxt(poolVol(lv)), shortName(lv) + " " + priceTxt(lv.price) + (slim ? "" : "  " + pctTxt(lv.price)), pal.T_VI, "The unswept level with the most volume on this side. " + volTip, slim, big)
+        if not slim
+            float best = na // the nearest level of both sides is highlighted
+            if ups.size() > 0
+                best := math.abs(levels.get(ups.first()).price - close)
+            if dns.size() > 0
+                float d = math.abs(levels.get(dns.first()).price - close)
+                best := math.min(nz(best, d), d)
+            for side = 0 to 1
+                array<int> src = side == 0 ? ups : dns
+                int c = 5 * side
+                for [i, h] in array.from(side == 0 ? "Above price" : "Below price", "Price", "Distance", "Volume", "Reached")
+                    cell(c + i, 5, h, pal.T_MU, pal.T_BG, 10, i == 0 ? text.align_left : text.align_right, false, i == 3 ? volTip : i == 4 ? "Of the earlier levels on this chart that formed this far from price (measured in ATR), the share that price reached within 50 candles. Shown from 20 levels on. A count of the past: not a win rate and not a forecast." : "", 1.0, big)
+                for r = 0 to 2
+                    if src.size() <= r
+                        for i = 0 to 4
+                            cell(c + i, 6 + r, i == 0 ? (side == 0 ? "BSL" : "SSL") : i == 1 ? "none tracked" : "", pal.T_MU, pal.T_TL, 11, i == 0 ? text.align_left : text.align_right, false, "", 1.0, big)
+                    else
+                        LiqLevel lv = levels.get(src.get(r))
+                        float  v   = poolVol(lv)
+                        int    b   = bucket(lv.price)
+                        int    m   = all.get(b)
+                        color  bg  = math.abs(lv.price - close) == best ? tint(pal.T_BL, 0.2) : pal.T_TL
+                        string tip = (lv.isBSL ? "Buy-side liquidity: buy stops often rest above a swing high." : "Sell-side liquidity: sell stops often rest below a swing low.") + (lv.isEqual ? "\nEqual: two or more swings ended at almost this price." : "") + (lv.isHTF ? "\nHTF: found on the higher timeframe chosen in the settings." : "") + "\nUnswept for " + candleTxt(bar_index - startOf(lv)) + "."
+                        cell(c, 6 + r, shortName(lv), tableInk(lv), bg, 11, text.align_left, true, tip, 1.0, big)
+                        cell(c + 1, 6 + r, priceTxt(lv.price), pal.T_TX, bg, 11, text.align_right, false, tip, 1.0, big)
+                        cell(c + 2, 6 + r, pctTxt(lv.price), pal.T_TX, bg, 11, text.align_right, false, tip, 1.0, big)
+                        cell(c + 3, 6 + r, v > 0 ? str.repeat("▮", math.max(1, int(math.round(5 * math.sqrt(v / math.max(lv.isHTF ? topHtf : topOwn, 1e-10)))))) + "  " + volTxt(v) : "–", tableInk(lv), bg, 11, text.align_right, false, tip, 1.0, big)
+                        cell(c + 4, 6 + r, m >= 20 ? str.tostring(math.round(100.0 * rHit.get(b) / m)) + "%" : "–", pal.T_VI, bg, 11, text.align_right, true, "Price reached " + str.tostring(rHit.get(b)) + " of " + str.tostring(m) + " earlier levels this far away within 50 candles.", 1.0, big)
+            for [i, key] in keys
+                int    c   = 5 * (i % 2)
+                int    r   = 9 + int(i / 2)
+                bool   up  = i % 2 == 0
+                bool   out = not na(key.taken)
+                color  ink = out ? pal.T_MU : pal.T_BL
+                cell(c, r, key.name, ink, pal.T_TL, 11, text.align_left, true, "", 1.0, big)
+                cell(c + 1, r, priceTxt(key.price), out ? pal.T_MU : pal.T_TX, pal.T_TL, 11, text.align_right, false, "", 1.0, big)
+                cell(c + 2, r, pctTxt(key.price), out ? pal.T_MU : pal.T_TX, pal.T_TL, 11, text.align_right, false, "", 1.0, big)
+                table.merge_cells(look.tb, c + 3, r, c + 4, r)
+                cell(c + 3, r, out ? (bar_index == key.taken ? "taken on this candle" : "taken " + candleTxt(bar_index - key.taken) + " ago") : "not taken yet", out ? pal.T_AM : pal.T_MU, pal.T_TL, 11, text.align_right, false, "Taken: price has traded beyond this " + (up ? "high" : "low") + " since it formed.", 1.0, big)
+            int held = rs.passedHeld
+            string foot = na(swp.bar) ? "No sweep on this chart yet" : bar_index == swp.bar ? "Sweep on this candle" : "Last sweep: " + swp.name + " " + priceTxt(swp.px) + ", " + candleTxt(bar_index - swp.bar) + " ago"
+            if passed.size() >= 10
+                foot += "  ·  Of the last " + str.tostring(passed.size()) + " levels price passed, " + str.tostring(held) + " were swept and " + str.tostring(passed.size() - held) + " broken"
+            table.merge_cells(look.tb, 0, rows - 1, 9, rows - 1)
+            cell(0, rows - 1, foot, pal.T_MU, pal.T_BG, 10, where == position.bottom_left ? text.align_right : text.align_left, false, "Swept: the wick went past the level and the candle closed back. Broken: the candle closed through it at once. Both count when a candle closes. A count of the past on this chart: not a win rate and not a forecast.", 1.3, big)
+    true
+
+if barstate.islast
+    buildLast()
+    drawLook()
+
 
 // ══════════════════════════════════════════════════════════════════════════════
 // ─── ALERT — one message per bar ─────────────────────────────────────────────
@@ -442,4 +1332,3 @@ levels.capLevels(false, true, htfMaxLevels)
 if alertTxt != ""
     alert(alertTxt, alert.freq_once_per_bar_close)
 
-// ══════════════════════════════════════════════════════════════════════════════
