@@ -1,0 +1,433 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+//@version=6
+indicator("Reverse RSI, MACD & EMA Flip Prices - Tipping Point [FibAlgo]", "Tipping Point", overlay=true, max_labels_count=500, max_lines_count=500, max_boxes_count=500, max_bars_back=1000, behind_chart=false)
+bool showMap = input.bool(true, "Dotted lines for nearby Next levels")
+bool hist = input.bool(false, "Turns on closed candles")
+bool strip = input.bool(true, "Last 40 crossings")
+int alertMin = input.int(3, "Alert when at least this many turn", minval=1, maxval=5, display=display.none, tooltip="Sends one message when a candle closes and at least this many indicators on one timeframe turn in the same direction. Counted on one timeframe at a time. The second timeframe has 3 indicators and the third has 4, so a higher number never rings there. In the alert window, open the menu that says Crossing and choose Any alert() function call.")
+color ink = chart.fg_color
+bool dark = color.r(chart.bg_color)<130
+color hiC = dark ? #2DD4BF : #0D9488
+color loC = dark ? #FB5C74 : #E11D48
+color faint = dark ? #B0BED3 : #465373
+color gold = dark ? #FFB74D : #B26A00
+color clear = color.new(ink,100)
+n(int v) => str.tostring(v)
+price(float p) =>
+    string t = str.tostring(p,format.mintick)
+    float val = math.abs(math.round_to_mintick(p))
+    val>=1000 and val<1000000 ? (p<0?"-":"")+n(int(val/1000))+","+str.substring(t,str.length(n(int(val)))+(p<0?1:0)-3) : t
+edgeOf(float q,bool up,int i) =>
+    // Strict inequalities in the sentence. Equality counts as below except for SuperTrend.
+    float unit = syminfo.mintick
+    float r = q/unit
+    (up ? math.floor(r) : (i==3 or i==7 or i==11) ? math.ceil(r) : math.floor(r)+1)*unit
+int m = timeframe.multiplier
+bool ok = timeframe.isminutes and (m==1 or m==5 or m==15 or m==30 or m==60) and chart.is_standard
+string fast = not ok ? timeframe.period : m<=5 ? "5" : m<=15 ? "15" : "60"
+string mid = not ok ? timeframe.period : m<=5 ? "15" : m<=15 ? "60" : "240"
+string slow = not ok ? timeframe.period : m<=5 ? "60" : m<=15 ? "240" : "1D"
+tf(string s) => s=="60" ? "1h" : s=="240" ? "4h" : s=="1D" ? "1D" : s+"m"
+// Share of the last 100 closed candles that were skipped or had a single price. Breaks between sessions do not count.
+float skipped = session.isfirstbar ? 0 : math.max(0,math.round(nz((time-time_close[1])/(1000.0*timeframe.in_seconds()))))
+float skips = math.sum(skipped,100)
+float flats = math.sum(high==low ? 1.0 : 0.0,100)
+float skipN = barstate.isconfirmed ? skips : skips[1]
+float flatN = barstate.isconfirmed ? flats : flats[1]
+bool thin = skipN+flatN>=(100+skipN)*2/3 // hides the drawing only, never the alert
+type Data
+    float e
+    float ee
+    float mac
+    float rsi
+    int was
+    float atr
+    float atr10
+    float band
+    float pc
+    int start
+    int finish
+// Only prior closed indicator state, plus the open and close times of this interval.
+f() =>
+    float e50 = ta.ema(close, 50)
+    float e200 = ta.ema(close, 200)
+    float a = ta.ema(close, 12)
+    float b = ta.ema(close, 26)
+    float s = ta.ema(a - b, 9)
+    [st, d] = ta.supertrend(3, 10)
+    float ka = 2.0 / 13
+    float kb = 2.0 / 27
+    float mf = (s[1] - (1 - ka) * a[1] + (1 - kb) * b[1]) / (ka - kb)
+    float u = ta.rma(math.max(close - close[1], 0), 14)
+    float v = ta.rma(math.max(close[1] - close, 0), 14)
+    float r50 = close[1] + 13 * (v[1] - u[1])
+    // which were up when the last candle closed: EMA 50 = 1, EMA 200 = 2, MACD = 4, SuperTrend = 8, RSI above 50 = 16
+    int was = (close[1] > e50[1] ? 1 : 0) + (close[1] > e200[1] ? 2 : 0) + (a[1] - b[1] > s[1] ? 4 : 0) + (d[1] < 0 ? 8 : 0) + (u[1] > v[1] ? 16 : 0)
+    Data.new(bar_index>=50?e50[1]:na,bar_index>=200?e200[1]:na,bar_index>=35?mf:na,r50,was,ta.atr(14)[1],ta.atr(10)[1],st[1],close[1],time,time_close)
+// lookahead_on does not read the future here: every price and indicator value in f() is from the previous closed candle, and the open and close times are known in advance.
+get(string t) => request.security(syminfo.tickerid,t,f(),lookahead=barmerge.lookahead_on,calc_bars_count=1800)
+Data a = get(fast)
+Data b = get(mid)
+Data c = get(slow)
+// Past turns are read from the highs and lows of this chart's own candles: price beyond the line at any moment is a turn
+bit(int mask, int i) => int(mask/math.pow(2,i))%2==1
+// Exact SuperTrend(3, 10) band for any running high/low, matching ta.supertrend clamping.
+stBand(Data v, float h, float l) =>
+    float r = (9*v.atr10+math.max(h-l,math.abs(h-v.pc),math.abs(l-v.pc)))*0.3
+    if bit(v.was,3)
+        float raw = (h+l)*0.5-r
+        raw>v.band or v.pc<v.band ? raw : v.band
+    else
+        float raw = (h+l)*0.5+r
+        raw<v.band or v.pc>v.band ? raw : v.band
+// Exact closing price that flips SuperTrend(3, 10) when reaching it expands high/low, assuming the opposite extreme holds.
+stTurn(Data v, float h, float l) =>
+    float cur = stBand(v, h, l)
+    if bit(v.was,3)
+        if l < cur
+            cur
+        else
+            float ca = 0.4*h + 0.6*v.pc - 5.4*v.atr10
+            float cb = 2.5*h - 13.5*v.atr10 - 1.5*math.max(h, v.pc)
+            float cr = ca >= v.pc ? ca : cb
+            v.pc < v.band ? cr : math.max(v.band, cr)
+    else
+        if h > cur
+            cur
+        else
+            float ca = 0.4*l + 0.6*v.pc + 5.4*v.atr10
+            float cb = 2.5*l + 13.5*v.atr10 - 1.5*math.min(l, v.pc)
+            float cr = ca <= v.pc ? ca : cb
+            v.pc > v.band ? cr : math.min(v.band, cr)
+type Hit
+    int x
+    bool up
+    bool kept
+    string who
+    float y
+    int begin
+var hits = array.new<Hit>()
+var names = array.from("EMA 50","EMA 200","MACD","SuperTrend","RSI")
+var ids = array.from(0,1,2,3,4,1,2,3,0,1,2,3)
+var titles = array.new_string()
+var seen = array.new_bool(12,false)
+var missing = array.new_bool(3,false)
+bool gap = false
+var levels = array.new_float(12)
+var prev = array.new_bool(12)
+var edges = array.new_float(12)
+var live = array.new_bool(12)
+var contexts = array.from(tf(fast),tf(mid),tf(slow))
+group(int i) => i<5 ? 0 : i<8 ? 1 : 2
+// What the turn means, in the same words on the chart and in the alert
+effect(int j, bool up, bool past) =>
+    if j<2
+        "price "+(past ? (up?"rose above ":"dropped below ") : (up?"rises above ":"drops below "))+names.get(j)
+    else if j==4
+        "RSI "+(past ? (up?"rose above 50":"dropped below 50") : (up?"rises above 50":"drops below 50"))
+    else
+        names.get(j)+(past?" turned ":" turns ")+(up?"up":"down")
+if barstate.isfirst
+    for [i,j] in ids
+        titles.push(contexts.get(group(i))+" "+names.get(j)+(j==4?" = 50":""))
+var highs = array.new_float(3)
+var lows = array.new_float(3)
+var starts = array.new_int(3,na)
+var begins = array.new_int(3)
+var frames = array.new<Data>(3)
+// A running high/low covers every test of a fixed level. Only SuperTrend moves within the candle.
+bool ready = ok and bar_index>=last_bar_index-1000
+string alertMsg = ""
+if ready
+    if barstate.islast
+        levels.fill(na)
+    frames.set(0,a)
+    frames.set(1,b)
+    frames.set(2,c)
+    for [g,v] in frames
+        if na(v) or na(v.start) or na(v.finish) or v.start>time or time_close>v.finish or na(open+high+low+close) or na(v.pc) or not (v.atr>0)
+            begins.set(g,na)
+            continue
+        bool start = time_close[1]<=v.start // after a daily break the first chart candle can open later than the 4h candle it belongs to
+        if start
+            missing.set(g,false)
+            begins.set(g,bar_index)
+            starts.set(g,v.start)
+        else if na(begins.get(g)) or starts.get(g)!=v.start or time_close[1]!=time
+            if time_close[1]!=time or (not na(starts.get(g)) and starts.get(g)!=v.start and time>v.start)
+                missing.set(g,true)
+            gap := gap or missing.get(g)
+            begins.set(g,na)
+            continue
+        bool finish = time_close==v.finish and barstate.isconfirmed
+        float h = start ? high : math.max(highs.get(g),high)
+        float l = start ? low : math.min(lows.get(g),low)
+        highs.set(g,h)
+        lows.set(g,l)
+        int si = g==0 ? 3 : g==1 ? 7 : 11
+        bool oldSt = bit(v.was,3)
+        bool hasSt = v.atr10>0 and not na(v.band)
+        float band = hasSt ? stBand(v,h,l) : na
+        bool stSeen = (not start and seen.get(si)) or (band>0 and (oldSt ? low<band : high>band))
+        seen.set(si,stSeen)
+        if not finish and not barstate.islast
+            continue
+        int first = g==0 ? 0 : g==1 ? 5 : 8
+        int last = g==0 ? 4 : g==1 ? 7 : 11
+        array<string> upNames = array.new_string()
+        array<string> dnNames = array.new_string()
+        float upEdge = na
+        float dnEdge = na
+        for i=first to last
+            int j = ids.get(i)
+            bool up = bit(v.was,j)
+            float q = j==0 ? v.e : j==1 ? v.ee : j==2 ? v.mac : j==3 ? (hasSt ? stTurn(v,h,l) : na) : v.rsi
+            if na(q) or q<=0
+                continue
+            bool now = j==3 ? (up ? close>=band : close>band) : close>q
+            bool crossed = j==3 ? stSeen : up ? l<=q : h>q
+            if barstate.islast
+                levels.set(i,q)
+                prev.set(i,up)
+                live.set(i,now)
+            if finish
+                if now!=up and barstate.isrealtime
+                    float ed = edgeOf(q,not up,i)
+                    if not up
+                        upNames.push(effect(j,true,true))
+                        upEdge := na(upEdge) ? ed : math.max(upEdge,ed)
+                    else
+                        dnNames.push(effect(j,false,true))
+                        dnEdge := na(dnEdge) ? ed : math.min(dnEdge,ed)
+                if crossed or now!=up
+                    hits.push(Hit.new(bar_index,not up,now!=up,titles.get(i),up ? high : low,begins.get(g)))
+                    if hits.size()>160
+                        hits.shift()
+        if finish and barstate.isrealtime
+            if upNames.size()>=alertMin
+                string part = syminfo.ticker+" "+contexts.get(g)+" closed above "+price(upEdge)+": "+upNames.join(", ")+"."
+                alertMsg += (alertMsg=="" ? "" : " | ")+part
+            if dnNames.size()>=alertMin
+                string part = syminfo.ticker+" "+contexts.get(g)+" closed below "+price(dnEdge)+": "+dnNames.join(", ")+"."
+                alertMsg += (alertMsg=="" ? "" : " | ")+part
+    if alertMsg!=""
+        alert(alertMsg,alert.freq_once_per_bar_close)
+var int left = na
+if time>=chart.left_visible_bar_time and time<=chart.right_visible_bar_time
+    left := nz(left,bar_index)
+labelAt(int x,float y,string txt,color col,int sz,string tip,string sty=label.style_label_center,color bg=na,bool bold=false) =>
+    label.new(x,y,txt,color=na(bg)?clear:bg,style=sty,textcolor=col,size=sz,tooltip=tip,text_formatting=bold ? text.format_bold : text.format_none)
+clock(int endT) =>
+    int s = int(math.ceil((endT-timenow)/1000.0))
+    na(s) or s<=0 ? "" : s<60 ? "<1 min left" : s>=3600 ? n(int(s/3600))+"h "+n(int(s/60)%60)+"m left" : n(int(math.ceil(s/60.0)))+" min left"
+zone(int x0, int x1, float near, float from, float far, int xf, color c) => // the color runs from "from" to "far": it starts at the line, or at the words when candles stand between them
+    bool pWhite = not dark
+    int steps = 16
+    for k = 0 to steps - 1
+        float ya = from + (far - from) * k / steps
+        float yb = from + (far - from) * (k + 1) / steps
+        box.new(x0, math.max(ya, yb), xf, math.min(ya, yb), border_color = na, bgcolor = color.new(c, (pWhite ? 80 : 74) + (pWhite ? 17 : 22) * k / steps))
+    if not na(near)
+        line.new(x0, near, x1, near, color = c, width = 2)
+    0
+// Rows from the one nearest the candles outward, all hung from one price. Each label skips the rows before it with blank lines, so they keep their size and never overlap, however low the chart is. A line of text is about 1.17 type sizes high.
+type Row
+    string t
+    int z
+    color c
+    bool big
+    float gap
+pad(array<Row> list, bool above) =>
+    float used = 0.0
+    for r in list
+        used += r.gap
+        int own = str.split(r.t,"\n").size()
+        int skip = own+math.max(0,int(math.ceil((used-2)/(0.585*r.z))))
+        r.t := above ? r.t+str.repeat("\n ",skip) : str.repeat(" \n",skip)+r.t
+        used := (skip+own)*0.585*r.z
+    used
+string helpText = "Each level uses the previous closed candle on its own timeframe. ~ SuperTrend can move with new highs or lows. A turn is final only at the close. Distances use the previous ATR(14) on that timeframe."
+string stripTip = "Oldest first. One test per indicator per complete candle, using chart highs and lows. A hollow square means the price crossed but did not stay across at the close. Not trade results."
+var panel = array.new_float(4)
+if barstate.islast
+    for x in label.all
+        label.delete(x)
+    for x in line.all
+        line.delete(x)
+    for x in box.all
+        box.delete(x)
+    panel.fill(na)
+    int bars = bar_index-nz(left,math.max(0,bar_index-90))
+    int w = math.min(480,bars)
+    int xr = bar_index
+    int count = 0
+    string detail = ""
+    for [i,q] in levels
+        if not na(q)
+            float e = edgeOf(q,not prev.get(i),i)
+            edges.set(i,e)
+            count+=1
+            detail+="\n"+titles.get(i)+(prev.get(i)?" below ":" above ")+(ids.get(i)==3?"~":"")+price(e)+(live.get(i)!=prev.get(i)?"  • crossed":"")
+    var table warning = table.new(position.middle_center,1,1)
+    table.clear(warning,0,0)
+    if not ready or count==0 or w<5 or thin
+        string br = w<200 ? "\n" : " "
+        string advice = br+(m==60 ? "Try a busier market." : "Try a higher timeframe.")
+        string noCandles = "Missing candles on this chart."+advice
+        string reason = not ok ? "Use standard candles\n1m, 5m, 15m, 30m or 1h" : w<5 ? "Show more candles" : thin ? (skipN>=flatN ? noCandles : "Too few trades on this chart."+advice) : gap ? noCandles : "Not enough history for a turn price"
+        table.cell(warning,0,0,reason,text_color=ink,text_size=13,bgcolor=dark ? #232E41 : #E6ECF5)
+    else
+        bool small = w<85
+        bool compact = w<200
+        bool split = compact or bars>600 // phone sizes and shorter words, one thing per row. On wider layouts a crossed price and the count still end their row, so the left edge of a narrow chart cannot cut them
+        int width = math.min(w-1,math.max(92,int(w*(compact?0.72:0.56))))
+        int x0 = xr-width
+        int x1 = xr+8
+        float top = high
+        float bot = low
+        float roof = high
+        float base = low
+        for k = 0 to w
+            top := math.max(top,high[k])
+            bot := math.min(bot,low[k])
+            if k<=width
+                roof := math.max(roof,high[k])
+                base := math.min(base,low[k])
+        float span = math.max(top-bot,syminfo.mintick*10)
+        float dy = span*(small?0.098:compact?0.106:0.072)
+        int num = 0
+        int lost = 0
+        int cut = xr-(barstate.isconfirmed?999:1000)
+        if hits.size()>0
+            for i=hits.size()-1 to 0
+                Hit z = hits.get(i)
+                if z.begin>=cut and num<40
+                    if not z.kept
+                        lost+=1
+                    num+=1
+                if hist and z.x>=x0
+                    labelAt(z.x,z.y+(z.up?-1:1)*dy*0.45,z.kept?"●":"○",z.up?hiC:loC,13,z.who)
+        bool ribbon = strip and num>0
+        string desc = n(count)+" valid turn prices\n"+helpText+"\n"+detail
+        // No new candle for 15 minutes on a market that has closing hours: it is closed. Older than 10 days is Bar Replay
+        bool idle = barstate.isconfirmed and syminfo.type!="crypto" and timenow-time_close>=900000 and timenow-time_close<864000000
+        for side=0 to 1
+            bool up = side==0
+            int sign = up ? 1 : -1
+            color col = up ? hiC : loC
+            float anchor = up ? roof : base
+            float startY = anchor+sign*dy*0.38
+            bool row = ribbon and not up
+            float best = 1e30
+            int focus = na
+            int other = na
+            float nextD = 1e30
+            int active = na
+            float actD = 1e30
+            for [i,q] in levels
+                if not na(q) and prev.get(i)!=up
+                    float d = math.abs(close-q)
+                    if live.get(i)==up
+                        if d<actD
+                            active:=i
+                            actD:=d
+                    else if d<best
+                        other:=focus
+                        nextD:=best
+                        focus:=i
+                        best:=d
+                    else if d<nextD
+                        other:=i
+                        nextD:=d
+            bool on = na(focus) and not na(active)
+            if on
+                focus:=active
+            string title = count==12 ? "All indicators here\nhave already turned "+(up?"up":"down") : "No "+(up?"upward":"downward")+" turn level" // some have no price: too little history or a gap
+            string sub = ""
+            string note = ""
+            bool has = not na(focus)
+            float lineY = na
+            if has
+                int g = group(focus)
+                int id = ids.get(focus)
+                float edge = edges.get(focus)
+                string side1 = up?"above ":"below "
+                Data f0 = frames.get(g)
+                bool shut = on and barstate.isconfirmed and time_close==f0.finish // the crossing is final
+                title:=contexts.get(g)+(shut?" closed ":" close ")+side1+(id==3?"~":"")+price(edge)+":\n"+effect(id,up,shut)
+                float dist = math.abs(close-edge)/f0.atr
+                int more = 0 // other indicators of the crossed timeframe that are across too
+                if not na(active)
+                    for [i,q] in levels
+                        if i!=active and not na(q) and group(i)==group(active) and prev.get(i)!=up and live.get(i)==up
+                            more+=1
+                string until = idle ? "Closed" : clock(f0.finish) // empty while an ended candle waits for the next trade
+                sub:=shut ? "Closed"+(more>0?"  •  +"+n(more)+" more turned":"") : on ? until : until+(until==""?"":"  •  ")+(dist<0.05?"<0.1":str.tostring(dist,"0.0"))+" ATR away"
+                if not na(active)
+                    int ag = group(active)
+                    int aid = ids.get(active)
+                    Data af = frames.get(ag)
+                    string mark = (aid==3?"~":"")+price(edges.get(active))
+                    if barstate.isconfirmed and time_close==af.finish
+                        note:=on ? "" : contexts.get(ag)+" closed "+side1+mark+":\n"+effect(aid,up,true)+(more==0?"":", +"+n(more)+" more")
+                    else if idle or af.finish>timenow or not barstate.isconfirmed
+                        string plus = more==0 ? "" : (aid==4?", +":" +")+n(more)+" more"
+                        note:=on ? "price is past it"+(idle?"":split?",\nwaiting for close":", waiting for close") : "Price crossed "+mark+(split and str.length(mark+titles.get(active)+plus)<=25?" (":"\n(")+titles.get(active)+plus+")"+(split?"\n":"  •  ")+(idle?"market closed":"waiting for close")
+                else if not na(other)
+                    note:="Next: "+titles.get(other)+" at "+(ids.get(other)==3?"~":"")+price(edges.get(other))
+                else if id==3
+                    note:="~ Can move with the high or low"
+                bool inside = edge<=roof+dy*0.20 and edge>=base-dy*0.20
+                if inside and not on
+                    lineY:=edge
+                    panel.set(side,edge)
+                    if not small and not on
+                        box.new(xr+1,math.max(edge,startY),x1,math.min(edge,startY),border_color=na,bgcolor=color.new(col,dark?88:91))
+                    for k=0 to 5
+                        float y0 = edge+sign*dy*k*0.052
+                        float y1 = edge+sign*dy*(k+1)*0.052
+                        box.new(x0,math.max(y0,y1),x1,math.min(y0,y1),border_color=na,bgcolor=color.new(col,83+3*k))
+                if showMap and not small and na(active) and not na(other)
+                    float yNext = edges.get(other)
+                    if yNext<roof and yNext>base and math.abs(yNext-edge)>dy*0.65 and (yNext-close)*sign>dy*0.45
+                        panel.set(side+2,yNext)
+                        line.new(xr+1,yNext,x1,yNext,color=col,style=line.style_dotted)
+            // Every row hangs from one price, nearest the candles first, and the squares are text too. So nothing overlaps, however low the chart is
+            float yList = startY+sign*dy*0.2
+            float endY = startY+sign*dy*(up?3.5:row?6.95:5.2)
+            int footSize = compact?11:13
+            zone(x0,x1,lineY,startY,endY,x1,col)
+            array<Row> list = array.from(Row.new(title,small?14:compact?16:19,col,true,0))
+            if split
+                if sub!=""
+                    list.push(Row.new(sub,11,ink,false,0))
+                if note!=""
+                    list.push(Row.new(note,11,na(active)?faint:ink,false,0))
+            else if sub+note!=""
+                list.push(Row.new(sub+(sub=="" or note=="" ? "" : on ? "  •  " : "   |   ")+note,14,ink,false,0))
+            if row
+                list.push(Row.new("Gone by the close: "+n(lost)+(split?" of last ":" of the last ")+n(num)+(num==1?" crossing":" crossings"),footSize,ink,true,3))
+                list.push(Row.new("■ Kept   □ Gone"+(split?"\n":"   •   ")+"Past crossings, not a win rate",footSize,faint,false,0))
+            else if not up
+                list.push(Row.new("Indicator levels, not signals",11,faint,false,4))
+            float used = pad(list,up)
+            if row
+                int cell = math.max(1,int((width-3)/40))
+                int mark = split?11:13
+                string lead = str.repeat(" \n",1+math.max(0,int(math.ceil((used-4)/(0.585*mark)))))
+                int off = 0
+                for i=hits.size()-1 to 0
+                    Hit z = hits.get(i)
+                    if z.begin>=cut
+                        label.new(xr-1-cell*off-int(cell/2),yList,lead+(z.kept?"■":"□"),style=label.style_label_center,color=clear,textcolor=z.kept?faint:gold,size=mark)
+                        off+=1
+                        if off>=num
+                            break
+            for i=list.size()-1 to 0 // only the title carries the help: the blank lines of the other rows reach over the candles
+                Row r = list.get(i)
+                label.new(xr,yList,r.t,style=label.style_label_right,textalign=text.align_right,color=clear,textcolor=r.c,size=r.z,tooltip=i>0 ? "" : row ? desc+"\n\nSquares: "+stripTip : desc,text_formatting=r.big ? text.format_bold : text.format_none)
+plot(panel.get(0),"Up threshold",hiC,display=display.price_scale,show_last=1)
+plot(panel.get(1),"Down threshold",loC,display=display.price_scale,show_last=1)
+plot(panel.get(2),"Next level above",color.new(hiC,22),display=display.price_scale,show_last=1)
+plot(panel.get(3),"Next level below",color.new(loC,22),display=display.price_scale,show_last=1)

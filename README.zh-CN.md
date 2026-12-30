@@ -8,6 +8,8 @@
 
 **另外 4 个指标自带对照组，看结果是不是比碰运气强。** 昨日和上周高低点：和抛硬币比。Measured Move：和随机画的区域比。威科夫因果法则：和反方向、同样距离的目标比。Event Stats：和全部 K 线的平均涨跌幅比。
 
+**不止 ICT 和威科夫：** Reverse RSI, MACD & EMA Flip Prices（Tipping Point）在 K 线收盘前反推出各指标翻转所需的收盘价，Liquidation Price by Leverage（Trapdoor）按杠杆倍数对比估算强平风险，Volume Above Price, in %（Sea Level）估算近期成交量有多少比例成交在当前价格之上。
+
 **本仓库里的指标全部免费，不用注册 FibAlgo 账号。** 另外还有**更多免费指标**，包括 Killzone、银弹和威科夫吸筹，代码不公开，注册[免费账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)后从[指标库](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_zh&utm_content=readme-top)打开：填邮箱、收 6 位验证码，不用设密码。我们也卖付费指标。
 
 仅供学习和分析，不构成投资建议。
@@ -181,6 +183,23 @@ RSI 重新升破 30，接下来价格会怎么走？在指标里选这个事件�
 <a href='https://cn.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail：参考价、-1R 止损和 1R、2R、3R 止盈价位' width='100%'></a>
 <p><b>Risk &amp; Reward Guardrail（仓位与风险计算）</b><br><strong>在 USDJPY 上，默认汇率会算错手数。请在设置里手动将报价货币兑美元的汇率改为 1 日元值多少美元。</strong> 按账户规模、单笔风险和止损距离计算仓位，按你填写的比例显示当日亏损限额和剩余额度，并用已收盘 K 线的 ATR 画出 -1R 止损价位和 1R、2R、3R 止盈价位。不读取真实交易，不提供买卖信号。账户或品种不以美元计价时，请在设置里手动填写汇率。</p>
 <p><a href='https://cn.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>在 TradingView 上打开</a> · <a href='indicators/risk-reward-guardrail.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/risk-reward-guardrail?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
+</td>
+<td width='50%' valign='top'>
+<a href='https://cn.tradingview.com/script/4xJsWyqh-Reverse-RSI-MACD-EMA-Flip-Prices-Tipping-Point-FibAlgo/'><img src='https://fibalgo.com/images/indicators/reverse-rsi-macd-ema-flip-prices/1-1200.webp' alt='Reverse RSI, MACD & EMA Flip Prices（Tipping Point）：上下翻转价位与最近 40 次盘中穿越记录条' width='100%'></a>
+<p><b>Reverse RSI, MACD &amp; EMA Flip Prices — Tipping Point（指标翻转价位）</b><br>在 1 分钟到 1 小时标准 K 线上跨三个周期反推 RSI（14，穿越 50）、MACD（12, 26, 9）、SuperTrend（ATR 10，倍数 3）、EMA 50 和 EMA 200 的公式，提前标出收盘价达到多少会让指标翻转，并用 40 格记录条统计近期盘中穿越有多少在收盘时保留或消失。EMA、MACD 和 RSI 的固定价位均由上一根已收盘 K 线算出（<code>lookahead_on</code> 仅读取已收盘 K 线，无未来函数偏移）；仅 SuperTrend 价位（<code>~</code>）会随当前未收盘 K 线微调。仅显示指标翻转位置，不提供买卖信号。</p>
+<p><a href='https://cn.tradingview.com/script/4xJsWyqh-Reverse-RSI-MACD-EMA-Flip-Prices-Tipping-Point-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/reverse-rsi-macd-ema-flip-prices.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/reverse-rsi-macd-ema-flip-prices?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
+</td>
+</tr>
+<tr>
+<td width='50%' valign='top'>
+<a href='https://cn.tradingview.com/script/KVQKLPM3-Liquidation-Price-by-Leverage-Trapdoor-FibAlgo/'><img src='https://fibalgo.com/images/indicators/liquidation-price-by-leverage/1-1200.webp' alt='Liquidation Price by Leverage（Trapdoor）：估算强平线、不同杠杆对比柱和 100 条 24 小时历史路径' width='100%'></a>
+<p><b>Liquidation Price by Leverage — Trapdoor（按杠杆估算强平价）</b><br>按你输入的杠杆倍数估算新开逐仓仓位的强平价（默认 50x，并与 100x、20x、10x、5x 并排对比），在 1 分钟到 1 小时标准图上基于最多 9,000 根历史小时 K 线绘制 100 条代表性 24 小时价格路径，并统计有多少条在 24 小时内触及该价位。<code>lookahead_on</code> 仅读取已收盘小时线（<code>[1]</code>，无未来函数偏移），不在历史 K 线上绘图。仅用于衡量自身杠杆风险，不是其他交易者的爆仓热力图；未计入手续费和资金费率，行情异常剧烈或历史前后半段校验不通过时会隐藏计数。</p>
+<p><a href='https://cn.tradingview.com/script/KVQKLPM3-Liquidation-Price-by-Leverage-Trapdoor-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/liquidation-price-by-leverage.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/liquidation-price-by-leverage?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
+</td>
+<td width='50%' valign='top'>
+<a href='https://cn.tradingview.com/script/K1f1NdBj-Volume-Above-Price-in-Sea-Level-FibAlgo/'><img src='https://fibalgo.com/images/indicators/volume-above-price/1-1200.webp' alt='Volume Above Price, in %（Sea Level）：价格上方成交量占比、蓝色 50% Surface 中位线和 5% 阴影带' width='100%'></a>
+<p><b>Volume Above Price, in % — Sea Level（价格上方成交量占比）</b><br>在 1 分钟到 1 周标准 K 线的固定滚动窗口内，估算近期成交量中有多少百分比成交在当前价格（或你输入的可选入场价）之上，并画出 50% 中位线（Surface）及每档 5% 的阴影带。每根 K 线的成交量按高低区间均匀分摊（无成交量数据时改按时间占比估算）。不使用 <code>request.security</code> 或 <code>lookahead_on</code>。仅描述成交量分布，不代表持仓盈亏、支撑阻力或买卖信号。</p>
+<p><a href='https://cn.tradingview.com/script/K1f1NdBj-Volume-Above-Price-in-Sea-Level-FibAlgo/'>在 TradingView 上打开</a> · <a href='indicators/volume-above-price.pine'>代码</a> · <a href='https://fibalgo.com/zh/library/volume-above-price?utm_source=github&utm_medium=referral&utm_campaign=readme_zh'>中文说明</a></p>
 </td>
 </tr>
 </table>

@@ -8,6 +8,8 @@
 
 **另外 4 個指標自帶對照組，看結果是不是比碰運氣好。** 昨日和上週高低點：和擲硬幣比。Measured Move：和隨機畫出的區域比。威科夫因果法則：和反方向、同樣距離的目標比。Event Stats：和全部 K 棒的平均漲跌幅比。
 
+**不只 ICT 和威科夫：** Reverse RSI, MACD & EMA Flip Prices（Tipping Point）在 K 棒收盤前反推出各指標翻轉所需的收盤價，Liquidation Price by Leverage（Trapdoor）依槓桿倍數對比估算強制平倉風險，Volume Above Price, in %（Sea Level）估算近期成交量有多少比例成交在目前價格之上。
+
 **這裡的指標全部免費，不用註冊 FibAlgo 帳號。** 另外還有**更多免費指標**，包括 Killzone、銀彈和威科夫吸籌，原始碼不公開，註冊[免費帳號](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)後從[指標庫](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=readme_tw&utm_content=readme-top)開啟：填電子郵件、收 6 位數驗證碼，不用設密碼。我們也賣付費指標。
 
 僅供學習與分析，不構成投資建議。
@@ -181,6 +183,23 @@ RSI 重新升破 30，接下來價格會怎麼走？在指標裡選這個事件�
 <a href='https://tw.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'><img src='https://fibalgo.com/images/showcase/v2/risk-reward-guardrail-card-960.webp' alt='Risk and Reward Guardrail：參考價、-1R 停損，以及 1R、2R、3R 停利價位' width='100%'></a>
 <p><b>Risk &amp; Reward Guardrail（部位大小與風險計算）</b><br><strong>在 USDJPY 上，預設匯率會算錯手數。請手動把報價幣別兌美元的匯率設為 1 日圓值多少美元。</strong> 依帳戶金額、單筆風險和停損距離算出部位大小，並照你設定的比例顯示當日虧損上限和剩餘額度，再用已收盤 K 棒的 ATR 畫出 -1R 停損價位和 1R、2R、3R 停利價位。不會讀取你的實際交易，也不提供買賣訊號。台股和新台幣帳戶的設定方式請看<a href='#台灣使用者的設定'>下面的說明</a>。</p>
 <p><a href='https://tw.tradingview.com/script/5EVLqeu6-FibAlgo-Risk-Reward-Guardrail/'>在 TradingView 開啟</a> · <a href='indicators/risk-reward-guardrail.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/risk-reward-guardrail?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
+</td>
+<td width='50%' valign='top'>
+<a href='https://tw.tradingview.com/script/4xJsWyqh-Reverse-RSI-MACD-EMA-Flip-Prices-Tipping-Point-FibAlgo/'><img src='https://fibalgo.com/images/indicators/reverse-rsi-macd-ema-flip-prices/1-1200.webp' alt='Reverse RSI, MACD & EMA Flip Prices（Tipping Point）：上下翻轉價位與最近 40 次盤中穿越紀錄條' width='100%'></a>
+<p><b>Reverse RSI, MACD &amp; EMA Flip Prices — Tipping Point（指標翻轉價位）</b><br>在 1 分鐘到 1 小時標準 K 棒上跨三個週期反推 RSI（14，穿越 50）、MACD（12, 26, 9）、SuperTrend（ATR 10，倍數 3）、EMA 50 和 EMA 200 的公式，提前標出收盤價達到多少會讓指標翻轉，並用 40 格紀錄條統計近期盤中穿越有多少在收盤時保留或消失。EMA、MACD 和 RSI 的固定價位皆由上一根已收盤 K 棒算出（<code>lookahead_on</code> 只讀取已收盤 K 棒，無未來函數偏移）；只有 SuperTrend 價位（<code>~</code>）會隨目前未收盤 K 棒微調。只顯示指標翻轉位置，不提供買賣訊號。</p>
+<p><a href='https://tw.tradingview.com/script/4xJsWyqh-Reverse-RSI-MACD-EMA-Flip-Prices-Tipping-Point-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/reverse-rsi-macd-ema-flip-prices.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/reverse-rsi-macd-ema-flip-prices?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
+</td>
+</tr>
+<tr>
+<td width='50%' valign='top'>
+<a href='https://tw.tradingview.com/script/KVQKLPM3-Liquidation-Price-by-Leverage-Trapdoor-FibAlgo/'><img src='https://fibalgo.com/images/indicators/liquidation-price-by-leverage/1-1200.webp' alt='Liquidation Price by Leverage（Trapdoor）：估算強平線、不同槓桿對比柱和 100 條 24 小時歷史路徑' width='100%'></a>
+<p><b>Liquidation Price by Leverage — Trapdoor（依槓桿估算強平價）</b><br>依你輸入的槓桿倍數估算新開逐倉部位的強平價（預設 50x，並與 100x、20x、10x、5x 並排對比），在 1 分鐘到 1 小時標準圖上以最多 9,000 根歷史小時 K 棒繪製 100 條代表性 24 小時價格路徑，並統計有多少條在 24 小時內觸及該價位。<code>lookahead_on</code> 只讀取已收盤小時線（<code>[1]</code>，無未來函數偏移），不在歷史 K 棒上繪圖。僅用於衡量自身槓桿風險，不是其他交易者的爆倉熱力圖；未計入手續費和資金費率，行情異常劇烈或歷史前後半段檢核未通過時會隱藏計數。</p>
+<p><a href='https://tw.tradingview.com/script/KVQKLPM3-Liquidation-Price-by-Leverage-Trapdoor-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/liquidation-price-by-leverage.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/liquidation-price-by-leverage?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
+</td>
+<td width='50%' valign='top'>
+<a href='https://tw.tradingview.com/script/K1f1NdBj-Volume-Above-Price-in-Sea-Level-FibAlgo/'><img src='https://fibalgo.com/images/indicators/volume-above-price/1-1200.webp' alt='Volume Above Price, in %（Sea Level）：價格上方成交量占比、藍色 50% Surface 中位線和 5% 陰影帶' width='100%'></a>
+<p><b>Volume Above Price, in % — Sea Level（價格上方成交量占比）</b><br>在 1 分鐘到 1 週標準 K 棒的固定滾動視窗內，估算近期成交量中有多少百分比成交在目前價格（或你輸入的可選進場價）之上，並畫出 50% 中位線（Surface）及每檔 5% 的陰影帶。每根 K 棒的成交量按高低區間均勻分攤（無成交量資料時改按時間占比估算）。不使用 <code>request.security</code> 或 <code>lookahead_on</code>。僅描述成交量分布，不代表持倉盈虧、支撐壓力或買賣訊號。</p>
+<p><a href='https://tw.tradingview.com/script/K1f1NdBj-Volume-Above-Price-in-Sea-Level-FibAlgo/'>在 TradingView 開啟</a> · <a href='indicators/volume-above-price.pine'>程式碼</a> · <a href='https://fibalgo.com/zh/library/volume-above-price?utm_source=github&utm_medium=referral&utm_campaign=readme_tw'>中文說明（簡體）</a></p>
 </td>
 </tr>
 </table>

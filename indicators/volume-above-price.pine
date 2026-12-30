@@ -1,0 +1,647 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+//@version=6
+indicator("Volume Above Price, in % - Sea Level [FibAlgo]", "Sea Level", overlay = true, behind_chart = true, max_polylines_count = 100, max_lines_count = 60, max_labels_count = 200, max_boxes_count = 30)
+max_bars_back(time, 5000) // keeps enough history for drawings that start far back, so a running alert does not stop
+float mine = input.price(0, "Your entry", display = display.none, tooltip = "The price you entered at. The chart then shows how much of the volume traded higher than your price. 0 turns it off.")
+// 1. THE WINDOW: the candles of the last hours or days, more of them on a slower chart
+int sec = timeframe.in_seconds()
+int span = sec <= 60 ? 28800 : sec <= 300 ? 86400 : sec <= 900 ? 432000 : sec <= 1800 ? 864000 : sec <= 3600 ? 1728000 : sec <= 86400 ? 5184000 : 60 * sec // seconds of trading
+int N = math.max(2, int(span / sec))
+bool ok = chart.is_standard and sec >= 60 and sec <= 604800
+bool on = last_bar_index - bar_index < 5000 // the last 5,000 candles are enough, and they keep it fast
+var array<float> H = array.new<float>()
+var array<float> L = array.new<float>()
+var array<float> V = array.new<float>()
+var array<int> T = array.new<int>()
+var bool hasV = false // this symbol has volume; until then every candle counts the same and the words speak of time
+var int seen = 0
+if time >= chart.left_visible_bar_time
+    seen += 1
+// 2. THE SURFACE ON EVERY CANDLE: the middle of a running count on small price steps
+type Book
+    array<float> g // a ring: only the prices of the last N candles are in it, so it can turn with price
+    float g0
+    float gw
+    int m = 0
+    float lo = 0.0
+    float all = 0.0
+int RING = 8192
+ring(int i) => (i % RING + RING) % RING
+put(Book k, float p, float w) =>
+    int i = int(math.round((math.log(math.max(p, syminfo.mintick)) - k.g0) / k.gw)) // oil once traded below zero
+    int j = ring(i)
+    k.g.set(j, k.g.get(j) + w)
+    k.all += w
+    k.lo += i < k.m ? w : 0
+    0
+candle(Book k, float hi, float lo, float w) => // a candle counts at its low, middle and high
+    put(k, lo, w / 4)
+    put(k, (hi + lo) / 2, w / 2)
+    put(k, hi, w / 4)
+middle(Book k) =>
+    float half = k.all / 2
+    int turns = 0
+    while k.lo > half and turns < RING
+        k.m -= 1
+        k.lo -= k.g.get(ring(k.m))
+        turns += 1
+    turns := 0
+    while k.lo + k.g.get(ring(k.m)) < half and turns < RING
+        k.lo += k.g.get(ring(k.m))
+        k.m += 1
+        turns += 1
+    float w = k.g.get(ring(k.m))
+    math.exp(k.g0 + (k.m - 0.5 + (w > 0 ? math.max(0.0, math.min(1.0, (half - k.lo) / w)) : 0.5)) * k.gw)
+var Book bk = na
+var int fed = 0
+var int alive = 0 // candles of the window that have a weight
+var int dry = 0 // candles closed above the surface in a row
+var int wetN = 0
+var int before = 0 // candles closed on the other side, just before price came to this one
+var int home = 0 // the last stay of 12 candles or more
+var bool homeUp = false // it was above the surface
+var int t0 = na // when the present stay began, and how long the two stays before it took on the clock
+var int beforeMs = 0
+var int homeMs = 0
+var array<int> cSum = array.new<int>()
+if on and nz(volume) > 0 and not hasV // the first real volume: forget the candles that were counted without it, the two never mix
+    hasV := true
+    H.clear()
+    L.clear()
+    V.clear()
+    T.clear()
+    cSum.clear()
+    bk := na
+    fed := 0
+    alive := 0
+    dry := 0
+    wetN := 0
+    before := 0
+    home := 0
+if on
+    H.push(high)
+    L.push(low)
+    V.push(hasV ? nz(volume) : 1.0)
+    T.push(time)
+if H.size() > 3000
+    H.shift()
+    L.shift()
+    V.shift()
+    T.shift()
+float atr = ta.sma(ta.tr(true), 14)
+bool run = ok and on and bar_index > 14
+if run and na(bk)
+    float p = math.max(close, syminfo.mintick)
+    // price steps that do not depend on where the history starts, so a reload counts the same crossings
+    float gw = math.pow(2, math.floor(math.log(math.max(0.00002, math.min(0.005, 0.05 * atr / p))) / math.log(2)))
+    bk := Book.new(array.new<float>(RING, 0.0), 0.0, gw, int(math.round(math.log(p) / gw)))
+float s = na
+if run
+    candle(bk, high, low, V.last())
+    fed += 1
+    alive += V.last() > 0 ? 1 : 0
+    if fed > N
+        int o = V.size() - 1 - N
+        candle(bk, H.get(o), L.get(o), -V.get(o))
+        alive -= V.get(o) > 0 ? 1 : 0
+        if alive > 0
+            s := middle(bk)
+// what the window is called: hours or days only if its candles follow each other without a break, otherwise the number of candles
+string clock = sec <= 60 ? "8 hours" : sec <= 300 ? "24 hours" : sec <= 900 ? "5 days" : sec <= 1800 ? "10 days" : sec <= 3600 ? "20 days" : sec <= 86400 ? "60 days" : sec == 604800 ? "60 weeks" : str.tostring(int(60 * sec / 86400)) + " days"
+bool whole = T.size() >= N and time + sec * 1000 - T.get(math.max(0, T.size() - N)) <= (N * 1.01 + 2) * sec * 1000
+string since = whole ? clock : str.tostring(N) + " candles"
+// 3. EXACT CURRENT COUNT (zoom-independent, continuous candle ranges) AND THE SEA PICTURE (400 price steps)
+aboveExact(float p) => // exact share of the last N candles' volume that traded above price p
+    int n = H.size()
+    int st = math.max(0, n - N)
+    float up = 0.0
+    float tot = 0.0
+    for k = st to n - 1
+        float v = V.get(k)
+        if v > 0
+            float h = H.get(k)
+            float l = L.get(k)
+            float spanK = h - l
+            float frac = spanK > 0 ? math.max(0.0, math.min(1.0, (h - p) / spanK)) : (h > p ? 1.0 : 0.0)
+            up += v * frac
+            tot += v
+    tot > 0 ? up / tot : na
+exactLevel(float shareAbove, float loN, float hiN) => // exact price above which shareAbove of the last N candles' volume traded
+    float a = loN
+    float b = hiN
+    for _ = 0 to 21
+        float mid = (a + b) * 0.5
+        if aboveExact(mid) > shareAbove
+            a := mid
+        else
+            b := mid
+    (a + b) * 0.5
+int M = 400
+int K = 10 // levels of the sea
+add(array<float> a, int k, float base, float bw, float sign) =>
+    int i0 = math.max(0, math.min(M - 1, int((L.get(k) - base) / bw)))
+    int i1 = math.max(i0, math.min(M - 1, int((H.get(k) - base) / bw)))
+    float w = sign * V.get(k)
+    float each = w / (i1 - i0 + 1)
+    for i = i0 to i1
+        a.set(i, a.get(i) + each)
+    w
+bool drawn = false
+var array<float> book = array.new<float>()
+var array<float> q = array.new<float>()
+var array<int> xs = array.new<int>()
+float total = 0.0
+float low0 = na
+float wide1 = na
+float top = na
+float bot = na
+float loN = na
+float hiN = na
+float surf = na
+float shareNow = na
+int vis = math.max(20, math.min(seen, 1400))
+if barstate.islast and ok and H.size() >= N + 20 and alive > 0
+    drawn := true
+    int n = H.size()
+    vis := math.min(vis, n - 20) // in a young market the oldest candles on the screen have fewer candles behind them
+    int from = n - vis
+    int first = math.max(0, from - N + 1)
+    top := H.slice(from, n).max()
+    bot := L.slice(from, n).min()
+    loN := L.slice(n - N, n).min()
+    hiN := H.slice(n - N, n).max()
+    low0 := L.slice(first, n).min()
+    wide1 := math.max(syminfo.mintick / 100, (H.slice(first, n).max() - low0) / M)
+    book.clear()
+    q.clear()
+    xs.clear()
+    for i = 0 to M - 1
+        book.push(0.0)
+    for k = first to from
+        total += add(book, k, low0, wide1, 1.0)
+    // the sea through time: ten levels, from 5% below to 50% below (the surface)
+    int step = math.max(1, int(math.ceil(vis / 95.0)))
+    int at = from
+    while true
+        float c = 0.0
+        int j = 0 // level j: a share of 0.05 * (j + 1) traded below
+        for i = 0 to M - 1
+            float v = book.get(i)
+            while j < K and c + v >= 0.05 * (j + 1) * total
+                q.push(low0 + wide1 * (i + (v > 0 ? (0.05 * (j + 1) * total - c) / v : 0)))
+                j += 1
+            if j >= K
+                break
+            c += v
+        while j < K
+            q.push(low0 + wide1 * M)
+            j += 1
+        xs.push(bar_index - (n - 1 - at))
+        if at >= n - 1
+            break
+        int next = math.min(n - 1, at + step)
+        for k = at + 1 to next
+            total += add(book, k, low0, wide1, 1.0)
+            if k - N >= 0
+                total += add(book, k - N, low0, wide1, -1.0)
+        at := next
+    // Exact, zoom-independent surface and share on the current candle
+    shareNow := aboveExact(close)
+    surf := exactLevel(0.50, loN, hiN)
+    q.set(q.size() - 1, surf)
+    s := surf // on the last candle the words, the alert and the drawn line use one and the same exact surface
+// 4. THE CROSSINGS: how often, and how long price stayed on each side
+bool cross = not na(s) and not na(s[1]) and (close < s) != (close[1] < s[1])
+if not na(s) and not na(s[1])
+    cSum.push((cSum.size() > 0 ? cSum.last() : 0) + (cross ? 1 : 0))
+bool dived = false
+bool rose = false
+if not na(s)
+    if dry + wetN == 0
+        t0 := time
+    if close < s
+        dived := dry >= 12
+        if dry > 0
+            before := dry
+            beforeMs := time - t0
+            t0 := time
+        if dived
+            home := dry
+            homeMs := beforeMs
+            homeUp := true
+        dry := 0
+        wetN += 1
+    else
+        rose := wetN >= 12
+        if wetN > 0
+            before := wetN
+            beforeMs := time - t0
+            t0 := time
+        if rose
+            home := wetN
+            homeMs := beforeMs
+            homeUp := false
+        wetN := 0
+        dry += 1
+// 5. LOOK: FibAlgo theme colors and drawing helpers
+bool white = 0.299 * color.r(chart.bg_color) + 0.587 * color.g(chart.bg_color) + 0.114 * color.b(chart.bg_color) > 128
+color cFun = white ? #0277BD : #4FC3F7
+color cFee = white ? #B26A00 : #FFB74D
+color cTx = white ? #131722 : #D1D4DC
+color cMu = white ? #6A6D78 : #9598A1
+color clearBg = color.new(chart.bg_color, 100)
+var array<polyline> pl = array.new<polyline>()
+var array<line> ln = array.new<line>()
+var array<label> lb = array.new<label>()
+var array<box> bx = array.new<box>()
+wipe() =>
+    while pl.size() > 0
+        polyline.delete(pl.pop())
+    while ln.size() > 0
+        line.delete(ln.pop())
+    while lb.size() > 0
+        label.delete(lb.pop())
+    while bx.size() > 0
+        box.delete(bx.pop())
+    0
+px(float p) =>
+    string t = str.tostring(p, format.mintick)
+    p >= 10000 ? str.tostring(p, "#,##0") : p >= 1000 ? str.tostring(math.round_to_mintick(p), "#,##0.##") : t
+exact(float p) => // for the alert: the full price
+    float r = math.round_to_mintick(p)
+    r >= 1000 ? str.tostring(r, "#,##0.##") : str.tostring(r, format.mintick)
+pctHead(float sh) =>
+    int p = int(math.round(100 * sh))
+    p <= 0 ? "Less than 1%" : p >= 100 ? "More than 99%" : "About " + str.tostring(p) + "%"
+pctEntry(float sh) =>
+    int p = int(math.round(100 * sh))
+    p <= 0 ? "Less than 1%" : p >= 100 ? "More than 99%" : str.tostring(p) + "%"
+dur(int secs) =>
+    int m = math.max(1, int(math.round(secs / 60.0)))
+    int d = int(m / 1440)
+    int hr = int((m % 1440) / 60)
+    int mn = m % 60
+    d > 0 ? str.tostring(d) + "d" + (hr > 0 ? " " + str.tostring(hr) + "h" : "") : hr > 0 ? str.tostring(hr) + "h" + (mn > 0 ? " " + str.tostring(mn) + "m" : "") : str.tostring(mn) + "m"
+lasting(int count, int ms) => // clock time only without a break in between, otherwise candles
+    ms <= (count * 1.01 + 2) * sec * 1000 ? dur(int(ms / 1000)) : str.tostring(count) + " candles"
+// Lines of text that end at candle xr, the first one at the top. They hang on one price: blank lines hold them apart in pixels, so a short chart does not push them into each other
+words(int xr, float yTop, float yBot, bool fromTop, float x, array<string> tx, array<int> tz, array<color> tc, array<float> th, array<bool> tb, array<string> tt) =>
+    for [i, t] in tx
+        float off = fromTop and i > 0 ? 9.0 : 0.0 // pixels of text between this line and that price; the big line has a wider rim
+        for [k, h] in th
+            off += (fromTop ? k < i : k > i) ? h : 0.0
+        float lh = 1.18 * tz.get(i)
+        int n = int(math.round(off / lh))
+        float rest = (off - n * lh) * x
+        lb.push(label.new(xr + (tz.get(i) >= 20 and vis >= 150 ? 1 : 0), fromTop ? yTop - rest : yBot + rest, fromTop ? str.repeat("\n", n) + t : t + str.repeat("\n", n), style = fromTop ? label.style_label_upper_right : label.style_label_lower_right, color = clearBg, textcolor = tc.get(i), size = tz.get(i), textalign = text.align_right, text_formatting = tb.get(i) ? text.format_bold : text.format_none, tooltip = tt.get(i)))
+    0
+// The widest of these lines, in candles
+wide(array<string> tx, array<int> tz, bool small) =>
+    float w = 0.0
+    for [i, t] in tx
+        for part in str.split(t, "\n")
+            w := math.max(w, str.length(part) * tz.get(i) * 0.48)
+    int(math.min(math.max(6, vis - 2), math.max(6, math.ceil(w * 1.2 * (vis + 10) / (small ? 330.0 : 1240.0)))))
+// Highest high and lowest low among candles from s0 to s0 + w back
+spanOf(int s0, int w) =>
+    float hi = na
+    float lo = na
+    int n = H.size()
+    for k = s0 to s0 + w
+        int idx = n - 1 - k
+        if idx >= 0
+            hi := math.max(nz(hi, -1e300), H.get(idx))
+            lo := math.min(nz(lo, 1e300), L.get(idx))
+    [hi, lo]
+surfSpan(int s0, int w) =>
+    float hi = na
+    float lo = na
+    for p = 0 to xs.size() - 1
+        int ago = bar_index - xs.get(p)
+        if ago >= s0 and ago <= s0 + w
+            float y = q.get(p * K + K - 1)
+            hi := math.max(nz(hi, -1e300), y)
+            lo := math.min(nz(lo, 1e300), y)
+    [nz(hi, surf), nz(lo, surf)]
+crowd(int b, int w, float y0, float y1) => // how many of the w candles from b candles ago cross this height
+    int n = H.size()
+    int from = math.max(0, n - 1 - b)
+    int c = 0
+    for k = from to math.min(n - 1, from + w)
+        c += H.get(k) >= y0 and L.get(k) <= y1 ? 1 : 0
+    c
+openSpot(float y0, float y1, int across) => // the words' first candle, counted back from the last one, where fewest candles cross this height
+    int far = vis - 3 // a label that hangs on a candle off the screen is not drawn at all
+    int best = far
+    int least = 100000
+    for i = 0 to 9
+        int b = far - int(math.max(0, far - across) * i / 12)
+        int c = crowd(b, across, y0, y1)
+        if c < least
+            least := c
+            best := b
+    best
+notice(string big, string sub, bool small) =>
+    int n = H.size()
+    int from = math.max(0, n - vis)
+    float vHi = n > 0 ? H.slice(from, n).max() : high
+    float vLo = n > 0 ? L.slice(from, n).min() : low
+    float x = math.max(vHi - vLo, syminfo.mintick) / 470.0
+    float y = vHi + 65 * x
+    lb.push(label.new(bar_index, y, big, style = label.style_label_right, color = clearBg, textcolor = cTx, size = small ? 14 : 20, textalign = text.align_right, text_formatting = text.format_bold))
+    lb.push(label.new(bar_index, y - 28 * x, sub, style = label.style_label_right, color = clearBg, textcolor = cMu, size = small ? 11 : 13, textalign = text.align_right))
+    ln.push(line.new(bar_index - 1, y + 20 * x, bar_index, y + 20 * x, color = clearBg))
+    0
+clip(float v, float lo, float hi) => math.max(lo, math.min(hi, v))
+crossX(int x0, float y0, int x1, float y1, float yCut, bool up) =>
+    float xf = x0 + (x1 - x0) * (yCut - y0) / (y1 - y0)
+    math.min(x1, math.max(x0, int(up ? math.ceil(xf) : math.floor(xf))))
+// 6. THE DRAWING
+float axSurf = na
+float axOther = na
+float axYou = na
+if barstate.islast
+    wipe()
+    bool small = vis < 90 // a phone, or zoomed in
+    bool split = vis < 190 // short lines: a zoomed-out phone would cut the start of a long one, and with it a digit
+    if not drawn
+        if not ok
+            notice(chart.is_standard ? "Choose 1 minute to 1 week" : "Switch to normal candles", "Sea Level runs on standard candles from 1 minute to 1 week", small)
+        else if H.size() < N + 20
+            notice("Not enough history yet", "Sea Level needs " + str.tostring(N + 20) + " candles here; the chart has " + str.tostring(H.size()), small)
+        else
+            notice("No volume in the last " + str.tostring(N) + " candles", "Try another symbol or timeframe", small)
+    else
+        float vRange = math.max(top - bot, syminfo.mintick)
+        float hi = top + vRange * 0.25
+        float bed = bot - vRange * 0.14
+        if surf >= bed // a surface low in the picture still gets some sea under it
+            bed := math.min(bed, surf - vRange * 0.12)
+        int P = xs.size()
+        int xl = bar_index - vis
+        int xr = bar_index + 499
+        // how often price crossed the surface lately: the last quarter of the window
+        int Q = math.max(1, int(N / 4))
+        string lately = not whole ? str.tostring(Q) + " candles" : sec <= 60 ? "2 hours" : sec <= 300 ? "6 hours" : sec <= 900 ? "30 hours" : sec <= 1800 ? "60 hours" : sec <= 3600 ? "5 days" : sec <= 86400 ? "15 days" : sec == 604800 ? "15 weeks" : str.tostring(int(15 * sec / 86400)) + " days"
+        int cs = cSum.size()
+        int often = cs > Q ? cSum.get(cs - 1) - cSum.get(cs - 1 - Q) : cs > 0 ? cSum.get(cs - 1) : 0
+        bool under = close < surf
+        // Pick one nearby reference level (exact, zoom-independent)
+        int otherPct = under ? (shareNow < 0.75 ? 75 : 90) : (shareNow > 0.25 ? 25 : 10)
+        float yO = exactLevel(otherPct / 100.0, loN, hiN)
+        if not under and (yO > top or yO < bot)
+            otherPct := 75
+            yO := exactLevel(0.75, loN, hiN)
+        // the words of this symbol: volume, ticks counted as volume, or no volume at all
+        bool ticks = hasV and syminfo.volumetype == "tick"
+        string ofAll = hasV ? "of the volume traded above" : "of the time was above"
+        string basis = hasV ? "Each candle's volume" + (ticks ? " (here the number of price changes)" : "") + " is spread evenly from its low to its high, because a chart does not show the exact price of every trade." : "This symbol has no volume, so every candle counts the same, spread evenly from its low to its high. That gives time, not volume."
+        string who = "An estimate for the last " + since + ". " + basis + " It does not count people, open positions or losses.\n\nThe line is the surface: half " + (hasV ? "the volume" : "the time") + " above it, half below. Each band further down marks 5% more " + (hasV ? "of the volume trading" : "of the time spent") + " higher.\n\nIt shows what has already happened. Not a forecast."
+        string who2 = "Price crossed the surface " + str.tostring(often) + " times in the last " + lately + ". It says choppy after 4 or more crossings, as long as price has fewer than 12 candles on this side. Otherwise it says how long price has stayed here, or what it did just before.\n\nThe line can also move while price stands still: when a busy candle drops out at the far end of the " + since + ". Not a forecast."
+        int stay = under ? wetN : dry
+        bool choppy = stay < 12 and often >= 4
+        string here = under ? "under" : "above"
+        string there = under ? "above" : "under"
+        string cut = split ? "\n" : " "
+        bool fresh = before >= 12 or home > 0 and homeUp == under
+        string after = cut + "the surface, after " + (fresh and before < 12 ? lasting(home, homeMs) : lasting(before, beforeMs)) + " " + there + " it"
+        string line2 = stay >= 12 ? "Price has stayed " + here + cut + "the surface for " + lasting(stay, time + sec * 1000 - t0) : choppy ? "Choppy: " + (split ? "" : "price ") + "crossed the surface" + cut + str.tostring(often) + " times in " + lately : fresh ? "Price just " + (under ? "fell under" : "rose above") + after : before > 0 ? "Price is back " + here + after : "Price is " + here + " the surface"
+        string halves = hasV ? "half the volume above, half below" : "half the time above, half below"
+        string note = not hasV ? (split ? "No volume: counts time • not a forecast" : "This symbol has no volume, so this counts time • not a forecast") : ticks ? (split ? "Estimated from tick volume • not a forecast" : "Estimated from candle ranges and tick volume • not a forecast") : "Estimated from candle ranges • not a forecast"
+        bool surfOn = surf >= bed and surf <= hi
+        string surfRow = surfOn ? "Surface " + px(surf) + ": " + (split ? "half above, half below" : halves) : "Surface " + px(surf) + (surf > hi ? " is above" : " is below") + " this picture" + (split ? "" : "\n" + halves)
+        // Build the right-aligned text stack (FibAlgo theme)
+        array<string> aTx = array.new<string>()
+        array<int> aTz = array.new<int>()
+        array<color> aTc = array.new<color>()
+        array<float> aTh = array.new<float>()
+        array<bool> aTb = array.new<bool>()
+        array<string> aTt = array.new<string>()
+        // A narrow screen cuts a long line at its start, so the lines break where no digit stands in that place
+        string bigTx = hasV ? (split ? "\nof the last " + since + "' volume\ntraded above the current price" : " of the last " + since + "'\nvolume traded above the current price") : (split ? "\nof the time in the last " + since : " of the time\nin the last " + since) + "\nwas spent above the current price"
+        aTx.push(pctHead(shareNow) + bigTx)
+        aTz.push(split ? 15 : 20)
+        aTc.push(cFun)
+        aTh.push(split ? 58.0 : hasV ? 52.0 : 76.0)
+        aTb.push(true)
+        aTt.push(who)
+        aTx.push(line2)
+        aTz.push(small ? 11 : 13)
+        aTc.push(choppy ? cFee : cTx)
+        aTh.push(small ? 30.0 : split ? 35.0 : 21.0)
+        aTb.push(choppy)
+        aTt.push(who2)
+        aTx.push(surfRow)
+        aTz.push(small ? 11 : 12)
+        aTc.push(cTx)
+        aTh.push(surfOn or split ? 19.0 : 34.0)
+        aTb.push(false)
+        aTt.push("The surface (" + px(surf) + "): half " + (hasV ? "the volume" : "the time") + " of the last " + since + " is above this price, half below.\n\nNot a support or resistance line, and not a forecast.")
+        bool youLine = false
+        float youShare = na
+        string youTip = ""
+        if mine > 0
+            youShare := aboveExact(mine)
+            youTip := pctHead(youShare) + " " + ofAll + " your entry in the last " + since + ". Estimated from candle ranges. It does not say how your trade will end."
+            if mine >= bed and mine <= hi
+                youLine := true
+            else
+                aTx.push("Your entry " + px(mine) + (mine < bed ? " is below" : " is above") + (split ? " • " : " this picture\n") + pctEntry(youShare) + " " + (hasV ? "traded above" : "of time above"))
+                aTz.push(small ? 11 : 12)
+                aTc.push(cFee)
+                aTh.push(split ? 19.0 : 34.0)
+                aTb.push(true)
+                aTt.push(youTip)
+        aTx.push(note)
+        aTz.push(11)
+        aTc.push(cMu)
+        aTh.push(18.0)
+        aTb.push(false)
+        aTt.push(who)
+        // Place the text stack anchored at bar_index: inside the sea right under the surface when clear, otherwise just above the surface & candles
+        int wT = wide(aTx, aTz, split)
+        float hT = aTh.sum()
+        [hiC, loC] = spanOf(0, wT)
+        [sHi, sLo] = surfSpan(0, wT)
+        float x = vRange / 470.0
+        bool inSea = false
+        float yTop = na
+        float hiP = top
+        float loP = bot
+        float tryTop = math.min(hi, sLo) - 10 * x
+        float tryBot = tryTop - hT * x
+        if surfOn and tryBot >= bot - 0.08 * vRange and crowd(wT, wT, tryBot - 6 * x, tryTop + 6 * x) == 0
+            inSea := true
+        for k = 1 to 15
+            if inSea
+                yTop := math.min(hi, sLo) - 10 * x
+                float yBot = yTop - hT * x
+                hiP := top
+                loP := math.min(bot, yBot - 12 * x)
+            else
+                float yBot = math.max(math.min(hi, sHi) + 10 * x, hiC + 10 * x)
+                yTop := yBot + hT * x
+                hiP := math.max(top, yTop + 14 * x)
+                loP := bot
+            x := math.max(hiP - loP, syminfo.mintick) / 470.0
+        if inSea and crowd(wT, wT, yTop - hT * x - 6 * x, yTop + 6 * x) > 0
+            inSea := false
+            for k = 1 to 15
+                float yBot = math.max(math.min(hi, sHi) + 10 * x, hiC + 10 * x)
+                yTop := yBot + hT * x
+                hiP := math.max(top, yTop + 14 * x)
+                loP := bot
+                x := math.max(hiP - loP, syminfo.mintick) / 470.0
+        // THE SEA: strongest right under the surface, fading softly downward; no dark slab at the bottom
+        array<int> tr = white ? array.from(70, 75, 80, 84, 87, 90, 92, 94, 96, 98) : array.from(64, 70, 75, 80, 84, 87, 90, 93, 95, 97)
+        float clampLo = math.min(bed, loP)
+        float clampHi = inSea or sHi <= hi ? math.max(hi, hiP) : hi // the words above the picture stay clear of the surface
+        // Where the picture ends before the sea does, its last part is cut into thin slices, each fainter than the one before: the sea fades out instead of ending on a hard edge
+        float soft = 0.16 * vRange
+        float fadeLo = q.min() < clampLo ? (surf > clampLo ? math.min(soft, 0.7 * (surf - clampLo)) : soft) : 0.0
+        float fadeHi = q.max() > clampHi ? (surf < clampHi ? math.min(soft, 0.7 * (clampHi - surf)) : soft) : 0.0
+        for r = 0 to K - 1
+            int topJ = K - 1 - r
+            int botJ = topJ - 1
+            array<float> upper = array.new<float>() // the two edges of this band
+            array<float> lower = array.new<float>()
+            for i = 0 to P - 1
+                upper.push(q.get(i * K + topJ))
+                lower.push(botJ >= 0 ? q.get(i * K + botJ) : q.get(i * K) - 16.0 * x)
+            int cuts = fadeLo > 0 and fadeHi > 0 ? 3 : 7 // slices at one end; keeps the drawing under its limit of 100 lines
+            for z = -cuts to cuts // 0 is the full-strength part, below it the slices at the bottom, above it those at the top
+                float cutLo = z == 0 ? clampLo + fadeLo : z < 0 ? clampLo + fadeLo * (cuts + z) / cuts : clampHi - fadeHi * (cuts - z + 1) / cuts
+                float cutHi = z == 0 ? clampHi - fadeHi : z < 0 ? clampLo + fadeLo * (cuts + z + 1) / cuts : clampHi - fadeHi * (cuts - z) / cuts
+                float clear = 100 - (100 - tr.get(r)) * (z == 0 ? 1.0 : (cuts - math.abs(z) + 0.5) / cuts)
+                if cutHi > cutLo and upper.max() > cutLo and lower.min() < cutHi
+                    array<chart.point> pt = array.new<chart.point>()
+                    pt.push(chart.point.from_index(xl, clip(upper.first(), cutLo, cutHi)))
+                    pt.push(chart.point.from_index(xs.first(), clip(upper.first(), cutLo, cutHi)))
+                    for i = 1 to P - 1
+                        int x0 = xs.get(i - 1)
+                        int x1 = xs.get(i)
+                        float y0 = upper.get(i - 1)
+                        float y1 = upper.get(i)
+                        if y1 > y0
+                            if y0 < cutLo and y1 > cutLo
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutLo, true), cutLo))
+                            if y0 < cutHi and y1 > cutHi
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutHi, true), cutHi))
+                        else if y1 < y0
+                            if y0 > cutHi and y1 < cutHi
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutHi, false), cutHi))
+                            if y0 > cutLo and y1 < cutLo
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutLo, false), cutLo))
+                        pt.push(chart.point.from_index(x1, clip(y1, cutLo, cutHi)))
+                    float yR = clip(upper.last(), cutLo, cutHi)
+                    pt.push(chart.point.from_index(bar_index + 30, yR))
+                    pt.push(chart.point.from_index(bar_index + 150, yR))
+                    pt.push(chart.point.from_index(xr, yR))
+                    yR := clip(lower.last(), cutLo, cutHi)
+                    pt.push(chart.point.from_index(xr, yR))
+                    pt.push(chart.point.from_index(bar_index + 150, yR))
+                    pt.push(chart.point.from_index(bar_index + 30, yR))
+                    pt.push(chart.point.from_index(xs.last(), clip(lower.last(), cutLo, cutHi)))
+                    for i = P - 1 to 1
+                        int x0 = xs.get(i - 1)
+                        int x1 = xs.get(i)
+                        float y0 = lower.get(i - 1)
+                        float y1 = lower.get(i)
+                        if y1 > y0
+                            if y0 < cutHi and y1 > cutHi
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutHi, true), cutHi))
+                            if y0 < cutLo and y1 > cutLo
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutLo, true), cutLo))
+                        else if y1 < y0
+                            if y0 > cutLo and y1 < cutLo
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutLo, false), cutLo))
+                            if y0 > cutHi and y1 < cutHi
+                                pt.push(chart.point.from_index(crossX(x0, y0, x1, y1, cutHi, false), cutHi))
+                        pt.push(chart.point.from_index(x0, clip(y0, cutLo, cutHi)))
+                    pt.push(chart.point.from_index(xl, clip(lower.first(), cutLo, cutHi)))
+                    pl.push(polyline.new(pt, closed = true, line_color = #00000000, fill_color = color.new(cFun, clear)))
+        // Crisp surface line: drawn only where it sits at or above clampLo (no artificial flat border along the floor)
+        float ySurfEnd = math.max(clampLo, math.min(clampHi, surf))
+        array<chart.point> seg = array.new<chart.point>()
+        for i = 0 to P - 1
+            float ys = q.get(i * K + K - 1)
+            if ys >= clampLo and ys <= clampHi
+                if seg.size() == 0
+                    if i > 0
+                        float was = q.get((i - 1) * K + K - 1)
+                        float yCut = was < clampLo ? clampLo : clampHi
+                        int xc = was != ys ? crossX(xs.get(i - 1), was, xs.get(i), ys, yCut, ys > was) : xs.get(i - 1)
+                        seg.push(chart.point.from_index(xc, yCut))
+                    else
+                        seg.push(chart.point.from_index(xl, ys))
+                seg.push(chart.point.from_index(xs.get(i), ys))
+            else if seg.size() > 0
+                float was = q.get((i - 1) * K + K - 1)
+                float yCut = ys > clampHi ? clampHi : clampLo
+                int xc = was != ys ? crossX(xs.get(i - 1), was, xs.get(i), ys, yCut, ys > was) : xs.get(i)
+                seg.push(chart.point.from_index(xc, yCut))
+                pl.push(polyline.new(seg, line_color = color.new(cFun, 82), line_width = 5))
+                pl.push(polyline.new(seg, line_color = cFun, line_width = 2))
+                seg := array.new<chart.point>()
+        if surf >= clampLo and surf <= clampHi
+            if seg.size() == 0
+                seg.push(chart.point.from_index(bar_index, ySurfEnd))
+            seg.push(chart.point.from_index(bar_index + 30, ySurfEnd))
+            seg.push(chart.point.from_index(bar_index + 150, ySurfEnd))
+            seg.push(chart.point.from_index(xr, ySurfEnd))
+        if seg.size() >= 2
+            pl.push(polyline.new(seg, line_color = color.new(cFun, 82), line_width = 5))
+            pl.push(polyline.new(seg, line_color = cFun, line_width = 2))
+        // Invisible spacer only when text extends past candles
+        if hiP > top
+            ln.push(line.new(bar_index - 1, hiP, bar_index, hiP, color = clearBg))
+        if loP < bot
+            ln.push(line.new(bar_index - 1, loP, bar_index, loP, color = clearBg))
+        // Draw the main right-aligned text block ending at bar_index
+        words(bar_index, yTop, yTop - hT * x, inSea, x, aTx, aTz, aTc, aTh, aTb, aTt)
+        // Right-side clean tags in auto-sized boxes staying strictly inside the right margin; left out where there is no room for them, the axis still shows both prices
+        int rVis = chart.right_visible_bar_time > time ? int(math.floor((chart.right_visible_bar_time - time) / (sec * 1000.0))) : 0
+        int rCap = math.max(3, math.min(9, int(math.floor(vis * 0.042))))
+        int rGap = rVis > 0 ? math.min(rVis - 2, rCap) : rCap
+        bool tags = vis >= 190 and rGap >= 3 and rGap >= 0.029 * vis
+        int xTagL = bar_index + 1
+        int xTagR = bar_index + rGap
+        if surfOn
+            axSurf := surf
+            bool surfBelow = close > ySurfEnd and close < ySurfEnd + 22 * x
+            if tags
+                float sHalf = 0.8 * 11 * x
+                float sMid = surfBelow ? ySurfEnd - sHalf - 4 * x : ySurfEnd + sHalf + 4 * x
+                bx.push(box.new(xTagL, sMid + sHalf, xTagR, sMid - sHalf, border_color = na, bgcolor = clearBg, text = "Surface", text_size = size.auto, text_color = cFun, text_halign = text.align_left, text_valign = text.align_center, text_formatting = text.format_bold))
+                lb.push(label.new(xTagL, sMid, "      ", style = label.style_label_left, color = clearBg, textcolor = clearBg, size = 11, tooltip = "The surface (" + px(surf) + "): half " + (hasV ? "the volume" : "the time") + " of the last " + since + " is above this price, half below.\n\nNot a support or resistance line, and not a forecast."))
+        // its three short lines stand above the dashed line, or below it when the price or the surface is just above
+        bool oBelow = (close > yO and close < yO + 53 * x) or (ySurfEnd > yO and ySurfEnd < yO + 57 * x)
+        if yO >= bot and yO <= top and math.abs(yO - ySurfEnd) >= (oBelow and ySurfEnd < yO ? 75 : 34) * x
+            axOther := yO
+            string part = str.tostring(otherPct) + "%"
+            pl.push(polyline.new(array.from(chart.point.from_index(bar_index + 1, yO), chart.point.from_index(xr, yO)), line_color = color.new(cMu, 35), line_width = 1, line_style = line.style_dashed))
+            if tags
+                float oHalf = 0.8 * 3 * 10 * x
+                float oMid = oBelow ? yO - oHalf - 5 * x : yO + oHalf + 5 * x
+                bx.push(box.new(xTagL, oMid + oHalf, xTagR, oMid - oHalf, border_color = na, bgcolor = clearBg, text = part + " of\n" + (hasV ? "volume" : "time") + "\nabove", text_size = size.auto, text_color = cTx, text_halign = text.align_left, text_valign = text.align_center))
+                lb.push(label.new(xTagL, oMid, "      ", style = label.style_label_left, color = clearBg, textcolor = clearBg, size = 11, tooltip = "About " + part + " " + ofAll + " " + px(yO) + " in the last " + since + ".\n\nNot a support or resistance line, and not a forecast."))
+        // The member's own entry price, once it is set and on screen
+        if youLine
+            axYou := mine
+            pl.push(polyline.new(array.from(chart.point.from_index(xl, mine), chart.point.from_index(xr, mine)), line_color = cFee, line_width = 2, line_style = line.style_dashed))
+            string you = split ? "Your entry • " + pctEntry(youShare) + (hasV ? " of volume above" : " of time above") : "Your entry " + px(mine) + " • " + pctEntry(youShare) + " " + ofAll
+            int across = math.min(vis - 2, int(math.ceil((16 + (small ? 6.2 : 7.3) * str.length(you)) * (vis + 10) / (split ? 330.0 : 1240.0))))
+            float yY = mine + 12 * x
+            if yY < yTop + 10 * x and yY > yTop - hT * x - 10 * x
+                yY := mine - 12 * x
+            lb.push(label.new(bar_index - openSpot(math.min(yY, mine) - 4 * x, math.max(yY, mine) + 12 * x, across), yY, you, style = label.style_label_left, color = clearBg, textcolor = cFee, size = small ? 11 : 12, textalign = text.align_left, text_formatting = text.format_bold, tooltip = youTip))
+plot(barstate.islast ? axSurf : na, "Surface", color = cFun, display = display.price_scale, editable = false)
+plot(barstate.islast ? axOther : na, "Level", color = cMu, display = display.price_scale, editable = false)
+plot(barstate.islast ? axYou : na, "Your entry", color = cFee, display = display.price_scale, editable = false)
+if (dived or rose) and barstate.isconfirmed
+    bool level = math.round_to_mintick(s) == math.round_to_mintick(close) // the two prices read the same
+    string sideTxt = level ? "at" : dived ? "under" : "above"
+    string shareTxt = level ? "About half" : dived ? "More than half" : "Less than half"
+    string tf = sec >= 604800 ? "1W" : sec >= 86400 ? str.tostring(int(sec / 86400)) + "D" : sec % 3600 == 0 ? str.tostring(int(sec / 3600)) + "h" : str.tostring(int(sec / 60)) + "m"
+    alert(syminfo.ticker + " " + tf + " closed at " + exact(close) + ", " + sideTxt + " the surface at " + exact(s) + ". " + shareTxt + " " + (hasV ? "the volume" : "the time") + " of the last " + since + " was above this close. Estimated from candle ranges, not a forecast.", alert.freq_once_per_bar_close)

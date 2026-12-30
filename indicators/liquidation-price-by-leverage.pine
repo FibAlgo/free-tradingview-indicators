@@ -1,0 +1,672 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © FibAlgo
+//@version=6
+indicator("Liquidation Price by Leverage - Trapdoor [FibAlgo]", "Trapdoor", overlay = true, behind_chart = true, dynamic_requests = true, max_polylines_count = 100, max_lines_count = 200, max_labels_count = 200, max_boxes_count = 500, max_bars_back = 500)
+max_bars_back(time, 5000)
+// ===== SETTINGS =====
+const string G1 = "Your trade"
+const string G2 = "On the chart"
+const int H = 24
+float levIn = input.float(50, "Leverage (x)", group = G1, minval = 1, maxval = 1000, step = 1, display = display.none, tooltip = "50 means 50x. Use the position value divided by the capital backing it. A $5,000 position backed by $1,000 is 5x. The chart starts each example at the current price.")
+string SIDE = input.string("Buy", "Buy or sell", group = G1, options = ["Buy", "Sell"], display = display.none)
+float MM = input.float(0, "Maintenance margin % (0 = auto)", group = G1, minval = 0, maxval = 50, step = 0.1, display = display.none, tooltip = "Leave it at 0 if you don't know it: crypto then uses 0.5%, other markets half of your margin. If you type your exchange's figure, the line uses it and the counts are hidden, because they were checked only at 0. Use a decimal point, e.g. 0.4.")
+bool oZone = input.bool(true, "Liquidation zone", group = G2, inline = "a", display = display.none)
+color iDn = input.color(#E11D48, "", group = G2, inline = "a", display = display.none)
+bool oPaths = input.bool(true, "100 past paths", group = G2, inline = "b", display = display.none)
+color iUp = input.color(#0277BD, "Not liquidated", group = G2, inline = "b", display = display.none)
+bool oEnd = input.bool(true, "Liquidated hour by hour", group = G2, display = display.none)
+bool oHr = input.bool(true, "1h, 4h, 8h and 24h marks", group = G2, display = display.none)
+// ===== 1. CALCULATION =====
+// One switch: true hides every crypto count above 20x
+const bool CAP_CRYPTO_20X = false
+// Minimum hourly history by base currency or symbol.
+const string TESTED = "BTC 5000, ETH 5000, XRP 5000, LTC 5000, SOL 5000, DOGE 5000, XAUUSD 5000, NAS100USD 5000, NAS100 5000, US100 5000, USTEC 5000"
+float LEV = levIn
+int dir = SIDE == "Buy" ? 1 : -1
+bool cr = syminfo.type == "crypto"
+string NY = "America/New_York"
+int B = 2000
+float W = 0.005
+dist(float L) => MM > 0 ? 1 / L - math.min(MM / 100, 0.5 / L) : cr ? 1 / L - math.min(0.005, 0.5 / L) : 0.5 / L
+grp(float p) => p < 0.1 ? 0 : p < 0.3 ? 1 : p < 0.5 ? 2 : p < 0.7 ? 3 : 4
+add(array<float> a, int i, float v) =>
+    a.set(i, a.get(i) + v)
+    0
+// Hour close: -1 active (excluded), 1 calm crypto weekend, 0 other calm hours.
+poolOf(int t, bool hot) =>
+    int d = dayofweek(t, NY)
+    int h = hour(t, NY)
+    bool we = cr and ((d == dayofweek.friday and h >= 17) or d == dayofweek.saturday or (d == dayofweek.sunday and h < 17))
+    hot ? -1 : we ? 1 : 0
+type Moments
+    array<float> a
+    array<float> b
+    array<int> i
+    array<float> s
+type Back
+    array<float> R
+    array<float> C
+    array<float> E
+    int n
+    float top // the largest move of the whole pool, so that a rare hit is not written as 0
+type Gate
+    array<int> g // 0 passed, 1 fewer than 1,000 records, 2 the two halves disagree
+build(Moments w, array<float> cl, array<float> far) =>
+    int n = w.a.size()
+    int nb = w.b.size()
+    Back r = Back.new(array.new<float>(), array.new<float>(), array.new<float>(), nb, 0.0)
+    if nb >= 300
+        w.a.sort(order.descending)
+        r.top := w.a.get(0)
+        array<int> ix = w.b.sort_indices(order.descending)
+        for p = 0 to 99
+            float q = w.a.get(int((p + 0.5) / 100 * n))
+            int lo = 0
+            int hi = nb - 1
+            while lo < hi
+                int md = int((lo + hi) / 2)
+                if w.b.get(ix.get(md)) <= q
+                    hi := md
+                else
+                    lo := md + 1
+            int j = ix.get(lo)
+            int m = w.i.get(j)
+            float s = w.s.get(j)
+            float c0 = cl.get(m)
+            r.R.push(w.b.get(j))
+            for k = 1 to H
+                r.C.push(dir * (c0 - cl.get(m + k)) / c0 / s)
+                r.E.push(dir * (c0 - far.get(m + k)) / c0 / s)
+    r
+look(array<float> S, int z, float x) =>
+    float u = x / W
+    int k = int(u)
+    if k >= B
+        0.0
+    else
+        int i = z * (B + 1) + k
+        float v = S.get(i)
+        v + (S.get(i + 1) - v) * (u - k)
+hourStats() =>
+    var array<float> q = array.new<float>(480, 0.0)
+    var array<int> nq = array.new<int>(24, 0)
+    int hr = hour(time, NY)
+    int hs = hr[H]
+    float hh = ta.highest(high, H)
+    float ll = ta.lowest(low, H)
+    float c0 = close[H]
+    if bar_index >= H
+        int k = nq.get(hs)
+        q.set(hs * 20 + k % 20, hh - ll)
+        nq.set(hs, k + 1)
+    float sz = na
+    if nq.get(hr) >= 20
+        int base = hr * 20
+        float s = q.get(base + 0) + q.get(base + 1) + q.get(base + 2) + q.get(base + 3) + q.get(base + 4) + q.get(base + 5) + q.get(base + 6) + q.get(base + 7) + q.get(base + 8) + q.get(base + 9) + q.get(base + 10) + q.get(base + 11) + q.get(base + 12) + q.get(base + 13) + q.get(base + 14) + q.get(base + 15) + q.get(base + 16) + q.get(base + 17) + q.get(base + 18) + q.get(base + 19)
+        sz := s / 20 / close
+    float r24 = hh - ll
+    float u24 = ta.sma(r24, 120)
+    int zn = poolOf(time_close, r24 >= 1.5 * u24)
+    float s0 = sz[H]
+    int z0 = zn[H]
+    [sz, zn, s0, z0, c0, ll, hh]
+paths() =>
+    [sz, zn, s0, z0, c0, ll, hh] = hourStats()
+    var array<float> cl = array.new<float>()
+    var array<float> far = array.new<float>()
+    var array<float> scales = array.new<float>()
+    var array<float> dn = array.new<float>()
+    var array<float> up = array.new<float>()
+    var array<int> pool = array.new<int>()
+    var int tStart = na
+    if bar_index == 600
+        tStart := time
+    var Back b0 = na
+    var Back b1 = na
+    if na(b0)
+        cl.push(close)
+        far.push(dir == 1 ? low : high)
+        scales.push(s0)
+        dn.push((c0 - ll) / c0 / s0)
+        up.push((hh - c0) / c0 / s0)
+        pool.push(z0)
+        if bar_index >= last_bar_index - 2 and bar_index > 1500
+            Moments M0 = Moments.new(array.new<float>(), array.new<float>(), array.new<int>(), array.new<float>())
+            Moments M1 = Moments.new(array.new<float>(), array.new<float>(), array.new<int>(), array.new<float>())
+            for i = 600 + H to bar_index
+                int z = pool.get(i)
+                if z >= 0 and scales.get(i) > 0
+                    Moments w = z == 1 ? M1 : M0
+                    w.a.push(dn.get(i))
+                    w.a.push(up.get(i))
+                    w.b.push(dir == 1 ? dn.get(i) : up.get(i))
+                    w.i.push(i - H)
+                    w.s.push(scales.get(i))
+            b0 := build(M0, cl, far)
+            b1 := build(M1, cl, far)
+    [sz[1], zn[1], bar_index, tStart, b0, b1]
+verdict(float n, float d) => n < 1000 ? 1 : math.abs(d / n) <= 0.05 ? 0 : 2
+checks() =>
+    [sz, zn, s0, z0, c0, ll, hh] = hourStats()
+    int mid = int((600 + last_bar_index) / 2)
+    var array<float> lv = array.from(dist(10.0), dist(20.0), dist(50.0), dist(100.0))
+    var array<float> S = array.new<float>(2 * (B + 1), 0.0)
+    var array<float> tot = array.new<float>(2, 0.0)
+    var bool ready = false
+    var array<float> gN = array.new<float>(10, 0.0)
+    var array<float> gD = array.new<float>(10, 0.0)
+    var Gate b0 = na
+    var Gate b1 = na
+    if na(b0) and s0 > 0 and z0 >= 0 and bar_index - H >= 600
+        float dn = (c0 - ll) / c0
+        float up = (hh - c0) / c0
+        if bar_index <= mid
+            add(S, z0 * (B + 1) + math.min(B, int(dn / s0 / W)), 1)
+            add(S, z0 * (B + 1) + math.min(B, int(up / s0 / W)), 1)
+            add(tot, z0, 2)
+        else
+            if not ready
+                ready := true
+                for y = 0 to 1
+                    float cum = 0.0
+                    for k = B to 0
+                        cum += S.get(y * (B + 1) + k)
+                        S.set(y * (B + 1) + k, cum / math.max(1, tot.get(y)))
+            if bar_index - H >= mid
+                for d in lv
+                    float p = look(S, z0, d / s0)
+                    float was = ((dn >= d ? 1 : 0) + (up >= d ? 1 : 0)) / 2.0
+                    add(gN, z0 * 5 + grp(p), 1)
+                    add(gD, z0 * 5 + grp(p), was - p)
+    if na(b0) and bar_index >= last_bar_index - 2 and bar_index > 1500
+        array<int> g0 = array.new<int>()
+        array<int> g1 = array.new<int>()
+        for i = 0 to 4
+            g0.push(verdict(gN.get(i), gD.get(i)))
+            g1.push(verdict(gN.get(5 + i), gD.get(5 + i)))
+        b0 := Gate.new(g0)
+        b1 := Gate.new(g1)
+    [b0, b1]
+string id = ticker.modify(syminfo.tickerid, settlement_as_close = settlement_as_close.on)
+// lookahead_on reads closed hours only: [1] is the last closed hour, and every test trade ends before it
+[sz, zNow, bars, tStart, bk0, bk1] = request.security(id, "60", paths(), lookahead = barmerge.lookahead_on, calc_bars_count = 9000)
+[gt0, gt1] = request.security(id, "60", checks(), lookahead = barmerge.lookahead_on, calc_bars_count = 9000)
+bool hot = zNow == -1
+bool wkd = zNow == 1
+Back bk = wkd ? bk1 : bk0
+Gate gate = wkd ? gt1 : gt0
+countOf(Back b, float L) =>
+    int n = 0
+    float d = dist(L) / sz
+    for r in b.R
+        n += r >= d ? 1 : 0
+    n
+// 0 the count may be shown, otherwise why not
+// With enough history, allow 500 entries. The two halves must still agree.
+needOf() =>
+    int r = 0
+    string key = not cr ? syminfo.ticker : syminfo.currency == "USD" or syminfo.currency == "USDT" ? syminfo.basecurrency : ""
+    for s in str.split(TESTED, ", ")
+        array<string> q = str.split(s, " ")
+        if q.get(0) == key
+            r := int(str.tonumber(q.get(1)))
+    r
+var int needN = needOf()
+bool tested = needN > 0 and bars + 1 >= needN - 10 and not na(bk) and bk.n >= 500
+codeOf(Back b, float L) =>
+    int v = gate.g.get(grp(countOf(b, L) / 100.0))
+    CAP_CRYPTO_20X and cr and L > 20 ? 3 : v == 1 and tested ? 0 : v
+say(int n, float L) => n == 0 and bk.top >= dist(L) / sz ? "<1" : str.tostring(n)
+// ===== 2. STYLE =====
+bool pWhite = 0.299 * color.r(chart.bg_color) + 0.587 * color.g(chart.bg_color) + 0.114 * color.b(chart.bg_color) > 128
+color cUp = iUp == #0277BD ? (pWhite ? #0277BD : #4FC3F7) : iUp
+color cDn = iDn == #E11D48 ? (pWhite ? #E11D48 : #FB5C74) : iDn
+color cTx = pWhite ? #131722 : #D1D4DC
+color cMu = pWhite ? #6A6D78 : #9598A1
+color bg = chart.bg_color
+color clearBg = color.new(bg, 100)
+fmtAs(float p, float ref) =>
+    float a = math.abs(ref)
+    syminfo.mintick >= 1.0 or a >= 10000 ? str.format("{0,number,#,##0}", p) : a >= 100 ? (syminfo.mintick >= 0.1 ? str.format("{0,number,#,##0.0}", p) : str.format("{0,number,#,##0.00}", p)) : syminfo.mintick >= 0.01 ? str.format("{0,number,#,##0.00}", p) : str.tostring(p, format.mintick)
+fmt(float p) => fmtAs(p, p)
+fmtDiff(float d) =>
+    bool usd = syminfo.currency == "USD" or syminfo.currency == "USDT" or syminfo.currency == "USDC" or syminfo.currency == "BUSD"
+    (usd ? "$" : "") + fmtAs(math.abs(d), close)
+pctOf(float y, float from) => (y >= from ? "+" : "−") + str.tostring(math.abs(y / from - 1) * 100, "0.00") + "%"
+xs(float L) => str.tostring(L, "#.####") + "x"
+// Visible candles
+var float vHi = na
+var float vLo = na
+var int leftIdx = -1
+var array<float> cH = array.new<float>()
+var array<float> cL = array.new<float>()
+if time >= chart.left_visible_bar_time or bar_index > last_bar_index - 20
+    vHi := math.max(nz(vHi, high), high)
+    vLo := math.min(nz(vLo, low), low)
+if time >= chart.left_visible_bar_time and leftIdx < 0
+    leftIdx := bar_index
+if bar_index > last_bar_index - 1000
+    cH.push(high)
+    cL.push(low)
+int seen = math.min(4000, math.max(20, last_bar_index - math.max(0, leftIdx) + 1))
+bool small = seen < 76
+var array<polyline> PL = array.new<polyline>()
+var array<line> LN = array.new<line>()
+var array<label> LB = array.new<label>()
+var array<box> BX = array.new<box>()
+wipe() =>
+    while PL.size() > 0
+        PL.pop().delete()
+    while LN.size() > 0
+        LN.pop().delete()
+    while LB.size() > 0
+        LB.pop().delete()
+    while BX.size() > 0
+        BX.pop().delete()
+    0
+span(int s, int w) =>
+    float hi = na
+    float lo = na
+    int m = cH.size()
+    for q = s to s + w
+        if m - 1 - q >= 0
+            hi := math.max(nz(hi, -1e300), cH.get(m - 1 - q))
+            lo := math.min(nz(lo, 1e300), cL.get(m - 1 - q))
+    [nz(hi, high), nz(lo, low)]
+zoneFill(int xA, int xB, float near, float far, color c, int t0) =>
+    int m = 16
+    for k = 0 to m - 1
+        float a = near + (far - near) * k / m
+        float b = near + (far - near) * (k + 1) / m
+        BX.push(box.new(xA, math.max(a, b), xB, math.min(a, b), border_color = na, bgcolor = color.new(c, t0 + (97 - t0) * k / m)))
+    0
+words(int xr, float topY, float x, array<string> s, array<int> z, array<color> c, array<float> h, string tip) =>
+    float y = topY
+    for [i, t] in s
+        y -= h.get(i) / 2 * x
+        LB.push(label.new(xr, y, t, style = label.style_label_right, color = clearBg, textcolor = c.get(i), size = z.get(i), textalign = text.align_right, text_formatting = z.get(i) >= 14 ? text.format_bold : text.format_none, tooltip = tip))
+        y -= h.get(i) / 2 * x
+    y
+// Rows that share one price: each label skips the rows before it with blank lines, so they keep their size and never overlap, however low the chart is.
+// up: the rows stand on y, otherwise they hang from it. A line of text is about 1.17 type sizes high.
+stack(int xr, float y, bool up, array<string> s, array<int> z, array<color> c, string tip) =>
+    float T = 0.0
+    int m = s.size()
+    for i = 0 to m - 1
+        int a = up ? m - 1 - i : i
+        string t = s.get(a)
+        int q = z.get(a)
+        int n = str.split(t, "\n").size()
+        int e = n + math.max(0, int(math.ceil((T - 2) / (0.585 * q))))
+        LB.push(label.new(xr, y, up ? t + str.repeat("\n ", e) : str.repeat(" \n", e) + t, style = label.style_label_right, color = clearBg, textcolor = c.get(a), size = q, textalign = text.align_right, text_formatting = q >= 14 ? text.format_bold : text.format_none, tooltip = tip))
+        T := (e + n) * 0.585 * q
+    y
+// Estimated width of the longest line, in pixels and then in candles
+px(array<string> s, array<int> z) =>
+    float w = 0.0
+    for [i, t] in s
+        for part in str.split(t, "\n")
+            w := math.max(w, str.length(part) * z.get(i) * (z.get(i) >= 14 ? 0.52 : 0.5))
+    w
+inBars(float w) => int(math.min(3500, math.ceil(w * (small ? (seen + 10) / 330.0 : math.max((seen + 10) / 1300.0, 0.21)))))
+notice(string big, string sub) =>
+    float x = math.max(syminfo.mintick, (vHi - vLo) / 480.0)
+    float y = vHi + 70 * x
+    LB.push(label.new(bar_index, y, big, style = label.style_label_right, color = clearBg, textcolor = cTx, size = small ? 15 : 20, text_formatting = text.format_bold))
+    LB.push(label.new(bar_index, y - 28 * x, sub, style = label.style_label_right, color = clearBg, textcolor = cMu, size = small ? 11 : 13))
+    LN.push(line.new(bar_index - 1, y + 20 * x, bar_index, y + 20 * x, color = clearBg))
+    0
+int tf = timeframe.in_seconds()
+at(float a) => close * (1 - dir * a)
+bool okTf = timeframe.isminutes and tf <= 3600
+bool okMkt = syminfo.type != "stock" and syminfo.type != "fund" and syminfo.type != "dr"
+bool ready = chart.is_standard and okTf and okMkt and sz > 0 and bars + 1 >= 5000 - 10 and not na(bk) and not na(gate)
+// ===== 3. ALERT =====
+varip float aHalf = na
+varip float aFloor = na
+varip bool rang = false
+varip float seenA = na
+varip int seenT = na
+if barstate.islast and ready
+    float edge = dir == 1 ? low : high
+    if na(aHalf)
+        aHalf := at(dist(LEV) / 2)
+        aFloor := at(dist(LEV))
+    else if barstate.isrealtime and not rang
+        float xA = time != seenT or dir * (edge - seenA) < 0 ? edge : close
+        if dir * (xA - aHalf) <= 0
+            rang := true
+            alert(syminfo.ticker + " crossed halfway to the " + xs(LEV) + (dir == 1 ? " test buy" : " test sell") + " liquidation estimate of " + fmt(aFloor) + ". Current price: " + fmt(close) + ".", alert.freq_all)
+    seenA := edge
+    seenT := time
+// ===== 4. DRAWING =====
+varip int pAway = -1
+varip int pGap = -1
+varip int pSeen = -1
+float axLiq = na
+if barstate.islast and ready
+    wipe()
+    int x0 = bar_index
+    float hb = math.min(3600.0 / tf, 480.0 / H)
+    int x2 = x0 + math.min(480, int(math.round(H * hb)))
+    float dLiq = dist(LEV)
+    float yLiq = at(dLiq)
+    float dNorm = dLiq / sz
+    float seenR = math.max(vHi - vLo, syminfo.mintick)
+    bool full = MM == 0 and not hot and bk.R.size() == 100
+    int code = full ? codeOf(bk, LEV) : -1
+    bool show = code == 0
+    int mainCnt = show ? countOf(bk, LEV) : -1
+    // Hour of liquidation of the 100 paths
+    array<int> hitAt = array.new<int>(H + 1, 0)
+    if show
+        for p = 0 to 99
+            if bk.R.get(p) >= dNorm
+                int hk = 0
+                int bestK = 1
+                float bestE = -1e300
+                for k = 1 to H
+                    float ek = bk.E.get(p * H + k - 1)
+                    if ek > bestE
+                        bestE := ek
+                        bestK := k
+                    if hk == 0 and ek >= dNorm
+                        hk := k
+                int useK = hk > 0 ? hk : bestK
+                hitAt.set(useK, hitAt.get(useK) + 1)
+    // Leverage ladder: five fixed rows and the chosen leverage
+    array<float> lad = array.from(100.0, 50.0, 20.0, 10.0, 5.0)
+    if not lad.includes(LEV)
+        lad.push(LEV)
+        lad.sort(order.descending)
+    array<int> ladN = array.new<int>()
+    for L in lad
+        ladN.push(full and codeOf(bk, L) == 0 ? countOf(bk, L) : -1)
+    bool anyN = ladN.max() >= 0
+    string sd = dir == 1 ? "buys" : "sells"
+    string HW = str.tostring(H) + (cr ? "h" : " market hrs")
+    string sinceTxt = not na(tStart) ? " since " + str.format_time(tStart, "MMM yyyy") : ""
+    string dayTxt = not cr ? "" : wkd ? "weekend " : "weekday "
+    string condTxt = "calm " + dayTxt + "hours"
+    string nTxt = str.format("{0,number,#,##0}", bk.n)
+    string at1 = "No count at " + xs(LEV) + ": "
+    string reason = MM > 0 ? (MM / 100 > 0.5 / LEV ? "No count: maintenance margin capped at " + str.tostring(50 / LEV, "#.##") + "% for " + xs(LEV) : "No count with a custom maintenance margin") : hot ? "No count: the market is unusually active now" : code == 3 ? "No count above 20x on crypto yet" : code == 2 ? at1 + "older and newer halves disagreed" : at1 + "too few " + dayTxt + "test trades to check it"
+    string tip = "Counted from this chart's own past prices, not from exchange liquidation data. " + (anyN ? "The 100 paths stand for " + nTxt + " hourly tests in " + condTxt + sinceTxt + ". " : "") + "Both directions set the distribution; paths shown follow the selected side. Tests overlap and a path can repeat. Missing counts did not pass the history check.\n\nLiquidation is an estimate from the current price. Maintenance margin depends on the exchange, asset and position size; fees and funding are excluded. Counted for " + HW + " only: hold longer, and more get liquidated. " + (H * 3600 / tf > 480 ? "Paths are compressed to fit 480 bars. " : "") + "Past prices, not a forecast."
+    array<string> topTx = array.new<string>()
+    array<int> topTz = array.new<int>()
+    array<color> topTc = array.new<color>()
+    array<float> topTh = array.new<float>()
+    if levIn == 50
+        topTx.push(small ? "Example • change in Settings" : "Example • type your leverage in Settings")
+        topTz.push(small ? 10 : 11)
+        topTc.push(cMu)
+        topTh.push(small ? 20.0 : 21.0)
+    string priceTxt = fmt(yLiq) + ", " + fmtDiff(close - yLiq) + " away"
+    topTx.push(show ? xs(LEV) + ": " + say(mainCnt, LEV) + " of 100 test " + sd + (small ? "\n" : " ") + "were liquidated within " + HW : xs(LEV) + ": liquidation about" + (small ? "\n" : " ") + priceTxt)
+    topTz.push(small ? 14 : 20)
+    topTc.push(show and mainCnt == 0 ? cTx : cDn)
+    topTh.push(small ? 54.0 : 40.0)
+    topTx.push(show ? "Liquidation about " + priceTxt : small ? str.replace(reason, ": ", ":\n") : reason)
+    topTz.push(small ? 11 : 13)
+    topTc.push(cTx)
+    topTh.push(small and not show ? 42.0 : small ? 23.0 : 24.0)
+    if anyN
+        topTx.push(small ? "Counted for " + HW + " only.\nHold longer, and more get liquidated." : "Counted for " + HW + " only. Hold longer, and more get liquidated.")
+        topTz.push(small ? 10 : 12)
+        topTc.push(cTx)
+        topTh.push(small ? 38.0 : 23.0)
+    array<string> ladTx = array.new<string>()
+    array<int> ladTz = array.new<int>()
+    for [j, L] in lad
+        int nL = ladN.get(j)
+        ladTx.push(xs(L) + " • " + fmt(at(dist(L))) + " • " + (nL >= 0 ? say(nL, L) + (small ? "/100" : " of 100") : "no count"))
+        ladTz.push(small ? 10 : 12)
+    array<string> botTx = array.from(not anyN ? "Past prices, not a forecast" : (show and oPaths ? "These 100 paths stand for " : "Counts from ") + nTxt + (small ? "\nhourly tests in " + condTxt + "\n" + (sinceTxt != "" ? str.trim(sinceTxt) + " • " : "") + "not a forecast" : " hourly tests in " + condTxt + sinceTxt + " • not a forecast"))
+    array<int> botTz = array.from(small ? 10 : 11)
+    array<color> botTc = array.from(cMu)
+    array<float> botTh = array.from(small and anyN ? 52.0 : 23.0)
+    // Layout: the ladder stands left of the words when both fit, below them when not
+    int barW = math.max(small ? 8 : 16, math.min(small ? 18 : 34, int(math.round(seen * 0.14))))
+    int padR = math.max(1, int(math.round(seen * 0.014)))
+    float rowH = small ? 21.0 : 24.0
+    float barH = small ? 8.0 : 10.0
+    int wTxt = inBars(math.max(px(topTx, topTz), px(botTx, botTz)))
+    int wLad = inBars(px(ladTx, ladTz)) + barW + 2
+    int gapC = inBars(36)
+    bool side = not small and wTxt + gapC + wLad + 2 * padR <= seen
+    int wSide = wTxt + gapC + wLad
+    if side // the ladder starts at the left edge of the screen, as far from the words as it can be
+        wSide := math.max(wSide, seen - 2 * padR)
+        barW := math.max(8, int(math.round(seen * 0.08)))
+    float hLad = lad.size() * rowH
+    // Long lines break in two: a narrow chart cuts the start of a line, and a cut number reads as another number.
+    // hCut is the height this adds: the choice to leave the line off the scale ignores it
+    float hCut = 0.0
+    if not small
+        float h0 = topTh.sum() + botTh.sum()
+        for [i, t] in topTx
+            string u = str.replace(t, " test " + sd + " were ", " test " + sd + "\nwere ")
+            u := str.replace(u, ": liquidation about ", ": liquidation about\n")
+            u := side ? u : str.replace(u, " only. Hold", " only.\nHold")
+            if u != t
+                topTx.set(i, u)
+                bool big = topTz.get(i) == 20
+                topTh.set(i, side ? topTh.get(i) : big ? 66.0 : 50.0) // stack() keeps the rows apart, so the zone needs no extra height
+                topTz.set(i, side ? topTz.get(i) : math.min(16, topTz.get(i)))
+        if anyN
+            botTx.set(0, str.replace(botTx.get(0), " hourly tests in ", " hourly tests\nin "))
+            botTh.set(0, side ? 39.0 : 37.0) // beside the ladder: just enough for the last row on a low chart
+        float h1 = topTh.sum() + botTh.sum()
+        hCut := side ? math.max(h1, hLad) - math.max(h0, hLad) : h1 - h0
+        wTxt := inBars(math.max(px(topTx, topTz), px(botTx, botTz)))
+    float hTxt = topTh.sum() + botTh.sum()
+    int wZone = side ? wSide : math.max(wTxt, wLad)
+    float hZone = side ? math.max(hTxt, hLad) : hTxt + hLad + 16.0
+    // Keep the text clear of the candles.
+    int sZ = 0
+    float hh = na
+    float ll = na
+    for k = 0 to (side ? 0 : 5) // moving the words left would push their first digits off a narrow chart
+        int s = k * int(math.max(1, seen / 25))
+        [hi1, lo1] = span(s, side ? wTxt : wZone)
+        if dir == 1
+            if na(ll) or (ll < yLiq and lo1 > ll)
+                ll := lo1
+                sZ := s
+        else
+            if na(hh) or (hh > yLiq and hi1 < hh)
+                hh := hi1
+                sZ := s
+    // Beside the words the ladder starts at the left edge. When candles hang into its place, it moves right to the first clear spot
+    int sL = 0
+    if side
+        int wL = inBars(px(ladTx, ladTz)) + barW + 2
+        float clearY = na
+        for k = 0 to 2 // no further: in a narrow window the ladder would cover the main count
+            int s = k * int(math.max(1, seen / 25))
+            if (na(clearY) or dir * (clearY - yLiq) < 0) and (k == 0 or s + wTxt + gapC + wL + 2 * padR <= seen)
+                [hi2, lo2] = span(math.max(0, seen - padR - s - wL), wL)
+                float y2 = dir == 1 ? lo2 : hi2
+                if na(clearY) or dir * (y2 - clearY) > 0
+                    clearY := y2
+                    sL := s
+        if dir == 1
+            ll := math.min(ll, clearY)
+        else
+            hh := math.max(hh, clearY)
+    // Three places for the block, always with candles as large as possible:
+    // between the candles and the line when it fits, past the line when it does not,
+    // and under the candles with the line left off the scale when the line would flatten them
+    float edge = dir == 1 ? vLo : vHi
+    float reach = seenR + math.max(0.0, dir * (edge - yLiq))
+    float barMax = 52.0
+    float needIn = show and oEnd ? 66.0 : 26.0
+    if pSeen != seen
+        pAway := -1
+        pGap := -1
+        pSeen := seen
+    float gapHave = dir * ((dir == 1 ? ll : hh) - yLiq)
+    float gapNeed = (hZone + 20) * reach / (560.0 - needIn)
+    bool inGap = gapHave >= gapNeed * (pGap == -1 ? 1.0 : pGap == 1 ? 0.85 : 1.15)
+    float share = seenR / reach * (inGap ? 560.0 - needIn : 532.0 - (hZone - hCut)) / 560.0
+    float awayLim = small ? (pAway == -1 ? 0.22 : pAway == 0 ? 0.19 : 0.26) : (pAway == -1 ? 0.333 : pAway == 0 ? 0.28 : 0.40)
+    float farNeed = (hZone - hCut + 40) * seenR / (520.0 - (hZone - hCut))
+    bool farOk = dir * (edge - yLiq) > farNeed * (pAway == -1 ? 1.0 : pAway == 0 ? 1.15 : 0.85)
+    bool away = share < awayLim and farOk
+    pAway := away ? 1 : 0
+    if away
+        inGap := false
+        float aH = small ? 22.0 : 23.0
+        topTx.insert(topTx.size() - (anyN ? 1 : 0), "This price is " + (dir == 1 ? "below" : "above") + " the chart")
+        topTz.insert(topTz.size() - (anyN ? 1 : 0), small ? 10 : 12)
+        topTc.insert(topTc.size() - (anyN ? 1 : 0), cTx)
+        topTh.insert(topTh.size() - (anyN ? 1 : 0), aH)
+        hTxt += aH
+        hZone := side ? math.max(hTxt, hLad) : hTxt + hLad + 16.0
+    pGap := inGap ? 1 : 0
+    if inGap
+        barMax := 30.0
+    int xr = x0 - sZ - padR
+    int xZoneL = math.min(xr - wZone - padR - 2, math.max(0, leftIdx, x0 - 4000))
+    // Price height of one pixel, solved so that everything fits
+    float yRef = away ? edge : yLiq
+    float needBar = inGap ? needIn : show and oEnd and not away ? 88.0 : 24.0
+    float room = math.min(dLiq * close * 0.35, seenR * 0.2)
+    float x = math.max(syminfo.mintick * 0.01, reach / 560.0)
+    float yTop = na
+    float zFar = na
+    float hiP = na
+    float loP = na
+    for k = 1 to 30
+        if inGap
+            yTop := dir == 1 ? yLiq + (hZone + 8) * x : yLiq - 8 * x
+            zFar := yLiq - dir * needBar * x
+        else
+            float y1 = dir == 1 ? math.min(yRef, ll) - 8 * x : math.max(yRef, hh) + 8 * x
+            yTop := dir == 1 ? y1 : y1 + hZone * x
+            zFar := dir == 1 ? math.min(y1 - (hZone + 12) * x, yRef - needBar * x) : math.max(y1 + (hZone + 12) * x, yRef + needBar * x)
+        hiP := dir == 1 ? math.max(vHi, close + room) : math.max(vHi, zFar)
+        loP := dir == 1 ? math.min(vLo, zFar) : math.min(vLo, close - room)
+        x := math.max(syminfo.mintick * 0.01, (hiP - loP) / 560.0)
+    // --- 1. Zone and liquidation line ---
+    float textNear = dir == 1 ? yTop : yTop - hZone * x
+    bool splitFill = not away and not inGap and dir * (yLiq - textNear) > 110.0 * x
+    if oZone
+        if away // redder toward the line that is off the chart, no line at a false price
+            zoneFill(xZoneL, x0, zFar, dir == 1 ? yTop + 8 * x : yTop - (hZone + 8) * x, cDn, pWhite ? 86 : 80)
+        else if inGap
+            zoneFill(xZoneL, x0, yLiq, yLiq + dir * (hZone + 18) * x, cDn, pWhite ? 90 : 84)
+            zoneFill(xZoneL, x0, yLiq, yLiq - dir * 26 * x, cDn, pWhite ? 70 : 62)
+        else if splitFill
+            zoneFill(xZoneL, x0, yLiq, yLiq - dir * 26 * x, cDn, pWhite ? 70 : 62)
+            zoneFill(xZoneL, x0, textNear + dir * 8 * x, zFar, cDn, pWhite ? 88 : 84)
+        else
+            zoneFill(xZoneL, x0, yLiq, zFar, cDn, pWhite ? 80 : 74)
+    if not away
+        LN.push(line.new(xZoneL, yLiq, x2, yLiq, color = cDn, width = 2))
+    // --- 2. Entry line and right-side labels ---
+    int xLblR = math.min(x0 + 499, x2 + math.max(2, int(math.round(seen * 0.018))))
+    LN.push(line.new(x0, close, x2, close, color = color.new(cMu, 20), width = 1, style = line.style_dashed))
+    LB.push(label.new(xLblR, close, "Entry", style = label.style_label_left, color = clearBg, textcolor = cMu, size = 11))
+    if not away
+        LB.push(label.new(xLblR, yLiq, xs(LEV) + " liq.\n" + pctOf(yLiq, close), style = label.style_label_left, color = clearBg, textcolor = cDn, size = 12, textalign = text.align_left, text_formatting = text.format_bold))
+    // --- 3. 100 past paths: red ones end at the liquidation line ---
+    if show and oPaths
+        // A far path ends a quarter of the screen past the edge, so scrolling right cannot squeeze the words
+        float cap = ((dir == 1 ? hiP - close : close - loP) + 0.25 * (hiP - loP)) / close
+        float lim = away ? math.min(dLiq, dir * (close - zFar) / close) : dLiq
+        for pass = 0 to 1
+            bool drawHit = pass == 1
+            color cw = color.new(drawHit ? cDn : cUp, drawHit ? 52 : 62)
+            array<chart.point> held = na
+            for p = 0 to 99
+                bool isHit = bk.R.get(p) >= dNorm
+                if isHit == drawHit
+                    array<chart.point> pt = array.new<chart.point>()
+                    pt.push(chart.point.from_index(x0, close))
+                    int xa = x0
+                    float aPrev = 0.0
+                    bool done = false
+                    for k = 1 to H
+                        float cA = bk.C.get(p * H + k - 1) * sz
+                        float wA = isHit ? bk.E.get(p * H + k - 1) * sz : cA
+                        int xc = x0 + int(math.round(k * hb))
+                        int xe = isHit ? x0 + int(math.round((k - 0.5) * hb)) : xc
+                        if (isHit or away) and wA >= lim
+                            float f1 = (lim - aPrev) / math.max(wA - aPrev, 0.0000001)
+                            pt.push(chart.point.from_index(xa + int(math.round((xe - xa) * math.max(0.0, math.min(1.0, f1)))), at(lim)))
+                            done := true
+                            break
+                        if not isHit and cA < -cap
+                            float f2 = (-cap - aPrev) / math.min(cA - aPrev, -0.0000001)
+                            pt.push(chart.point.from_index(xa + int(math.round((xc - xa) * math.max(0.0, math.min(1.0, f2)))), at(-cap)))
+                            done := true
+                            break
+                        float a = math.min(lim * 0.995, cA)
+                        if a >= -cap
+                            pt.push(chart.point.from_index(xc, at(a)))
+                        xa := xc
+                        aPrev := a
+                    if isHit and not done
+                        pt.push(chart.point.from_index(x2, at(lim)))
+                    if not na(held)
+                        held.reverse()
+                        held.pop()
+                        held.concat(pt)
+                        PL.push(polyline.new(held, false, false, xloc.bar_index, cw))
+                        held := na
+                    else
+                        held := pt
+            if not na(held)
+                PL.push(polyline.new(held, false, false, xloc.bar_index, cw))
+    // --- 4. Liquidated hour by hour, along the line, with 1h, 4h, 8h and 24h marks under the bars ---
+    if show and oEnd and not away
+        float most = math.max(1.0, hitAt.max())
+        for k = 1 to H
+            int cnt = hitAt.get(k)
+            if cnt > 0
+                int xa = x0 + int(math.round((k - 1) * hb)) + (hb >= 3 ? 1 : 0)
+                int xb = x0 + int(math.round(k * hb))
+                float yB = yLiq - dir * (barMax * cnt / most) * x
+                BX.push(box.new(xa, math.max(yLiq, yB), xb, math.min(yLiq, yB), border_color = hb >= 3 ? na : bg, bgcolor = color.new(cDn, 28)))
+                if cnt >= 2 and not small and hb >= 3
+                    LB.push(label.new(int((xa + xb) / 2), yB - dir * 8 * x, str.tostring(cnt), style = label.style_label_center, color = clearBg, textcolor = cDn, size = 10, tooltip = str.tostring(cnt) + " of 100 test " + sd + " were liquidated in hour " + str.tostring(k) + "."))
+        if oHr and not small
+            for k in array.from(1, 4, 8, 24)
+                if hb >= 3 or k >= 8
+                    int xk = x0 + int(math.round(k * hb))
+                    int cum = 0
+                    for j = 1 to k
+                        cum += hitAt.get(j)
+                    LN.push(line.new(xk, yLiq, xk, yLiq - dir * (barMax + 17) * x, color = color.new(cMu, 50), style = line.style_dotted))
+                    LB.push(label.new(k == H ? xk - inBars(24) : hb < 3 and k == 8 ? xk - 4 : xk, yLiq - dir * (barMax + 26) * x, str.tostring(k) + "h • " + str.tostring(cum) + " hit", style = label.style_label_center, color = clearBg, textcolor = cTx, size = 11, tooltip = "Within " + str.tostring(k) + (k == 1 ? " hour, " : " hours, ") + str.tostring(cum) + " of 100 test " + sd + " had hit liquidation."))
+    // --- 5. Words and the leverage ladder ---
+    float yW = side ? yTop - (hZone - hTxt) / 2 * x : yTop
+    yW := side ? stack(xr, dir == 1 ? yTop : yTop - hZone * x, dir == -1, topTx.copy().concat(botTx), topTz.copy().concat(botTz), topTc.copy().concat(botTc), tip) : words(xr, yW, x, topTx, topTz, topTc, topTh, tip)
+    // Left of the words each row starts at its bar and runs to the right, so the edge of the chart cannot cut its numbers
+    int xBarL = side ? math.max(0, leftIdx, x0 - 4000) + padR + sL : xr - barW
+    int xBarR = xBarL + barW
+    float yL0 = side ? yTop - (hZone - hLad) / 2 * x : yW - 8 * x
+    for [j, L] in lad
+        int nL = ladN.get(j)
+        bool mine = L == LEV
+        float pL = at(dist(L))
+        float yMid = yL0 - (j + 0.5) * rowH * x
+        // No count means no bar and no empty bar either: an empty bar reads as 0
+        if nL >= 0
+            BX.push(box.new(xBarL, yMid + barH / 2 * x, xBarR, yMid - barH / 2 * x, border_color = na, bgcolor = color.new(cMu, pWhite ? 86 : 80)))
+            if nL > 0
+                BX.push(box.new(xBarL, yMid + barH / 2 * x, math.max(xBarL + 1, xBarL + int(math.round(barW * nL / 100.0))), yMid - barH / 2 * x, border_color = na, bgcolor = color.new(cDn, 38)))
+        string rTip = "At " + xs(L) + ", estimated liquidation is " + fmt(pL) + " (" + pctOf(pL, close) + "). " + (nL >= 0 ? say(nL, L) + " of 100 test " + sd + " were liquidated within " + HW + "." + (nL == 0 ? " 0 of 100 does not mean it cannot happen." : "") : "No count is shown at this leverage. It does not mean 0.")
+        LB.push(label.new(side ? xBarR + 1 : xBarL - 1, yMid, ladTx.get(j), style = side ? label.style_label_left : label.style_label_right, color = clearBg, textcolor = nL >= 0 or mine ? cTx : cMu, size = ladTz.get(j), textalign = text.align_right, text_formatting = mine ? text.format_bold : text.format_none, tooltip = rTip))
+    yW := side ? yW : words(xr, yL0 - hLad * x - 8 * x, x, botTx, botTz, botTc, botTh, tip)
+    // Keep the whole block inside the automatic price scale
+    LN.push(line.new(x0 - 1, zFar, x0, zFar, color = clearBg))
+    LN.push(line.new(x0 - 1, dir == 1 ? hiP : loP, x0, dir == 1 ? hiP : loP, color = clearBg))
+    axLiq := away ? na : yLiq
+else if barstate.islast
+    wipe()
+    string bigMsg = not chart.is_standard ? "Switch to normal candles" : not okTf ? "Use a 1 to 60 minute chart" : not okMkt ? "Not for this market yet" : "Not enough history on this market yet"
+    string subMsg = not chart.is_standard ? "This chart type does not show the real prices" : not okTf ? "Trapdoor counts hourly paths on 1-minute to 1-hour charts" : not okMkt ? "It counts markets that trade nearly all day: crypto, forex, gold, indices" : "This market needs more past 1-hour candles"
+    notice(bigMsg, subMsg)
+plot(barstate.islast ? axLiq : na, "Liquidation", color = cDn, display = display.price_scale, editable = false)
